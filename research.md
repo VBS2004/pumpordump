@@ -494,6 +494,13 @@ Rule: adopt if the paired day-bootstrap 90% interval of the mean AUC gain (avera
 - Notebook run end to end: 52 s, 778 rows, mint order matches the sample, tp valid, static scan clean. On 10-01 it buys 9 (tp 3: 1, 4: 1, 5: 2, 7: 5).
 - sha256 `6abeb115...b643`. v2 kept as `runs/solution_v2.py` and `runs/solution_v2.ipynb`.
 
+## 4u. League bot: v3 registered (2026-10-03)
+
+- v3 (sha256 `6abeb115...b643`) uploaded. Run: ok, 778 rows, 9 takes, matching the local run. Look-ahead check passed. Ranked version is now v3.
+- Trial score on 10-01: **-9.0000**. All 9 buys missed, each losing the full 1.0.
+- On 10-01, all three versions bought 21 tokens between them (v1 8, v2 4, v3 9, overlapping) and **none hit**. At a realistic 20 to 25% hit rate, 9 misses in a row happens about 7 to 13% of the time. That is unusual but possible for one day.
+- To check once 10-01 has labels (after the next refresh it becomes a training day): the base hit rate on 10-01 vs other days, the outcomes of our picks (how close they got to their tp), and whether the picks share something (level, feature pattern) that the walk-forward days did not show.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
