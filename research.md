@@ -686,6 +686,62 @@ Motivation: the measured main weakness is estimation noise at the top end (4p). 
 - **Tape diagnosis confirmed:** with wallet tapes restricted to the window, local and bot runs match again (v4: 15 local vs 16 bot; v5: 10 vs 10).
 - Trial score on 10-02: **-4.0963** (v4 on the same day: -0.06 with 16 takes). One day with about 10 trades says nothing; the comparison between versions rests on the 14-day walk-forward (v5 +63.2, gap 0.186, vs v4.1 +53.6, gap 0.369).
 
+## 4ag. Margin re-test, idea C, idea D (pre-registered 2026-10-03, before running)
+
+All three use v5's out-of-fold predictions on the same 14 folds (09-18 to 10-01): `cache/oof_ensemble.parquet`, columns `e3..e7` (P) and `H3..H7` (constant H), which reproduce the v5 backtest exactly.
+
+**1. Margin** (`scratch15.py`, no refit). Candidates 0, 0.1, 0.15, 0.25, 0.3 vs the current 0.2.
+- Rule: switch only if the best candidate's paired day-bootstrap 90% interval of (pnl at that margin minus pnl at 0.2) is above 0 (2,000 resamples of the 14 days). Five candidates are compared on the same days, so a pass is a weak signal; no pass means keep 0.2.
+
+**2. Idea C: per-token miss model** (`scratch16.py`). For each level k, a regressor predicts the held outcome `max(final_x - 1.3, -1)` of tokens that miss k, trained only on the training window's misses: 0.5 x LightGBM (Huber loss, 3 seeds) + 0.5 x ExtraTrees regressor (signed-log inputs). It replaces the constant `H_k` in `EV = P*(k - 1.3) + (1 - P)*H_k(x)`; P stays v5's.
+- Rule: adopt if (a) on validation tokens that missed k, the model's mean absolute error beats the constant `H_k`, with the paired day-bootstrap 90% interval of the per-day improvement (averaged over levels) above 0, and (b) pnl is not worse than v5 by more than 20.
+
+**3. Idea D: direct payoff regression** (`scratch16.py`). For each level k, a regressor predicts the realized pnl of buying at k (`k - 1.3` if hit, else the held outcome) for every training token: 0.5 x LightGBM (L2, 3 seeds) + 0.5 x ExtraTrees regressor. Its prediction is EV_k directly; tp = the level with the best EV if above 0.2.
+- Signal metric: per day and level, the Spearman correlation between predicted EV_k and realized pnl at k. Rule: adopt if the paired day-bootstrap 90% interval of (D minus v5), averaged over levels, is above 0, and pnl is not worse than v5 by more than 20.
+
+## 4ah. Result of the margin re-test (`scratch15.py`)
+
+| margin | trades | pnl | days > 0 | pnl - pnl at 0.2 | 90% interval | realized per trade |
+|---|---|---|---|---|---|---|
+| 0 | 866 | +32.8 | 7/14 | -30.5 | [-97.8, +37.8] | 0.038 |
+| 0.10 | 554 | +42.9 | 7/14 | -20.3 | [-62.1, +24.0] | 0.077 |
+| 0.15 | 465 | +68.7 | 6/14 | +5.5 | [-25.7, +41.3] | 0.148 |
+| **0.20** | **374** | **+63.2** | **8/14** | 0 | — | **0.169** |
+| 0.25 | 279 | +81.3 | 7/14 | +18.0 | [-0.2, +35.6] | 0.291 |
+| 0.30 | 208 | +65.1 | 6/14 | +1.8 | [-22.4, +26.2] | 0.313 |
+
+- **No candidate passes; keep 0.2.** The best, 0.25, misses narrowly (interval reaches -0.2) and was the best of five, which weakens it further.
+- Realized pnl per trade rises steadily with the margin while the total is flat between 0.15 and 0.3: the edge sits in the most confident trades, and 0.2 is a reasonable middle. Margins below 0.15 clearly dilute it.
+
+## 4ai. Results of ideas C and D (`scratch16.py`), and a flaw in both signal metrics
+
+| config | trades | pnl | days > 0 | predicted EV/trade | realized/trade | gap |
+|---|---|---|---|---|---|---|
+| v5 | 374 | +63.2 | 8/14 | +0.355 | +0.169 | 0.186 |
+| C: v5 P + per-token miss model | 309 | **+73.8** | 7/14 | +0.376 | **+0.239** | **0.137** |
+| D: direct payoff regression | 317 | +43.9 | 4/14 | +0.363 | +0.138 | 0.225 |
+
+Signal metrics as pre-registered:
+- C: MAE on validation misses better by **+0.0915**, 90% interval [+0.0841, +0.0996], 14/14 days (MAE 0.232 to 0.137 at tp 3; correlation of the model with the held outcome 0.43 / 0.35 / 0.31 / 0.28 at tp 3 / 4 / 5 / 7).
+- D: Spearman(EV, realized pnl) better than v5 by **+0.19**, interval [+0.166, +0.218], 14/14 days (v5 0.10 to 0.13, D 0.28 to 0.31).
+- Both pass as written (D's pnl is 19.3 below v5, just inside the 20 guard).
+
+**Both signal metrics were badly chosen, found after seeing the results:**
+- 83 to 86% of misses end with a held outcome of exactly -1 (final_x near 0). MAE is minimised by the median, so a model that mostly predicts -1 beats the constant mean on MAE without knowing more. Expected profit needs the mean, so the right metric is MSE.
+- Spearman over all tokens is dominated by the 85% that miss; how dead a dead token ends up does not change which tokens get bought.
+
+Handling: no adoption on the flawed metrics alone.
+- **D rejected.** Every decision-relevant number is worse (pnl -19.3, 4/14 positive days vs 8, gap 0.225 vs 0.186).
+- **C re-checked with the correct metric (MSE)**: improvement **+0.0332, 90% interval [+0.0288, +0.0378]**, 14/14 days. Bias on misses (realized / constant / model): tp 3 -0.889 / -0.837 / -0.898; tp 7 -0.770 / -0.765 / -0.824. On the tokens v5 bought that then missed (n = 269): realized -0.841, constant -0.810, model -0.851. The constant is optimistic; the Huber model is slightly pessimistic but closer. **C adopted.**
+- Lesson for future pre-registrations: choose signal metrics that measure what the decision uses (the mean of the payoff on the tokens that would be bought), not convenient generic ones.
+
+## 4aj. v6: per-token miss model
+
+**v6** = v5 with `expected_profit` using a per-token held outcome: `fit_miss` (LightGBM Huber, 3 seeds, averaged with an ExtraTrees regressor on signed-log inputs, trained on the window's misses of each level) replaces the constant `H_k`.
+- Single file reproduces the test exactly: **+73.8**, 309 trades, 7/14 days (v5: +63.2, 374, 8/14).
+- Notebook run end to end: 77 s, peak memory 3.2 GB, valid file, static scan clean. On test day 10-02 it buys **8** (all tp 7). Prediction for the bot: 8 takes.
+- sha256 `582866f6...645b`. v5 kept as `runs/solution_v5.py` and `runs/solution_v5.ipynb`.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.

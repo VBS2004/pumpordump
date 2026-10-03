@@ -8,12 +8,12 @@
 #    Every feature uses only information at or before migration + 60 s.
 # 2. Per exit level k in LEVELS, P(max_x >= k) = average of LightGBM (three seeds) and ExtraTrees.
 # 3. For each token, expected profit at level k is `P_k * (k - 1.3) + (1 - P_k) * H_k`, where `H_k` is the
-#    average held outcome of tokens that missed k in the training window. Buy at the level with the best
+#    token's predicted held outcome if it misses k (a regressor trained on the window's misses). Buy at the level with the best
 #    expected profit if it clears MARGIN, otherwise skip (`tp = 0`). Each token is decided on its own.
 
 # %%
 import os, glob, numpy as np, pandas as pd, lightgbm as lgb
-from sklearn.ensemble import ExtraTreesClassifier
+from sklearn.ensemble import ExtraTreesClassifier, ExtraTreesRegressor
 
 CANDIDATES = ['/kaggle/input/competitions/memecoins-pump-or-dump', 'data']
 DATA = next(p for p in CANDIDATES if os.path.exists(p))
@@ -366,12 +366,24 @@ def fit_level(trn, val, cols, k):
     return 0.5 * p / SEEDS + 0.5 * p_et
 
 
+def fit_miss(trn, val, cols, k):
+    """Held outcome max(final_x - 1.3, -1) of a token that misses k, predicted per token from the
+    training window's misses: average of LightGBM (Huber loss, 3 seeds) and ExtraTrees."""
+    miss = trn.max_x.values < k
+    X, Xv = trn[cols][miss], val[cols]
+    y = np.maximum(trn.final_x.values[miss] - 1 - COST, -1.0)
+    p = np.mean([lgb.LGBMRegressor(objective='huber', n_estimators=300, learning_rate=0.03, num_leaves=7, min_child_samples=150,
+                                   colsample_bytree=0.6, subsample=0.8, subsample_freq=1, reg_lambda=5.0, random_state=s,
+                                   verbose=-1, n_jobs=4).fit(X.astype(float), y).predict(Xv.astype(float)) for s in range(SEEDS)], axis=0)
+    et = ExtraTreesRegressor(n_estimators=300, min_samples_leaf=80, max_features=0.5, n_jobs=4, random_state=0)
+    return 0.5 * p + 0.5 * et.fit(slog(X), y).predict(slog(Xv))
+
+
 def expected_profit(trn, val, cols, levels=LEVELS):
-    """Per token and level: expected profit of buying at that level."""
+    """Per token and level: expected profit of buying at that level, P_k * (k - 1.3) + (1 - P_k) * H_k(token)."""
     P = np.column_stack([fit_level(trn, val, cols, k) for k in levels])
     P = np.minimum.accumulate(P, axis=1)                      # reaching more cannot be likelier than reaching less
-    held = np.maximum(trn.final_x.values - 1 - COST, -1.0)
-    H = np.array([held[trn.max_x.values < k].mean() for k in levels])
+    H = np.column_stack([fit_miss(trn, val, cols, k) for k in levels])
     return P * (np.array(levels) - 1 - COST) + (1 - P) * H, P
 
 
