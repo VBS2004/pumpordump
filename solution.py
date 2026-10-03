@@ -4,7 +4,7 @@
 # Each rotation this notebook trains from scratch on the labelled window and decides the day's tokens.
 #
 # 1. Features per token from the tapes: the first 60 s on the pool, the bonding curve, launch data,
-#    and who still holds the supply at the snapshot.
+#    who still holds the supply at the snapshot, and the track record of the token's first-minute buyers.
 #    Every feature uses only information at or before migration + 60 s.
 # 2. One LightGBM classifier per exit level k in LEVELS, target `max_x >= k`, three seeds averaged.
 # 3. For each token, expected profit at level k is `P_k * (k - 1.3) + (1 - P_k) * H_k`, where `H_k` is the
@@ -12,7 +12,7 @@
 #    expected profit if it clears MARGIN, otherwise skip (`tp = 0`). Each token is decided on its own.
 
 # %%
-import os, numpy as np, pandas as pd, lightgbm as lgb
+import os, glob, numpy as np, pandas as pd, lightgbm as lgb
 
 CANDIDATES = ['/kaggle/input/competitions/memecoins-pump-or-dump', 'data']
 DATA = next(p for p in CANDIDATES if os.path.exists(p))
@@ -25,6 +25,7 @@ SEEDS = 3
 WSOL = 'So11111111111111111111111111111111111111112'
 HOLD_COLS = ['h_top1', 'h_top5', 'h_top10', 'h_float', 'h_holders', 'h_creator', 'h_creator_sold',
              'h_top10buyers_sold', 'h_early']
+W_COLS = ['w_snipe_share', 'w_repeat_share', 'w_rep_mean', 'w_smart_share', 'w_cold_share']
 
 
 def tape(day, table):
@@ -233,6 +234,82 @@ def build_features(tokens, creator):
 
 
 # %% [markdown]
+# ## Wallet features
+# A participation is a (token, wallet) pair: SOL the wallet bought in the token's first 60 s on the pool, and when.
+# Label-free: how often a buyer sniped (bought in the first 5 s) other tokens in the previous 14 days of tapes.
+# Track record: share of a buyer's earlier tokens that reached 3x, shrunk toward 14% with 5 pseudo-tokens.
+# One-hour rule: a training token sees only tokens with mt_j + 3600 <= mt_i; a test-day token sees only the
+# labelled window (as of test day start - 3600, i.e. mt_j <= start - 7200).
+
+# %%
+def pool_tape_days():
+    days = [os.path.basename(p)[4:14] for p in glob.glob(f'{DATA}/day_*_pumpswap_all_swaps.parquet')]
+    days += [os.path.basename(os.path.dirname(p))[4:14] for p in glob.glob(f'{DATA}/trades/day=*/pumpswap_all_swaps.parquet')]
+    return sorted(set(days))
+
+
+def wallet_participation():
+    parts = []
+    for day in pool_tape_days():
+        a = pd.read_parquet(tape(day, 'pumpswap_all_swaps'), columns=['mint', 'signing_wallet', 'direction', 'base_token', 'sol', 'ts_rel'])
+        a = a[a.ts_rel.between(0, 60)]
+        raw = a.direction.str.upper().str.startswith('B')
+        a = a[np.where(a.base_token == WSOL, ~raw, raw)]
+        g = a.groupby(['mint', 'signing_wallet']).agg(bsol=('sol', 'sum'), t_first=('ts_rel', 'min')).reset_index()
+        g['day'] = day
+        parts.append(g.rename(columns={'signing_wallet': 'w'}))
+    return pd.concat(parts, ignore_index=True)
+
+
+def wallet_label_free(P, token_days, lookback=14, snipe_s=5, snipe_n=5):
+    daily = P.assign(snipe=P.t_first <= snipe_s).groupby(['w', 'day']).agg(n_tok=('mint', 'nunique'), n_snipe=('snipe', 'sum')).reset_index()
+    daily['d'] = pd.to_datetime(daily.day)
+    out = []
+    for day, mints in token_days.groupby(token_days).groups.items():
+        D = pd.Timestamp(day)
+        hist = daily[(daily.d < D) & (daily.d >= D - pd.Timedelta(days=lookback))].groupby('w')[['n_tok', 'n_snipe']].sum()
+        q = P[P.mint.isin(mints) & (P.day == day)].merge(hist, left_on='w', right_index=True, how='left').fillna({'n_tok': 0, 'n_snipe': 0})
+        tot = q.groupby('mint').bsol.sum()
+        out.append(pd.DataFrame({'w_snipe_share': q.bsol.where(q.n_snipe >= snipe_n, 0).groupby(q.mint).sum() / tot,
+                                 'w_repeat_share': q.bsol.where(q.n_tok >= 1, 0).groupby(q.mint).sum() / tot}))
+    return pd.concat(out)
+
+
+def wallet_history(P, labels):
+    H = P.merge(labels[['mint', 'mt', 'max_x']], on='mint')
+    H = H.assign(r=(H.mt + 3600).astype(float), y=(H.max_x >= 3).astype(float)).sort_values(['r'], kind='stable')
+    H['cum_n'] = H.groupby('w').cumcount() + 1
+    H['cum_y'] = H.groupby('w').y.cumsum()
+    return H[['w', 'r', 'cum_n', 'cum_y']]
+
+
+def wallet_outcome(P, H, tokens, at_time=None, prior=0.14, a=5.0, smart=0.25, cold=0.08, min_n=5):
+    q = P[P.mint.isin(tokens.mint)].merge(tokens[['mint', 'mt']], on='mint')
+    q['t'] = (q.mt if at_time is None else pd.Series(at_time, index=q.index)).astype(float)
+    q = pd.merge_asof(q.sort_values('t'), H.sort_values('r'), left_on='t', right_on='r', by='w', allow_exact_matches=True)
+    n, y = q.cum_n.fillna(0), q.cum_y.fillna(0)
+    q['rep'] = (y + a * prior) / (n + a)
+    tot = q.groupby('mint').bsol.sum()
+    return pd.DataFrame({'w_rep_mean': (q.bsol * q.rep).groupby(q.mint).sum() / tot,
+                         'w_smart_share': q.bsol.where((n >= min_n) & (q.rep >= smart), 0).groupby(q.mint).sum() / tot,
+                         'w_cold_share': q.bsol.where((n >= min_n) & (q.rep <= cold), 0).groupby(q.mint).sum() / tot})
+
+
+def add_wallet_features(TR, TE):
+    P = wallet_participation()
+    lf = wallet_label_free(P, pd.concat([TR.set_index('mint').day, TE.set_index('mint').day]))
+    H = wallet_history(P, TR[['mint', 'mt', 'max_x']])
+    test_start = pd.Timestamp(TE.day.iloc[0]).timestamp()
+    oc = pd.concat([wallet_outcome(P, H, TR[['mint', 'mt']]),
+                    wallet_outcome(P, H, TE[['mint', 'mt']], at_time=test_start - 3600)])
+    for d in (TR, TE):
+        for c in W_COLS:
+            src = lf if c in lf.columns else oc
+            d[c] = d.mint.map(src[c]).values
+    return TR, TE
+
+
+# %% [markdown]
 # ## Data and the decision rule
 
 # %%
@@ -258,7 +335,7 @@ def prep(df, cre, feat):
 def feature_columns(d):
     base = ['n_curve', 'n_failed', 'n_pool', 'age_s', 'dev_balance', 'bundled_buys']
     other = [c for c in d.columns if c[:2] in ('p_', 'c_', 'x_')]
-    return base + other + ['bundle_size', 'bundled_buys_count', 'hour', 'dow'] + HOLD_COLS
+    return base + other + ['bundle_size', 'bundled_buys_count', 'hour', 'dow'] + HOLD_COLS + W_COLS
 
 
 def fit_level(trn, val, cols, k):
@@ -302,7 +379,7 @@ def pnl(tp, max_x, final_x):
 def main(levels=LEVELS, margin=MARGIN, fixed=None, out=None):
     train, test, cre = load()
     feat = build_features(pd.concat([train[['mint', 'mt', 'day']], test[['mint', 'mt', 'day']]]), cre.set_index('mint').creator)
-    TR, TE = prep(train, cre, feat), prep(test, cre, feat)
+    TR, TE = add_wallet_features(prep(train, cre, feat), prep(test, cre, feat))
     cols = feature_columns(TR)
     ev, P = expected_profit(TR, TE, cols, levels)
     tp = decide(ev, levels, margin, fixed)

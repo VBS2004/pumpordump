@@ -515,6 +515,76 @@ Data: refresh at 2026-10-03 08:36 UTC. Train is now 09-02 to 10-01 (16,539 token
 
 **Tooling fix:** `pull_day.sh` downloaded every day tape missing locally, including the 08-21 to 08-30 archive (3.0 GB, unplanned). It now fetches only days from the first training day to the test day. The 3 GB of archive tapes are still on disk (free space 6.3 GB); they could serve the wallet features (sniper frequency needs no labels) or be deleted.
 
+## 4w. Wallet features (pre-registered 2026-10-03, before running)
+
+User decision: keep the 08-21 to 08-30 archive tapes for this test.
+
+Participation table: from every pool tape available (08-21 onward), per (token, wallet) the SOL bought in the first 60 s and the time of the wallet's first buy. Only buys, direction normalised.
+
+**Label-free (only trades from days before the token's day; lookback 14 days):**
+- `w_snipe_share`: share of the token's first-minute buy volume from wallets that bought within the first 5 s of at least 5 distinct tokens in the previous 14 days (serial snipers).
+- `w_repeat_share`: share of first-minute buy volume from wallets that bought any token's first minute in the previous 14 days.
+
+**Outcome-based (one-hour rule):** a wallet's record = tokens whose first-minute pool it bought, with label `max_x >= 3`, shrunk toward the base rate with 5 pseudo-tokens. Only labels from the current `train.csv` are used (as in the real run).
+- `w_rep_mean`: buy-volume-weighted mean record of the token's first-minute buyers.
+- `w_smart_share`: share of buy volume from wallets with at least 5 resolved tokens and a shrunk record of at least 0.25.
+- `w_cold_share`: same, with a shrunk record of at most 0.08.
+- Timing: for a training token at time `mt_i`, only tokens with `mt_j + 3600 <= mt_i` count. For a test-day token, only tokens in the training window count (`mt_j <= day start - 7200`), which is exactly what the real run can see.
+
+Test (`scratch12.py`): walk-forward on the refreshed window (last 14 days are now 09-18 to 10-01), v3 decision layer (levels 3, 4, 5, 7, margin 0.2). Compare v3 features (73) vs v3 + 5 wallet features. The baseline is recomputed on this window; old out-of-fold caches are not reused. Out-of-fold files now store the mint, and alignment is checked by mint.
+
+Rule (same as holdings): adopt if the paired day-bootstrap 90% interval of the mean AUC gain over levels 3, 4, 5, 7 is above 0, and pnl is not worse than v3 by more than 20.
+
+Risk noted in advance: it is not known whether the bot mounts the archive tapes. If it does not, the label-free features would see less history during the first 14 days of the training window. That is acceptable for this test, and it gets checked before any v4.
+
+## 4x. Result of the wallet test (`scratch12.py`, `feats_wallet.py`)
+
+Participation table: 5.24M (token, wallet) rows, 25,219 tokens, 818,252 wallets, 43 days of tapes (08-21 to 10-02).
+Leak self-check before the test: a token's rolling wallet features are identical after deleting every later token from the history.
+One-day look (09-25), reach-3x by `w_rep_mean` tercile: 6.8% / 15.0% / 25.6%. By `w_snipe_share`: 15.0% / 15.5% / 16.9%.
+
+Walk-forward on the refreshed window (folds 09-18 to 10-01), v3 decision layer:
+
+| level | AUC v3 | AUC + wallet | AUC + wallet, placebo |
+|---|---|---|---|
+| 3 | 0.6594 | 0.6704 | 0.6595 |
+| 4 | 0.6486 | 0.6736 | 0.6476 |
+| 5 | 0.6593 | 0.6908 | 0.6593 |
+| 7 | 0.6699 | 0.7010 | 0.6743 |
+
+- **Mean per-day AUC gain: +0.0231, 90% interval [+0.0151, +0.0319], gain on 13 of 14 days.** About 4x the holdings gain.
+- Decision layer: v3 367 trades, +47.5, 7/14 days positive, gap 0.287, ratio 0.74. v3 + wallet 531 trades, **+60.7**, 8/14, gap 0.353, ratio 0.77.
+- **Rule passed: adopted.** `w_rep_mean` is the strongest new column (gain share 0.035, rank 4 of 78), then `w_cold_share` (rank 17). The label-free sniper features are weak (ranks 45 and 56).
+- **Placebo test** (outcomes shuffled across tokens before building wallet records, same pipeline): gain **+0.0005, interval [-0.0007, +0.0017]**, 8/14 days. The gain disappears, so the signal comes from real wallet track records and not from a structural leak.
+- Watch: the model buys more (531 vs 367 trades) and the gap grows (0.353 vs 0.287). It is more confident, still about 23% overconfident on chosen trades.
+
+## 4y. Stale caches found, clean rerun, worst case without archive, and v4
+
+**Stale caches (second time).** The v4 single file backtested to +62.0 / 526 trades vs +60.7 / 531 in `scratch12.py`. A column-by-column comparison found the experiment caches were stale after the 10-03 refresh:
+- `feat_v0` (trade counts) had been built when 10-01 was the test day and covered training days only, so all 693 labelled 10-01 tokens had missing counts.
+- The 81 tokens from the last 2 hours of 09-30 sat in the gap before the old test day and were never cached, so all their features were missing.
+
+Fix in code (not only in notes): `feats.build`, `feats_hold.build` and the count cache in `scratch2.py` now rebuild automatically when they do not cover every current train and test mint; the wallet participation cache rebuilds when new tape days appear. The count cache also covers the test day now.
+
+**Clean rerun** (all caches rebuilt):
+
+| level | AUC v3 | AUC + wallet |
+|---|---|---|
+| 3 | 0.6608 | 0.6719 |
+| 4 | 0.6482 | 0.6731 |
+| 5 | 0.6582 | 0.6898 |
+| 7 | 0.6697 | 0.7010 |
+
+- Mean per-day AUC gain **+0.0229, 90% interval [+0.0148, +0.0319]**, gain on 12 of 14 days. Decision unchanged.
+- v3: 366 trades, +48.5, 7/14 days, gap 0.284, ratio 0.74. v3 + wallet: 526 trades, **+62.0**, 8/14 days, gap 0.351, ratio 0.77. This now matches the v4 single-file backtest exactly (+62.0, 526 trades).
+- Both arms of the stale run had the same missing features, so the earlier comparison was fair, and its numbers were close (+0.0231).
+
+**Worst case without archive tapes** (wallet history only from tapes inside the training window): gain **+0.0226, interval [+0.0144, +0.0313]**, 13/14 days; v3 + wallet 561 trades, +52.6. v4 does not depend on whether the bot mounts the 08-21 to 08-30 tapes.
+
+**v4** = v3 + wallet features (78 features; levels 3, 4, 5, 7; margin 0.2). The wallet code is built into `solution.py` (`wallet_participation`, `wallet_label_free`, `wallet_history`, `wallet_outcome`, `add_wallet_features`). It uses whatever pool tapes are mounted; training tokens get records under the one-hour rule, and test-day tokens get records from the training window only (as of test-day start minus 3600 s).
+- Notebook run end to end on the 10-03 data (test day 10-02, 724 tokens): 83 s, peak memory 3.2 GB, valid file, static scan clean. It buys 15 (tp 3: 3, 4: 1, 5: 2, 7: 9).
+- sha256 `3af89ac4...9a93`. v3 kept as `runs/solution_v3.py` and `runs/solution_v3.ipynb`.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.

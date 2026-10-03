@@ -12,9 +12,11 @@ cre = pd.read_csv(f'{DATA}/pumpfun_token_creation.csv',
 tr['day'] = pd.to_datetime(tr.mt, unit='s').dt.strftime('%Y-%m-%d')
 
 FEAT = 'cache/feat_v0.parquet'
-if not os.path.exists(FEAT):
+_te = pd.read_csv(f'{DATA}/test.csv', usecols=['mint', 'mt'])
+_need = set(tr.mint) | set(_te.mint)
+if not os.path.exists(FEAT) or not _need <= set(pd.read_parquet(FEAT).mint):
     parts = []
-    for day in sorted(tr.day.unique()):
+    for day in sorted(set(tr.day) | set(pd.to_datetime(_te.mt, unit='s').dt.strftime('%Y-%m-%d'))):
         c = pd.read_parquet(f'{DATA}/day_{day}_pumpfun_all_swaps.parquet', columns=['mint', 'failed'])
         a = pd.read_parquet(f'{DATA}/day_{day}_pumpswap_all_swaps.parquet', columns=['mint'])
         parts.append(pd.DataFrame({'n_curve': c[c.failed == 0].groupby('mint').size(),

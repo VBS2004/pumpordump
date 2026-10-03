@@ -4,15 +4,15 @@ Our entry for the Kaggle competition [Memecoins: Pump or Dump?](https://www.kagg
 
 The ranked solution runs through the league bot, @pumpfun_competition_bot. It re-trains the notebook every day on the latest 30 days and scores one new day.
 
-## Current version: v3
+## Current version: v4
 
 `solution.ipynb`, built from `solution.py`:
 
-- **Features (73):** first 60 s on the pool, the bonding curve, cross-wallet activity, launch data, and holdings at the snapshot (who still holds the supply).
+- **Features (78):** first 60 s on the pool, the bonding curve, cross-wallet activity, launch data, holdings at the snapshot (who still holds the supply), and the track record of the token's first-minute buyers (one-hour rule).
 - **Models:** one LightGBM classifier per exit level (3, 4, 5, 7) for `max_x >= k`, three seeds averaged.
 - **Decision:** expected profit `P_k * (k - 1.3) + (1 - P_k) * H_k` per level. Buy at the best level if it exceeds 0.2, otherwise skip.
 
-The notebook trains inside the run, uses CPU only, needs no internet and loads no saved models. It takes about 1 minute and 1.6 GB.
+The notebook trains inside the run, uses CPU only, needs no internet and loads no saved models. It takes about 1.5 minutes and 3.2 GB.
 
 ## Layout
 
@@ -21,8 +21,8 @@ The notebook trains inside the run, uses CPU only, needs no internet and loads n
 | `solution.py` | the full solution; cells are marked with `# %%` |
 | `build_nb.py` | turns `solution.py` into `solution.ipynb` |
 | `solution.ipynb` | the notebook sent to the bot |
-| `feats.py`, `feats_hold.py` | feature builders used by the experiments |
-| `scratch1.py` to `scratch10.py` | experiments, in the order they were run |
+| `feats.py`, `feats_hold.py`, `feats_wallet.py` | feature builders used by the experiments |
+| `scratch1.py` to `scratch12.py` | experiments, in the order they were run |
 | `research.md` | the lab notebook: every test, its pre-registered rule, results and decisions |
 | `pull_day.sh` | pulls the latest data refresh and archives `train.csv` |
 

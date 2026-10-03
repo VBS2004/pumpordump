@@ -58,7 +58,11 @@ def hold_features(day, mints, creator):
 
 def build(force=False):
     if os.path.exists(CACHE) and not force:
-        return pd.read_parquet(CACHE)
+        cached = pd.read_parquet(CACHE)
+        need = set(pd.read_csv(f'{DATA}/train.csv', usecols=['mint']).mint) | set(pd.read_csv(f'{DATA}/test.csv', usecols=['mint']).mint)
+        if need <= set(cached.mint):
+            return cached
+        print(f'{CACHE} is stale ({len(need - set(cached.mint))} mints missing), rebuilding', flush=True)
     tr = pd.read_csv(f'{DATA}/train.csv', usecols=['mint', 'mt'])
     te = pd.read_csv(f'{DATA}/test.csv', usecols=['mint', 'mt'])
     uni = pd.concat([tr, te]).drop_duplicates('mint')
