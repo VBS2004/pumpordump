@@ -1,0 +1,41 @@
+# Pump or Dump
+
+Our entry for the Kaggle competition [Memecoins: Pump or Dump?](https://www.kaggle.com/competitions/memecoins-pump-or-dump). For each pump.fun token, 60 seconds after it migrates to PumpSwap, we choose a sell target `tp` (3 to 100) or skip it (`tp = 0`). The score is simulated trading PnL.
+
+The ranked solution runs through the league bot, @pumpfun_competition_bot. It re-trains the notebook every day on the latest 30 days and scores one new day.
+
+## Current version: v3
+
+`solution.ipynb`, built from `solution.py`:
+
+- **Features (73):** first 60 s on the pool, the bonding curve, cross-wallet activity, launch data, and holdings at the snapshot (who still holds the supply).
+- **Models:** one LightGBM classifier per exit level (3, 4, 5, 7) for `max_x >= k`, three seeds averaged.
+- **Decision:** expected profit `P_k * (k - 1.3) + (1 - P_k) * H_k` per level. Buy at the best level if it exceeds 0.2, otherwise skip.
+
+The notebook trains inside the run, uses CPU only, needs no internet and loads no saved models. It takes about 1 minute and 1.6 GB.
+
+## Layout
+
+| file | what it is |
+|---|---|
+| `solution.py` | the full solution; cells are marked with `# %%` |
+| `build_nb.py` | turns `solution.py` into `solution.ipynb` |
+| `solution.ipynb` | the notebook sent to the bot |
+| `feats.py`, `feats_hold.py` | feature builders used by the experiments |
+| `scratch1.py` to `scratch10.py` | experiments, in the order they were run |
+| `research.md` | the lab notebook: every test, its pre-registered rule, results and decisions |
+| `pull_day.sh` | pulls the latest data refresh and archives `train.csv` |
+
+## Setup
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+# Kaggle credentials in ~/.kaggle, then:
+.venv/bin/kaggle competitions download -c memecoins-pump-or-dump -p data/   # unzip into data/
+./pull_day.sh                                  # later refreshes
+.venv/bin/python solution.py                   # writes submission.csv
+.venv/bin/python build_nb.py                   # rebuild the notebook after editing solution.py
+```
+
+Data is not in this repo. Starter notebooks from the organisers: [1 minimal](https://www.kaggle.com/code/parrotexplorator/pump-or-dump-1-minimal-submission), [2 full feature model](https://www.kaggle.com/code/parrotexplorator/pump-or-dump-2-full-feature-model), [3 data analysis](https://www.kaggle.com/code/parrotexplorator/pump-or-dump-3-data-analysis).

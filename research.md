@@ -1,0 +1,549 @@
+# Research notes: Pump or Dump (pump.fun migrations)
+
+Competition: https://www.kaggle.com/competitions/memecoins-pump-or-dump
+Score: total simulated PnL. Skip everything = exactly 0, and that is the bar to beat.
+
+## 1. Setup and data
+
+- Env: `.venv/` (Python 3.12, kaggle, pandas, pyarrow, lightgbm, scikit-learn, nbconvert).
+- Data in `data/`, extracted from the Kaggle zip. Only the 31 days that `train.csv` and `test.csv` use are kept.
+  - Kept: 2026-08-31 to 2026-09-30, plus the CSVs.
+  - Not extracted: 2026-08-21 to 2026-08-30. We would have to re-download them if we ever want longer wallet history.
+- `train.csv`: 16,291 tokens, 2026-08-31 to 2026-09-29, 30 days. Columns: `mint, mt, max_x, final_x`.
+- `test.csv`: 767 tokens, 2026-09-30. Columns: `mint, mt`.
+- Starter notebooks are in `starters/`. Starter 1 buys at `tp = 5` when a LightGBM score clears a threshold set from training.
+- Disk is tight. `/home` is about 95% full. Keep intermediate files small.
+
+## 2. Glossary
+
+- **PnL** is profit and loss for one trade, in units of the stake. A trade that returns 3x the stake is +2 before costs.
+- **tp** (take-profit) is the multiple at which we sell. It is the number we submit per token.
+  - `0` means skip.
+  - Otherwise it is a level in [3, 100].
+- **max_x** is the sustained maximum price multiple within the hour after the snapshot. The top ~1% of trades are trimmed out.
+- **final_x** is the price at the end of the hour divided by entry.
+- **EV** (expected value) is the average PnL if we made the same decision many times:
+  `EV(tp) = P(hit) * (tp - 1.3) + (1 - P(hit)) * E[held outcome]`
+  We only want to buy when EV > 0.
+- **Lift** is how many times more likely than random a selected group must be to hit. For example, at `tp = 5` the base hit rate is 5.9% and break-even needs 17.7%, so the lift needed is 17.7 / 5.9 = 3.0x.
+- **Migration** is the moment a pump.fun token graduates from the bonding curve to a real trading pool.
+  - Stage 1, the bonding curve: the token can only be bought through a fixed price formula. The more people buy, the higher the price climbs. There are no other sellers, and most tokens die here.
+  - Stage 2, migration: once about 85 SOL has been bought, the curve is exhausted. The SOL collected is used to open a pool on PumpSwap, where price is set by supply and demand.
+  - In `pfamm_migrations.csv` this shows as `sol_amount` of about 84.99 SOL (raw value 84,990,359,056 lamports; 1 SOL = 10^9 lamports).
+  - `mt` is the Unix timestamp of that event. The first minutes after it are where nearly everything happens.
+- **Snapshot** is `mt + 60 s`. We see everything up to that second and nothing after. Our entry price is the last trade at or before it, and the 60-minute scoring window starts there.
+- **mint** is the token's ID: its Solana address, a long string usually ending in `pump`. It is the join key across every file. Each mint appears once in train, test and creation. We never feed it to a model, because it would be memorised.
+- **Threshold** (`thr`) turns the model's score `p` into a buy decision. In the starter it is the score at the top 1% of the last 5 training days, scored by a model that had not seen those days. A token with `p >= thr` gets `tp = 5`, otherwise 0. It is fixed before the test day is looked at, so each token is judged on its own. A lower threshold buys more tokens at a lower hit rate, and a higher one buys fewer at a higher hit rate.
+
+## 3. Payoff rule
+
+```
+tp = 0                         -> pnl = 0
+hit (max_x >= tp)              -> pnl = tp - 1 - 0.3
+miss                           -> pnl = max(final_x - 1 - 0.3, -1)
+```
+
+- The cost is 0.3 per position taken.
+- The floor is -1.
+
+## 4. First findings (`scratch1.py`)
+
+- Mean held outcome, if `tp` never fires, is **-0.553** per token.
+- Buying everything loses at every level, about -0.48 to -0.57 per token.
+
+| tp | P(hit) | win per hit | mean pnl per token | total pnl (30d) | break-even P | lift needed |
+|---|---|---|---|---|---|---|
+| 3 | 14.36% | 1.70 | -0.477 | -7,769 | 33.1% | 2.3x |
+| 4 | 8.71% | 2.70 | -0.508 | -8,279 | 23.2% | 2.7x |
+| 5 | 5.93% | 3.70 | -0.527 | -8,589 | 17.7% | 3.0x |
+| 7 | 3.38% | 5.70 | -0.541 | -8,810 | 11.7% | 3.5x |
+| 10 | 1.85% | 8.70 | -0.551 | -8,982 | 7.7% | 4.2x |
+| 20 | 0.60% | 18.70 | -0.566 | -9,215 | 3.5% | 5.9x |
+| 50 | 0.10% | 48.70 | -0.569 | -9,276 | 1.25% | 13x |
+
+Other label facts:
+- The median `final_x` is 0.01, so the typical token ends the hour about 99% down.
+- 99th percentile of `max_x` is 14.8.
+
+## 4b. Baseline: starter 1 run locally
+
+Run as a script from `runs/` (`runs/starter1.py`, about 10 s). It uses six count features, a LightGBM for `max_x >= 5`, buys the top ~1% by score at `tp = 5`, and takes the threshold from the last 5 training days.
+
+| day | tokens | taken | hits | pnl |
+|---|---|---|---|---|
+| 09-23 | 669 | 6 | 2 | +3.40 |
+| 09-24 | 633 | 5 | 2 | +4.44 |
+| 09-25 | 621 | 9 | 0 | -8.11 |
+| 09-26 | 730 | 2 | 0 | +0.66 |
+| 09-27 | 604 | 1 | 0 | -1.00 |
+| 09-28 | 680 | 2 | 1 | +2.70 |
+| 09-29 | 541 | 3 | 0 | -3.00 |
+
+- Total **-0.91** over 7 days, 28 trades, 5 hits (17.9%), 4 positive days.
+- On the test day (09-30) it bought 0 tokens, so its submission scores exactly 0.
+- Takeaway: the sign of the week flips on one or two tokens. 28 trades is too few to tell skill from luck. Compare changes by day and across seeds, not by the total alone.
+
+## 4c. Tape schemas (for feature work)
+
+- Pool tape `day_*_pumpswap_all_swaps.parquet`: `ts_rel` (seconds relative to migration), `new_price` (from reserves), `sol` and `tok` (normalised amounts), `signing_wallet`, `fee_payer`, `slot`, `direction` (B/S relative to `base_token`), `pool_*_reserves_before/after`, `mint`.
+- Curve tape `day_*_pumpfun_all_swaps.parquet`: `wallet`, `signing_wallet`, `fee_payer`, `direction` (buy/sell), `failed`, `sol`, `tok`, `new_price`, `ts`, `ts_rel`, `slot`, `min_amount_out`, `max_amount_in`, `mint`.
+- Creation `pumpfun_token_creation.csv`: `creator`, `created_ts`, `bundle_size`, `bundled_buys`, `bundled_buys_count`, `dev_balance`.
+- Migrations `pfamm_migrations.csv`: `mt`, `user`, `mint`, `sol_amount`, `pool`.
+
+## 4d. What is in each file (real rows)
+
+| file | rows | one row is | columns that matter |
+|---|---|---|---|
+| `train.csv` | 16,291 | a token that migrated (08-31 to 09-29), with its answer | `mint`, `mt`, `max_x`, `final_x` |
+| `test.csv` | 767 | a token that migrated on 09-30, no answer | `mint`, `mt` |
+| `pumpfun_token_creation.csv` | 23,717 | how the coin was born | `created_ts`, `creator`, `bundle_size`, `bundled_buys`, `bundled_buys_count`, `dev_balance` |
+| `pfamm_migrations.csv` | 47,771 (47,769 unique mints) | the migration event | `mt`, `mint`, `user`, `sol_amount` (the starter does not use it) |
+| `day_*_pumpfun_all_swaps.parquet` | one file per day | a curve trade or a reverted attempt | see 4c |
+| `day_*_pumpswap_all_swaps.parquet` | one file per day | a pool trade in the first 60 s | see 4c |
+
+- `creator` is the deployer's wallet. `dev_balance` is how much of the supply the creator held. `bundled_buys` is what the creator bought inside the launch bundle, before anyone else could react.
+- Examples from train: the first row has `max_x = 1.19` and `final_x = 1.20`, so it barely moved. The second has `max_x = 1.20` and `final_x = 0.000003`, a total collapse.
+- Every train mint is in the creation table. Creation has exactly one row per mint.
+- Migrations has about 48k mints, but train has only 16k. Per the competition page, hollow pools, non-SOL pairs and flagged launches were removed.
+- Mint suffixes in train: `pump` 13,536, `paid` 31, `fomo` 10.
+
+## 4e. Patterns found in the tapes
+
+Checked on the 2026-09-10 file (333 tokens migrated that day) and on the first train token.
+
+- **The day file is keyed by migration day, not trade day.** Curve timestamps in the 09-10 file go back to 2026-08-25. None of the 333 tokens appear in the 09-09 file. So a token's whole curve history sits in its migration-day file, and the starter's per-day read does not cut anything off.
+- **Most curves fill fast.** Age from creation to migration (`mt - created_ts`) on 09-10:
+
+| quantile | age |
+|---|---|
+| 10% | 0.0 h |
+| 25% | 0.0 h |
+| 50% | 0.0 h (rounds to zero, so under 3 min) |
+| 75% | 0.18 h (about 11 min) |
+| 90% | 1.09 h |
+| max | 375.9 h |
+
+  Only 2.7% were created more than 24 hours before migrating.
+- **Curve trade counts are very skewed.** Executed curve trades per token on 09-10: 25th percentile 6, median 40, 75th percentile 1,225, max 4,683, mean 659.
+- **Instant fills exist.** The first train token (08-31) has a single curve row: one buy of 85 SOL at `ts_rel = 0`. The competition notes list an instant curve fill as a strong negative signal, so `age_s`, `n_curve` and similar features should capture it.
+- **Implication for features.** With a median age near zero and a very wide trade-count range, raw counts will be dominated by the few long, busy curves. Ratios and shares (buy share, top-wallet share, fraction bought in the last 10 minutes) and log-scaled counts are likely better inputs than raw counts.
+
+Not yet checked: whether curve activity before migration has any link to `max_x`. That is a first question for the model.
+
+## 4f. Test: "buy when expected profit is positive" at tp = 3 (`scratch2.py`)
+
+Setup: starter's six features, LightGBM for `max_x >= 3` (3 seeds averaged), expanding walk-forward over the last 14 days, each fold trained on tokens with `mt <= day start - 7200`. `H` (average held outcome of misses) is estimated on the training part only. Buy when `EV = P*1.7 + (1-P)*H > 0`. Cached features are in `cache/feat_v0.parquet`, out-of-fold predictions in `cache/oof_v0.parquet`.
+
+- `H` is about -0.79 to -0.84 per fold, so the break-even `P` is 0.317 to 0.331.
+- Base hit rate (reach 3x) in these 14 days is 16.9%, higher than the 14.4% over all of train.
+
+Reliability of predicted P, all folds pooled:
+
+| predicted P | tokens | mean P | realized hit | pnl per token |
+|---|---|---|---|---|
+| 0 to 0.05 | 2,203 | 0.018 | 8.6% | -0.618 |
+| 0.05 to 0.10 | 1,618 | 0.078 | 17.7% | -0.428 |
+| 0.10 to 0.15 | 1,984 | 0.124 | 17.4% | -0.429 |
+| 0.15 to 0.20 | 1,304 | 0.173 | 18.9% | -0.431 |
+| 0.20 to 0.25 | 800 | 0.223 | 22.0% | -0.357 |
+| 0.25 to 0.30 | 542 | 0.272 | 23.6% | -0.312 |
+| 0.30 to 0.40 | 478 | 0.341 | 25.1% | -0.272 |
+| 0.40 to 0.50 | 127 | 0.439 | 28.3% | -0.186 |
+| 0.50 to 1.00 | 29 | 0.572 | 31.0% | -0.162 |
+
+- **Overconfident at the top, underconfident at the bottom.** Predicted P runs from 0.02 to 0.57 but realized hit rates only run from 8.6% to 31%.
+- **No bin clears break-even.** The best bin hits 31%, under the 32% to 33% needed.
+
+EV > 0 rule result:
+- 457 trades (about 33 per day), 27.1% hit rate, total PnL **-99.84**, 4 positive days out of 14.
+- Mean predicted P on the bought tokens was 0.394, realized 0.271.
+- The loss is not luck: -0.22 per trade, about 3.5 standard errors below zero.
+
+Sweep of cut-offs: every cut-off loses. The least bad were 0.45 (64 trades, -7.7) and 0.50 (29 trades, -4.7), both with too few trades to mean anything.
+
+Reading:
+1. The rule is sound in theory but needs honest probabilities. Here the probabilities are inflated, so it buys far too much.
+2. Even with perfect calibration, the best realized hit rate is about 31% against 33% needed, a lift of only about 1.8x against 2.0x needed. With six count features there is no edge to find at `tp = 3`.
+3. Calibration fixes the amount we buy (it would buy close to nothing, and PnL near 0). Only better features can create a profit.
+
+## 4g. Tests at tp = 5 and first feature set (`feats.py`, `scratch3.py`)
+
+**tp = 5 with the six counts (`scratch2.py 5`):** 432 trades, 15.3% hit rate vs 17.6% break-even, PnL **-71.13**, 4 of 14 days positive. Same overconfidence as tp = 3 (predicted 0.35, realized 0.14 in the top bin). Neither level has an edge from the six counts.
+
+**Pool tape facts used by the features**
+- `ts_rel` runs 0 to 60 s. The median token has about 250 pool trades in its first minute.
+- `B`/`S` is relative to `base_token`. On 09-10, `base_token` was never WSOL, so `B` was a token buy. The code still normalises it.
+- Price rises after `B` and falls after `S`.
+
+**Feature set v1 (`feats.py`, cached in `cache/feat_v1.parquet`, 55 columns, 20 s to build all days)**
+- `p_*` (pool, first minute): buy share (whole minute and per 0-15, 15-30, 30-60 s window), momentum (late volume rate vs early), net flow, largest buy and sell, wallet count, top-wallet share, HHI, round-trip share, creator selling, price path (return vs pool open, peak, drawdown, low, per-window returns), pool SOL depth and its growth, same-slot volume share, fee payer differs from signer.
+- `c_*` (curve): sell share, largest buy share, duration, last-10-min and last-60-s volume share, wallets, top-wallet and HHI, round-trip share, slot clustering, failed-attempt share.
+- `x_*` (cross): share of pool buying and selling done by wallets that were curve buyers or curve sellers.
+- Launch: `bundle_size`, `bundled_buys_count`, hour of day, day of week.
+
+**Single-feature AUC (all 30 days, descriptive).** Values below 0.5 mean a higher value gives fewer hits. At both levels the strongest are exclusions:
+- Price already up from the pool open (`p_ret_open`, `p_r1`, `p_peak`): AUC 0.41 at 3x, 0.38 at 5x.
+- Pool already deep (`p_depth`, `p_depth_growth`): same ordering as the price rise, since in a constant-product pool they move together.
+- Concentrated trading (`p_hhi`, `p_top_share`), one big early buy (`p_max_buy`), heavy first-5-seconds volume, large `bundled_buys`.
+- At 5x, buy share and net flow also rank among the top (0.39).
+
+**Walk-forward, 14 folds, LightGBM (250 trees, lr 0.03, 3 seeds), EV rule = buy when p > break-even**
+
+| tp | feature set | n | AUC | top 2% hit (lift) | EV-rule trades | EV hit (needs) | EV PnL |
+|---|---|---|---|---|---|---|---|
+| 3 | six counts | 6 | 0.609 | 30.8% (1.8x) | 227 | 30.4% (32.6%) | -25.9 |
+| 3 | + pool | 44 | 0.672 | 41.2% (2.4x) | 617 | 34.2% | -5.0 |
+| 3 | + curve | 19 | 0.622 | 30.2% (1.8x) | 254 | 33.1% | -14.3 |
+| 3 | + cross | 9 | 0.609 | 29.7% (1.8x) | 218 | 29.8% | -27.5 |
+| 3 | + launch/time | 10 | 0.608 | 26.9% (1.6x) | 179 | 26.8% | -38.9 |
+| 3 | all | 64 | 0.677 | 36.8% (2.2x) | 590 | 34.7% | **+6.9** |
+| 5 | six counts | 6 | 0.626 | 18.7% (2.6x) | 294 | 15.6% (17.6%) | -46.6 |
+| 5 | + pool | 44 | 0.676 | 22.0% (3.0x) | 395 | 18.7% | **+6.3** |
+| 5 | + curve | 19 | 0.638 | 19.2% (2.7x) | 314 | 17.8% | -15.5 |
+| 5 | + cross | 9 | 0.636 | 17.6% (2.4x) | 266 | 18.0% | -9.5 |
+| 5 | + launch/time | 10 | 0.624 | 18.1% (2.5x) | 222 | 18.5% | -8.0 |
+| 5 | all | 64 | 0.682 | 21.4% (3.0x) | 327 | 19.3% | **+6.1** |
+
+Reading:
+- **The first-minute pool features carry almost all the signal.** AUC goes from about 0.61 to 0.68 and the top 2% reaches 2.4x to 3.0x lift, above the 2.0x (tp 3) and 3.0x (tp 5) needed.
+- Curve, cross-wallet and launch features add little on their own, and some hurt when added alone (more noise than signal at this sample size).
+- Profit is still thin: +6 to +7 over 14 days on 330 to 590 trades. That is about +0.01 to +0.02 per trade, well inside the noise.
+
+## 4h. Model settings, importance, creator history, strategy B (`scratch4.py` to `scratch6.py`)
+
+**Model settings (tp = 3, all features).** AUC stays between 0.659 and 0.683 across 5 LightGBM settings (4 to 31 leaves, extra-trees). That spread is within noise (SE of AUC about 0.008 on 9,085 tokens, about 1,500 positives). Smaller models buy less often and look slightly better under the EV rule, consistent with the earlier overconfidence. Working setting going forward: 300 trees, lr 0.03, 7 leaves, min_child_samples 150 (80 for tp >= 7), colsample 0.6, subsample 0.8, lambda 5, 3 seeds averaged.
+
+**Feature importance (share of gain, tp = 3).** Top: `c_slot_share` 9.7% (share of curve volume in slots with several trades, a bundle/bot marker), `n_curve` 4.2%, `p_mom` 4.0%, `p_ret` 3.6%, `dev_balance` 3.4%, `x_sell_from_curve_buyers` 3.3%, `c_max_buy_frac` 3.0%. Weakest: `p_creator_sell_frac`, `p_last_t`, `p_first_t`, `c_last10_frac`, `c_dur`.
+
+**Creator history (`scratch5.py`).** 17% of tokens have an earlier token by the same creator, and one creator launched 146. Built under the one-hour rule (training rows: earlier resolved training tokens only; validation rows: training tokens only):
+
+| tp | set | AUC | top 2% lift | EV pnl |
+|---|---|---|---|---|
+| 3 | all | 0.669 | 2.24 | +8.2 |
+| 3 | + creator history | 0.667 | 2.08 | +5.9 |
+| 3 | + launch counts only | 0.668 | 2.34 | +9.6 |
+| 5 | all | 0.677 | 3.11 | +24.0 |
+| 5 | + creator history | 0.676 | 2.96 | +42.4 |
+| 5 | + launch counts only | 0.678 | 2.43 | +26.0 |
+
+No AUC gain, so creator history is **not** added for now. The tp = 5 PnL change is inside the noise.
+
+**Strategy B (`scratch6.py`).** One model per level (3, 4, 5, 7, 10), probabilities forced non-increasing in the level, `EV_k = P_k*(k-1.3) + (1-P_k)*H_k`, pick the best level if EV is above a margin.
+
+Fixed level, same models (14 days, 9,085 tokens):
+
+| tp | margin | trades | hit | pnl |
+|---|---|---|---|---|
+| 3 | 0 | 453 | 34.7% | +8.2 |
+| 3 | 0.15 | 201 | 37.8% | +29.5 |
+| 4 | 0 | 370 | 26.5% | +31.2 |
+| 5 | 0 | 253 | 20.9% | +29.1 |
+| 7 | 0 | 269 | 13.0% | +41.3 |
+| 7 | 0.15 | 154 | 16.2% | +40.0 |
+| 10 | 0 | 219 | 7.3% | -13.5 |
+| 10 | 0.15 | 119 | 8.4% | +7.8 |
+
+Strategy B, choose the best level:
+
+| margin | trades | mean tp | pnl | per trade | days > 0 |
+|---|---|---|---|---|---|
+| 0 | 778 | 5.4 | +22.8 | 0.029 | 6/14 |
+| 0.1 | 530 | 5.6 | +58.5 | 0.110 | 9/14 |
+| 0.2 | 365 | 5.8 | +46.3 | 0.127 | 9/14 |
+| 0.3 | 228 | 6.2 | +54.6 | 0.240 | 9/14 |
+
+At margin 0, the level mix was: tp 3: 279 trades (+4.7), tp 4: 153 (+4.8), tp 5: 59 (-10.0), tp 7: 130 (+32.5), tp 10: 157 (-9.1).
+
+**How much to believe it (day-level bootstrap, 14 days).**
+
+| rule | total | days > 0 | t | first 7 d | last 7 d | bootstrap 5% to 95% |
+|---|---|---|---|---|---|---|
+| B margin 0.1 | +58.5 | 9/14 | 1.5 | +12.4 | +46.2 | +2.6 to +120.6 |
+| B margin 0.2 | +46.3 | 9/14 | 1.1 | +13.8 | +32.4 | -14.4 to +117.1 |
+| B margin 0.3 | +54.6 | 9/14 | 1.3 | +21.1 | +33.5 | -6.2 to +123.4 |
+| A tp=3 margin 0.15 | +29.5 | 9/14 | 1.4 | +5.7 | +23.8 | -1.7 to +61.8 |
+| A tp=7 margin 0.15 | +40.0 | 9/14 | 1.0 | +22.0 | +18.0 | -15.5 to +107.1 |
+
+- All of these are positive and consistent across levels, margins and both halves of the window, which points to real structure. None is statistically solid (t about 1 to 1.5 on 14 days).
+- Selection risk: feature groups, model settings and margins were all chosen while looking at the same 14 days. Treat the totals as optimistic.
+- The margin matters. A margin of 0 buys too much (778 trades, +22.8). A margin of 0.1 to 0.3 is better in all three rows. That fits the probabilities still being a bit overconfident.
+- Levels 5 and 10 lose at margin 0 and level 7 earns the most. That is probably noise in how each level's hit rate was estimated, so we should not hand-pick levels.
+
+## 4i. Single-file solution, Kaggle submissions, data refresh (2026-10-02)
+
+**Solution.** `solution.py` is self-contained (features, one model per level, expected-profit rule, writes `submission.csv`); no cache files, trains inside the run. Backtested on the 14 folds it reproduced the scratch results exactly (+58.5 at margin 0.1, +46.3 at 0.2). `main(levels, margin, fixed)` takes the variants. A notebook version still has to be made for the bot.
+
+**The data was refreshed while we worked.** The first three Kaggle submissions came back `ERROR`: the scorer expected 778 rows and our files had 767. The competition files had been replaced on 2026-10-02 08:33: the window slid one day (train is now 09-01 to 09-30, 16,392 tokens; test is 10-01, 778 tokens). Labels on overlapping tokens are identical. The untouched `sample_submission.csv` errored the same way, which confirmed the cause was the stale test set and not our file.
+- Old CSVs are in `data_old/`, old caches in `cache_old_window/`, the three stale submissions in `subs_stale/`.
+- Lesson: after any data refresh, re-download `train.csv`, `test.csv` and `sample_submission.csv` and rebuild every cache. Cached out-of-fold predictions are indexed by row position, so reusing them against a new `train.csv` silently pairs the wrong rows. I did exactly that once and got a meaningless -173; those numbers were discarded.
+- Check before any submission: row count and mint order must match the current `sample_submission.csv`.
+
+**Kaggle results on the refreshed test day (10-01, 778 tokens), submitted three at once (user asked for one at a time from now on):**
+
+| submission | trades | tp mix | score |
+|---|---|---|---|
+| B, margin 0.2 | 8 | 3:1, 7:1, 10:6 | -7.48 |
+| B, margin 0.1 | 23 | 3:2, 4:6, 5:4, 7:2, 10:9 | -18.78 |
+| A fixed tp 7, margin 0.15 | 5 | 7:5 | -5.00 |
+
+The tp 7 submission lost exactly -1.00 on all 5 trades (no hits). One day with 5 to 23 trades cannot separate these. Decision rule fixed before seeing the scores: choose by walk-forward evidence, use Kaggle as a pipeline check.
+
+**Strategy B re-run on the refreshed window (folds 09-17 to 09-30, 9,213 tokens, caches rebuilt):**
+
+| levels | margin | trades | hit | 14-day pnl | days > 0 | worst day | + Kaggle 10-01 | 15-day |
+|---|---|---|---|---|---|---|---|---|
+| 3,4,5,7,10 | 0.1 | 519 | 22.9% | +58.9 | 7/14 | -16.2 | -18.78 | +40.1 |
+| 3,4,5,7,10 | 0.2 | 347 | 22.8% | +47.7 | 8/14 | -15.2 | -7.48 | +40.2 |
+| 3,4,5,7,10 | 0.3 | 232 | 21.1% | +39.9 | 6/14 | -8.9 | not submitted | |
+| 3,4,5,7 | 0.1 | 462 | 26.2% | +72.6 | 8/14 | -15.2 | | |
+| 3,4,5,7 | 0.2 | 300 | 26.3% | +55.2 | 9/14 | -14.2 | | |
+| 3,4,5,7 | 0.3 | 190 | 24.2% | +30.4 | 6/14 | -11.4 | | |
+
+- ~~A completely different 14-day window gives nearly the same result.~~ **Correction (later review):** the two fold windows (09-16..09-29 and 09-17..09-30) share 13 of 14 days, so this is the same evidence counted twice, not a replication.
+- Adding the Kaggle day, the 15-day totals are about +40 for margins 0.1 and 0.2. The edge is real-looking but small: roughly +0.1 per trade, with individual days between about -19 and +27.
+- Level 10 is the weakest level in both windows (fixed tp 10 at margin 0: -13.5 and -6.5; chosen within B at margin 0: -9.1 and -10.7). Dropping it raised the 14-day total by 7 to 14 points. That is inside the noise, so this is a candidate change, not a result.
+- In the Kaggle submission, 6 of the 8 trades at margin 0.2 were at tp 10, so the day's loss is partly the weakest level being chosen often.
+
+## 4j. Notebook for the league bot (`solution.ipynb`, built by `build_nb.py` from `solution.py`)
+
+Defaults: levels 3, 4, 5, 7, 10; margin 0.2; 3 seeds. These are the rule fixed before seeing any Kaggle score. Dropping level 10 is a one-line change to `LEVELS` in `solution.py`, then rerun `build_nb.py`.
+
+Tests, all passed:
+- **Static scan** of the code for network access, shell calls, pickle or model loading, installs: nothing found.
+- **End-to-end run** through Jupyter in the main env (pandas 3.0.6, numpy 2.5.3, lightgbm 4.7.0): 25 s, 778 rows, mint order identical to `sample_submission.csv`, tp valid, 8 tokens bought. The output is identical to the file already submitted to Kaggle as S1.
+- **Second library stack** (pandas 2.2.3, numpy 1.26.4, lightgbm 4.5.0, pyarrow 17; env in `.venv_pd2/`): identical output, every tp equal.
+- **Simulated bot rotation** on 09-29 (`runs/rot/`): `train.csv` limited to tokens at least 2 h before the day, `test.csv` without answers, notebook run as a black box. Valid file for 614 tokens in 24 s. It bought 12 tokens with 0 hits, true PnL -10.15 (09-29 was also among the worst days in the walk-forward).
+- **Resources:** peak memory 1.6 GB, 24 s wall. The bot allows 31 GB and 1 hour.
+
+Not tested: the exact Kaggle image (`gcr.io/kaggle-images/python:v170`). It is 9.1 GB compressed, there is not enough free disk, and this user has no Docker permission. The `/kaggle/input/...` path branch also could not be exercised locally; the flat file-name layout is the one used locally.
+
+## 4k. League bot: v1 registered (2026-10-02)
+
+- Account linked via `/link` (the code was submitted as the Kaggle description with `data/sample_submission.csv`, which is byte-identical to the file the bot attached). Standings name: **dataarthur**.
+- `solution.ipynb` registered as **v1**. Run: ok, 778 rows, 8 takes. Look-ahead check passed (answers unchanged when later tokens of the day are removed, 3 cuts).
+- Trial score on test day 10-01: **-7.4817**, identical to our Kaggle S1 submission (-7.48172). The bot's sandbox reproduces the local output exactly, so no environment differences.
+- Chart: 8 buys, 0 hits (hit rate 0.0%), seven lost the full 1.0 and one about 0.5. Buy-all at 5x on the same day: -389.4.
+- v1 first appears in the daily table in about two days (versions count only for test days starting after upload, day boundary 00:00 UTC). Ranked version is the latest eligible; `/use vN` pins one.
+- Final scoring: last version at the freeze (30 Nov 23:59 UTC), scored on 1 to 14 Dec. Everything before is practice, so there is time to improve.
+
+## 4l. Review of the plan, and decision (2026-10-02)
+
+Three checks on earlier reasoning:
+1. **Older days add no evidence.** Tapes go back to 08-21, but labels exist only in `train.csv` (30 days). Our two copies together cover 08-31 to 09-30, 31 labelled days. The earlier "download Aug 21 to 30" plan is dropped.
+2. **The "replication" was not one.** The two 14-day fold windows share 13 days. Corrected in 4i.
+3. **Strategy B has a structural bias toward high levels** (`cache/oofB.parquet`, refreshed window, margin 0.2):
+
+| chosen tp | n | predicted hit | realized hit | ratio | predicted EV | realized pnl/trade |
+|---|---|---|---|---|---|---|
+| 3 | 94 | 0.447 | 0.362 | 0.81 | 0.298 | 0.118 |
+| 4 | 89 | 0.360 | 0.258 | 0.72 | 0.451 | 0.165 |
+| 5 | 18 | 0.278 | 0.222 | 0.80 | 0.458 | 0.044 |
+| 7 | 62 | 0.196 | 0.177 | 0.91 | 0.500 | 0.284 |
+| 10 | 84 | 0.134 | 0.083 | 0.62 | 0.526 | 0.041 |
+
+- Each level on its own (top 3% of its own P): ratio 0.82, 0.80, 0.81, 0.92, 0.80. Every level is about 20% overconfident.
+- B picks the argmax of EV across levels, and EV error is P error times (k - 1.3 - H). So B is drawn to the levels where P is most overestimated, mostly level 10 (ratio falls from 0.80 to 0.62). This is a winner's curse, not noise. It explains why 6 of v1's 8 buys were tp 10.
+- `H` is fine: actual mean held outcome on missed buys -0.786 vs -0.78 to -0.84 assumed.
+
+**Decision**
+- Stop adding variants evaluated by PnL on the same 14 days. Every extra comparison overfits those days, and PnL differences of +/-40 are noise.
+- Fix the decision layer next. It has a known, measured flaw. More features wait until it is fixed.
+- Grow the evidence by archiving each refresh's `train.csv` into `data_archive/` (one new labelled day per day; about 75 labelled days by mid-November). Track v1's daily bot scores as forward evidence.
+- Upload v2 to the bot only after the test below, once.
+
+**Pre-registered test (written before running).** Same 14 folds, same features, margin fixed at 0.2 for all, no tuning:
+- (i) v1: independent models for 3, 4, 5, 7, 10, argmax EV.
+- (ii) v1 restricted to levels 3, 4, 5, 7.
+- (iii) Joint model: one LightGBM on rows stacked over levels {2, 3, 4, 5, 7, 10, 15} with `log k` as a feature under a monotone-decreasing constraint, so levels share strength and P falls smoothly with k. A single Platt calibration (logistic on logit P), fitted on the last 5 training days with a model trained on the earlier days. Decide on levels 3, 4, 5, 6, 7, 8, 10.
+
+Primary metric: honesty of the chosen trades, i.e. realized / predicted hit per chosen level close to 1, and mean predicted EV minus realized pnl per trade close to 0. This is less noisy than PnL. Secondary: PnL and positive days.
+
+Rule: pick (iii) if its chosen trades are honestly calibrated (ratios roughly 0.85 to 1.15 at the levels it uses) and its PnL is not clearly worse than (ii). Otherwise pick (ii), the simpler fix. Keep (i) only if both fail.
+
+## 4m. Result of the pre-registered test (`scratch7.py`) and v2
+
+| config | trades | pnl | days > 0 | predicted EV/trade | realized/trade | gap |
+|---|---|---|---|---|---|---|
+| (i) v1, levels 3,4,5,7,10 | 347 | +47.7 | 8/14 | +0.437 | +0.137 | +0.30 |
+| (ii) v1, levels 3,4,5,7 | 300 | +55.2 | 9/14 | +0.408 | +0.184 | +0.22 |
+| (iii) joint monotone + Platt | 401 | -17.1 | 7/14 | +0.328 | -0.043 | +0.37 |
+| diagnostic: joint, no calibration | 250 | +29.9 | 8/14 | +0.380 | +0.119 | +0.26 |
+
+Realized/predicted on chosen trades: (ii) 0.81, 0.74, 0.70, 0.94 at tp 3, 4, 5, 7. (iii) 0.74, 0.31, 0.00, 0.57, 0.69 at tp 3, 4, 5, 8, 10.
+
+- **(iii) failed, and the design was wrong.** The Platt slope came out between 0.47 and 0.99, i.e. it compresses probabilities. One compression shared by all levels pushes the small probabilities of high levels up, which inflated tp 8 (278 trades, ratio 0.57). The fix made the targeted problem worse.
+- ~~**Useful finding: the overconfidence is drift.**~~ **Correction (4p):** this slope pattern belongs to the joint model's inner fits. For v2 itself the overconfidence turned out to be a selection effect, not drift; see 4p. Platt slope per fold: about 0.99 for the first folds, falling to about 0.47 to 0.50 for 09-23 to 09-26, then back to 0.84. A model trained on earlier weeks is much more overconfident in some weeks than others. A fixed correction cannot follow this; the 0.2 margin acts as a rough buffer.
+- **Decision by the pre-registered rule: (ii).** The reason is structural (level 10's winner's curse, ratio 0.62), not the +7.5 pnl difference, which is noise. Level 5 in (ii) looks weak (21 trades, ratio 0.70) but it is not hand-tuned further.
+- (ii) is still about 20% overconfident (gap +0.22 per trade). That is the next real problem.
+
+**v2:** `solution.py` with `LEVELS = [3, 4, 5, 7]`, margin 0.2, rebuilt into `solution.ipynb`. Verified by running the notebook end to end: 778 rows, mint order matches the sample, tp valid, max tp 7. On test day 10-01 it buys 4 (tp 3: 1, tp 7: 3). v1 files kept as `runs/solution_v1.py` and `runs/solution_v1.ipynb`.
+
+**Next problem to work on: overconfidence on chosen trades** (first thought to be drift; 4p shows it is mostly selection). Ideas to test later, pre-registered one at a time: weight recent days more in training; per-level calibration fitted on the most recent days only; features that describe the current market regime (daily migration count, the day's share of tokens reaching 2x, both computed only from resolved tokens).
+
+## 4n. League bot: v2 registered (2026-10-02)
+
+- `solution.ipynb` v2 (levels 3, 4, 5, 7, margin 0.2; sha256 `ad103338...721e`) uploaded from the user's phone. Run: ok, 778 rows, 4 takes, which matches the local run exactly (tp 3: 1, tp 7: 3). Look-ahead check passed.
+- Trial score on 10-01: **-4.0000**. All 4 buys missed and each lost the full 1.0. v1 on the same day: -7.48 with 8 buys.
+- With a hit rate of about 25%, 0 hits from 4 trades happens about 30% of the time by chance, so this day says nothing either way.
+- v2 is now the ranked version (latest eligible). It first appears in the daily table in about two days.
+
+## 4o. Drift work, step 1: recency (pre-registered 2026-10-03, before running)
+
+Agreed order with the user: idea 5 (recency), then idea 3 (market temperature), then idea 1 (pessimistic estimate) as a safety layer; then holdings and wallet features.
+
+Test (`scratch8.py`): same 14 folds (09-17 to 09-30), same 64 features, same per-level LightGBM settings, levels 3, 4, 5, 7, margin 0.2, 3 seeds. `H_k` stays the unweighted training average for all configs. No parameter is tuned.
+- (a) **v2 baseline**: reused from `cache/oofB.parquet` (P for levels 3 to 7 is unaffected by the level-10 model).
+- (b) **Time-decay weights**: each training token weighted `0.5 ** (age_days / 7)`, age measured from the end of that fold's training data. Half-life fixed at 7 days in advance.
+- (c) **Recency ensemble**: average of the P from models trained on the last 7 days, the last 14 days, and all training days.
+
+Metrics:
+- Primary: on chosen trades, the gap (mean predicted EV minus realized pnl per trade) and realized/predicted hit ratio. Reported overall and for the drift folds 09-22 to 09-26.
+- Decision-independent check: per fold, the top 10% of tokens by P(3x), mean predicted vs realized hit rate.
+- Secondary: pnl, days > 0.
+
+Rule: adopt a candidate if it shrinks the overall gap by at least 0.05 per trade vs (a), improves the realized/predicted ratio in the drift folds, and its pnl is not worse than (a) by more than 20. If both pass, take the larger gap reduction; if that is within 0.02, take (b) as the simpler one. Otherwise keep v2.
+
+## 4p. Result of drift step 1, and what the overconfidence really is
+
+| config | trades | pnl | days > 0 | gap | ratio | drift folds: trades | gap | ratio | pnl |
+|---|---|---|---|---|---|---|---|---|---|
+| (a) v2 baseline | 300 | +55.2 | 9/14 | 0.224 | 0.80 | 135 | 0.211 | 0.87 | +24.4 |
+| (b) time-decay, half-life 7 d | 397 | +58.3 | 8/14 | 0.331 | 0.73 | 199 | 0.366 | 0.77 | +29.9 |
+| (c) recency ensemble 7/14/all | 351 | +61.3 | 7/14 | 0.286 | 0.75 | 157 | 0.404 | 0.74 | +17.4 |
+
+- **Both candidates fail the pre-registered rule** (gap and drift-fold ratio both worse). **v2 stays.** PnL differences are noise.
+- Decision-independent check, top 10% by P(3x): v2 ratio 0.93 in other folds and **1.06 in the drift folds**. So v2 is not more overconfident in the "drift" weeks.
+
+**Calibration vs selectivity (v2, per fold, realized/predicted for tokens above each cut of that level's own P):**
+
+| level | top 20% | top 10% | top 5% | top 2% | top 1% | drift folds top 10% / top 2% |
+|---|---|---|---|---|---|---|
+| 3 | 1.01 | 0.98 | 0.90 | 0.83 | 0.72 | 1.06 / 0.87 |
+| 4 | 1.00 | 0.90 | 0.92 | 0.75 | 0.77 | 0.96 / 0.73 |
+| 5 | 1.08 | 0.94 | 0.91 | 0.80 | 0.78 | 0.94 / 0.83 |
+| 7 | 0.92 | 0.82 | 0.74 | 0.78 | 0.88 | 0.96 / 0.73 |
+
+- **The overconfidence is a selection effect.** The model is honest for the top 20% and 20 to 25% overconfident in the top 1 to 2%, which is where the buys are. The most extreme estimates are partly noise (regression to the mean), and drift weeks look the same as the rest.
+- This explains why recency hurt: training on less data gives noisier estimates, and buying the top end catches more of that noise.
+- Consequence for the plan: idea 3 (market temperature) loses its motivation as a calibration fix (it may still add signal later). The right tools are ones that account for estimation noise at the top end:
+  - idea 1, a pessimistic (lower-bound) estimate from models trained on resampled days;
+  - per-level isotonic calibration fitted on out-of-fold predictions inside the training window, which would learn "the top end is overstated" directly.
+
+## 4q. Selection-noise fixes (pre-registered 2026-10-03, before running)
+
+**Queue (agreed with user):** (1) this test: pessimistic estimate vs per-level calibration; (2) holdings features (unsold bags at the snapshot); (3) wallet features (smart money and snipers). Market temperature is parked (4p).
+
+Test (`scratch9.py`): same 14 folds, 64 features, levels 3, 4, 5, 7, `H_k` unweighted as before.
+- (a) **v2 baseline**, margin 0.2 (reused predictions).
+- (d) **Pessimistic estimate**: per level, 10 models, each trained on a bootstrap resample of training *days* (a day drawn twice counts twice), one seed each, same LightGBM settings. Use the 25th percentile of the 10 predictions as P.
+- (e) **Per-level isotonic calibration**: inside each fold's training window, the last 8 days are split into two 4-day blocks; each block is scored by a v2 model trained only on tokens at least 2 h before the block. An isotonic curve per level is fitted on those out-of-fold scores and applied to the v2 predictions for the test day.
+
+Both candidates are meant to produce honest probabilities, so they run at **margin 0** (the 0.2 margin was a buffer for the overconfidence). For reference only, both are also reported at margin 0.2; that is not a candidate.
+
+Rule: adopt a candidate if, against (a), it shrinks the overall gap by at least 0.05 per trade, brings the chosen-trade realized/predicted ratio closer to 1, and its pnl is not worse by more than 20. If both pass, take the larger gap reduction; if within 0.02, take (e), which is cheaper to run. Otherwise keep v2.
+
+## 4r. Result of the selection-noise test (`scratch9.py`)
+
+| config | trades | pnl | days > 0 | predicted EV/trade | realized/trade | gap | ratio | per-level ratio (n) |
+|---|---|---|---|---|---|---|---|---|
+| (a) v2, margin 0.2 | 300 | +55.2 | 9/14 | 0.408 | 0.184 | 0.224 | 0.80 | 3: 0.81 (94), 4: 0.74 (90), 5: 0.70 (21), 7: 0.94 (95) |
+| (d) pessimistic, margin 0 | 274 | +2.3 | 6/14 | 0.159 | 0.008 | 0.150 | 0.91 | 3: 0.93 (129), 4: 1.00 (95), 5: 0.68 (28), 7: 0.33 (22) |
+| (e) isotonic, margin 0 | 705 | -6.7 | 5/14 | 0.210 | -0.010 | 0.219 | 0.82 | 3: 0.87 (373), 4: 0.66 (173), 5: 0.78 (76), 7: 0.94 (83) |
+| ref: (d) at margin 0.2 | 91 | +10.5 | 7/14 | 0.327 | 0.115 | 0.212 | 0.87 | |
+| ref: (e) at margin 0.2 | 238 | +21.2 | 8/14 | 0.445 | 0.089 | 0.356 | 0.73 | |
+
+- **(d)** passes on gap (0.150, a 0.074 reduction) and ratio (0.91), but fails on pnl (+2.3, 53 below v2; limit 20). **(e)** fails on gap (0.219). **v2 stays.**
+- With honest probabilities, the trades that clear zero earn about zero (+0.008 per trade). v2's profit comes from its most confident trades, especially tp 7 (ratio 0.94, +0.29 per trade), which (d) almost removed (22 trades, ratio 0.33).
+- Conclusion: the crude 0.2 margin on raw probabilities works better than the principled corrections we tried. Three decision-layer tests in a row (joint model, recency, noise fixes) did not beat v2, and 14 days cannot separate them further. **Stop polishing the decision layer; move to new information** (holdings, then wallets).
+
+## 4s. Holdings features (pre-registered 2026-10-03, before running)
+
+Facts from the 09-20 tapes:
+- The curve always sells exactly **793.1M tokens** (net curve buys = 793.1M for every token; supply 1B). About 205M go into the pool at migration.
+- Curve `tok` equals `base_coin_amount / 1e6`. Curve `wallet` equals `signing_wallet`.
+- The creator appears as a curve buyer in 96% of tokens. In many launches `bundled_buys` = 793.1M tokens: **the creator bought the whole curve in the launch bundle** and holds 79% of supply at migration unless they sell.
+
+Features (`feats_hold.py`): net position per wallet at the snapshot = curve buys - curve sells (executed only) + pool buys - pool sells (first 60 s, direction normalised). The pool account itself is not a wallet. Shares are of total supply (1B).
+- `h_top1`, `h_top5`, `h_top10`: holdings of the largest 1, 5, 10 wallets.
+- `h_creator`: creator's holdings; `h_creator_sold`: fraction of the creator's bought tokens already sold.
+- `h_top10buyers_sold`: fraction of the tokens bought by the 10 largest curve buyers that they have already sold.
+- `h_early`: holdings of wallets whose first curve buy came within 5 s of the curve's first trade (snipers).
+- `h_holders`: number of wallets holding more than 0.1% of supply.
+- `h_float`: holdings of everyone outside the top 10.
+
+Test (`scratch10.py`): same 14 folds, v2 decision (levels 3, 4, 5, 7, margin 0.2). Compare the 64 v1 features vs 64 + holdings.
+
+Rule: adopt if the paired day-bootstrap 90% interval of the mean AUC gain (averaged over levels 3, 4, 5, 7; 2,000 resamples of the 14 days) is above 0, and pnl is not worse than v2 by more than 20. Otherwise do not adopt.
+
+## 4t. Result of the holdings test (`scratch10.py`) and v3
+
+| level | AUC v1 features | AUC + holdings |
+|---|---|---|
+| 3 | 0.6610 | 0.6664 |
+| 4 | 0.6567 | 0.6636 |
+| 5 | 0.6648 | 0.6687 |
+| 7 | 0.6766 | 0.6794 |
+
+- Mean per-day AUC gain over levels: **+0.0053**, 90% day-bootstrap interval **[+0.0026, +0.0078]**, gain on 13 of 14 days.
+- Decision layer: v2 300 trades, +55.2, gap 0.224, ratio 0.80. v2 + holdings 371 trades, **+70.9**, 8/14 days positive, gap 0.245, ratio 0.79.
+- **Rule passed (interval above 0, pnl not worse): adopted.** A small but consistent gain.
+- Holdings columns by gain share at tp 3: `h_creator` 0.029 (rank 7 of 73), `h_holders` 0.019 (16), `h_early` 0.014 (23), `h_top10` 0.013 (26), `h_top1` 0.012 (31); the rest below 0.01.
+
+**v3** = v2 + holdings (73 features; levels 3, 4, 5, 7; margin 0.2). `hold_features` is built into `solution.py`, and `build_features` now takes the creator per mint.
+- The single file reproduces the test exactly on the 14 folds (+70.9, 371 trades).
+- Notebook run end to end: 52 s, 778 rows, mint order matches the sample, tp valid, static scan clean. On 10-01 it buys 9 (tp 3: 1, 4: 1, 5: 2, 7: 5).
+- sha256 `6abeb115...b643`. v2 kept as `runs/solution_v2.py` and `runs/solution_v2.ipynb`.
+
+## 5. What this means
+
+- **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
+- **Caveat on break-even P.** It assumes a miss loses the average miss outcome across all tokens. For the tokens we select, the held outcome may differ. The walk-forward test will measure it.
+- **Few positives at high levels.** In 30 days there are roughly 300 tokens at 10x and 100 at 20x. Models for those levels will be noisy.
+
+## 6. Open decision: strategy
+
+- **A:** one fixed `tp`, buy only the confident tokens.
+- **B:** train one reach-classifier per level and pick the `tp` with the best EV for each token.
+
+Proposed order:
+1. Start with A at `tp = 5`, then try 3 and 4.
+2. Run the 7-day walk-forward and see which level is least negative.
+3. Move to B only if A finds any edge.
+
+**Decision (user):** start with A at `tp = 3`, then try `tp = 5` once the model is sharper.
+
+**Model structure (agreed direction):** one shared feature pipeline and one binary classifier per level.
+- The `tp = 3` model targets `max_x >= 3` (14% positives, ~2,300 in 30 days).
+- The `tp = 5` model targets `max_x >= 5` (6% positives).
+- Same features, different labels. For B later, pick per token the `tp` with the best EV.
+- A single multi-level model is not planned, since high levels have too few positives.
+
+**Env:** `.venv` was created with `uv venv --python 3.12` and `uv pip install`, so it reuses the uv cache.
+
+## 6b. Backlog: Strategy B (later)
+
+Parked until A at `tp = 3` has a walk-forward result above zero.
+- Train a reach-classifier per level (3, 4, 5, 7, 10, ...), same feature set, different label `max_x >= k`.
+- For each token, compute `EV(k) = P_k * (k - 1.3) + (1 - P_k) * E[held outcome]` for every level, and submit the `k` with the highest EV, or 0 if none is above zero.
+- Needs calibrated probabilities, since a distorted P distorts the choice of level. Check calibration per level before trusting it.
+- High levels (10x+) have few positives (~300 at 10x and ~100 at 20x in 30 days), so expect noisy models there.
+- Open: how to estimate `E[held outcome]` for a miss. A constant is the first try; a regressor on `final_x` is the refinement.
+
+## 7. Status and next steps
+
+Done: data loading, walk-forward harness (`scratch3.py`), feature set v1 (`feats.py`), EV rule, strategy B experiment.
+
+Open items, roughly in order of expected value:
+1. **Decide the final strategy** (user): fixed level with an EV margin, or strategy B over levels 3 to 10 with a margin of about 0.1 to 0.3. Strategy B looks best but is not statistically established.
+2. **Calibration.** Probabilities are still a bit overconfident at the top. Try isotonic or Platt on out-of-fold training predictions, then re-check whether the margin is still needed.
+3. ~~Write the real notebook.~~ Done: `solution.ipynb`, registered with the bot as v1 (see 4j and 4k).
+4. **Better evidence.** 14 folds is thin. ~~Re-download Aug 21 to 30.~~ Not possible: those tapes exist but have no labels, and labels cannot be rebuilt because the pool tape stops at 60 s. The only way to grow evidence is to archive each day's `train.csv` as the window slides (see 4l).
+5. **More features to try:** finer first-minute timing (0 to 5 s, 5 to 10 s), top-N buy sizes, wallet-level reputation under the one-hour rule, price impact per SOL.
+6. ~~Send to the bot and run `/link`.~~ Done (4k), prize eligibility requirements met as long as a notebook stays registered before the freeze.
+
+## 8. Traps to keep in mind
+
+- AMM `direction` is relative to `base_token`. Normalise it against the WSOL mint.
+- The curve tape uses `buy`/`sell` and the AMM tape uses `B`/`S`.
+- Prices come from pool reserves, never from a trade's own amounts.
+- Never use `groupby` over the whole file for cross-token stats. A feature for token X must not change if other tokens are deleted.

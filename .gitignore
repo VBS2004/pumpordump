@@ -1,0 +1,19 @@
+# competition data and anything derived from it (Kaggle data is not redistributed)
+data/
+data_old/
+data_archive/
+cache/
+cache_old_window/
+subs/
+subs_stale/
+submission.csv
+runs/
+dl.log
+# organisers' starter notebooks (linked in README instead)
+starters/
+# environments
+.venv/
+.venv_pd2/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
