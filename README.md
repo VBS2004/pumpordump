@@ -23,6 +23,7 @@ The notebook trains inside the run, uses CPU only, needs no internet and loads n
 | `solution.ipynb` | the notebook sent to the bot |
 | `feats.py`, `feats_hold.py`, `feats_wallet.py` | feature builders used by the experiments |
 | `scratch1.py` to `scratch16.py` | experiments, in the order they were run |
+| `STATE.md` | current state and handoff: ranked version, version history, rejected ideas, data, next steps |
 | `research.md` | the lab notebook: every test, its pre-registered rule, results and decisions |
 | `pull_day.sh` | pulls the latest data refresh and archives `train.csv` |
 

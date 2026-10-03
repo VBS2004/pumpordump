@@ -785,15 +785,10 @@ Parked until A at `tp = 3` has a walk-forward result above zero.
 
 ## 7. Status and next steps
 
-Done: data loading, walk-forward harness (`scratch3.py`), feature set v1 (`feats.py`), EV rule, strategy B experiment.
-
-Open items, roughly in order of expected value:
-1. **Decide the final strategy** (user): fixed level with an EV margin, or strategy B over levels 3 to 10 with a margin of about 0.1 to 0.3. Strategy B looks best but is not statistically established.
-2. **Calibration.** Probabilities are still a bit overconfident at the top. Try isotonic or Platt on out-of-fold training predictions, then re-check whether the margin is still needed.
-3. ~~Write the real notebook.~~ Done: `solution.ipynb`, registered with the bot as v1 (see 4j and 4k).
-4. **Better evidence.** 14 folds is thin. ~~Re-download Aug 21 to 30.~~ Not possible: those tapes exist but have no labels, and labels cannot be rebuilt because the pool tape stops at 60 s. The only way to grow evidence is to archive each day's `train.csv` as the window slides (see 4l).
-5. **More features to try:** finer first-minute timing (0 to 5 s, 5 to 10 s), top-N buy sizes, wallet-level reputation under the one-hour rule, price impact per SOL.
-6. ~~Send to the bot and run `/link`.~~ Done (4k), prize eligibility requirements met as long as a notebook stays registered before the freeze.
+**See `STATE.md` for the current state** (ranked version, version history with backtest and bot results, rejected ideas, data and environment, working agreements, next steps). Summary as of 2026-10-03:
+- Ranked on the bot: **v6** (v5 + per-token miss model). Backtest +73.8 on folds 09-18..10-01; bot trial on 10-02 +1.54 with 8 takes (as predicted).
+- Done: notebook, `/link` (standings name dataarthur), v1 to v6, post-mortem of 10-01, public notebook review, private repo, Kaggle skill.
+- Next: log the bot's daily standings for v6; run `./pull_day.sh` daily; after 1-2 weeks re-check on days never used for any decision; optional experiments (market temperature, wallet record on curve buys, lighter model) only by user choice.
 
 ## 8. Traps to keep in mind
 

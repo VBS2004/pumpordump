@@ -1,0 +1,74 @@
+# Current state (handoff)
+
+Last updated: 2026-10-03 13:35 UTC. Read this first after a context reset, then `research.md` for details (sections 4 to 4ak are the full experiment history, in order).
+
+## 1. Where we are
+
+- Competition: Kaggle "Memecoins: Pump or Dump?" (`memecoins-pump-or-dump`). For each pump.fun token, 60 s after migration, submit `tp` = 0 (skip) or a take-profit level in [3, 100]. Score = simulated PnL. Cost 0.3 per trade. Hit: `tp - 1.3`; miss: `max(final_x - 1.3, -1)`.
+- **Official scoring = the Telegram league bot** (@pumpfun_competition_bot). It retrains the notebook daily on 30 labelled days and scores one new day. Final result = sum of the 14 daily scores on 1 to 14 December 2026 using the last version uploaded before **30 Nov 2026 23:59 UTC**. Everything before is practice.
+- Account linked: standings name **dataarthur** (Kaggle user VBS2004). Prize eligibility done (linked + notebook sent).
+- **Ranked version on the bot: v6** (uploaded 2026-10-03). First appears in the daily standings about two days after upload.
+- The user uploads notebooks from their phone; I send `solution.ipynb` with SendUserFile. Before each upload I predict the bot's exact take count for the current test day; so far v5 (10) and v6 (8) matched exactly.
+
+## 2. Version history
+
+| version | change | 14-day backtest | bot trial (test day) |
+|---|---|---|---|
+| v1 | 64 features (first-minute pool, curve, cross-wallet, launch), one LightGBM per level 3/4/5/7/10, best-EV level if EV > 0.2 | +47.7 (old window, folds 09-17..09-30) | 10-01: -7.48, 8 takes (Kaggle LB same) |
+| v2 | levels 3/4/5/7 (level 10 dropped: winner's curse) | +55.2 (old window) | 10-01: -4.00, 4 takes |
+| v3 | + 9 holdings features (who holds supply at the snapshot) | +70.9 (old window) | 10-01: -9.00, 9 takes |
+| v4 | + 5 wallet features (buyer track records, one-hour rule; sniper counts) | +62.0 (folds 09-18..10-01) | 10-02: -0.06, 16 takes (local 15: mismatch) |
+| v4.1 | wallet features read only tapes inside the training window (fixes the mismatch) | +53.6 | not uploaded |
+| v5 | per level P = 0.5 LightGBM (3 seeds) + 0.5 ExtraTrees (signed-log inputs) | +63.2, 374 trades, gap 0.186 | 10-02: -4.10, 10 takes (= predicted) |
+| **v6** | + per-token miss model (`fit_miss`: Huber LightGBM + ExtraTrees regressor) replaces constant H | **+73.8, 309 trades, 7/14 days, gap 0.137** | **10-02: +1.54, 8 takes (= predicted)** |
+
+v6 per day (09-18..10-01): -0.07, +4.70, +10.40, -2.80, +5.30, +26.22, +25.32, +8.91, -0.36, +24.67, -15.41, -4.60, -5.50, -3.00. Profit is lumpy (3 days = +76); the last 4 window days were negative (-28.5). These 14 days were used to choose versions, so they are optimistic; the bot's daily standings are the honest test.
+
+## 3. Current solution (v6) in one paragraph
+
+`solution.py` (source of truth, `# %%` cells) → `build_nb.py` → `solution.ipynb`. 78 features: pool first 60 s (`p_*`), curve (`c_*`), cross-wallet (`x_*`), launch counts, holdings (`h_*`), wallet records (`w_*`: `w_snipe_share`, `w_repeat_share`, `w_rep_mean`, `w_smart_share`, `w_cold_share`). Per level k in {3, 4, 5, 7}: P(max_x >= k) = average of LightGBM (300 trees, lr 0.03, 7 leaves, min_child 150 (80 for k = 7), colsample 0.6, subsample 0.8, lambda 5, 3 seeds) and ExtraTrees (300 trees, min_samples_leaf 80, max_features 0.5, signed-log inputs, NaN = -50); probabilities forced non-increasing in k. H_k per token from `fit_miss`. EV_k = P_k (k - 1.3) + (1 - P_k) H_k; tp = best level if max EV > 0.2, else 0. Wallet tapes: only days from the first training day to the test day. Runs in ~80 s, 3.2 GB peak, CPU only, no internet, trains inside the run.
+
+## 4. What was tested and rejected (do not retry without a new reason)
+
+- Joint monotone model over levels + one global Platt calibration (made high levels worse).
+- Recency weighting (half-life 7 d) and recency ensembles (more noise, worse overconfidence).
+- Pessimistic day-bootstrap estimate (honest probabilities, profit gone) and per-level isotonic calibration (no gain).
+- Creator history features (no AUC gain).
+- Richer wallet stats (max/top-3 records, elite count, 5x record): AUC interval included 0.
+- Direct payoff regression per level (worse decisions).
+- Margins 0, 0.1, 0.15, 0.25, 0.3 (none beat 0.2 reliably).
+- Level 10 (winner's curse). Older archive tapes for wallet history (causes local/bot mismatch).
+- Parked, not tested: market temperature (lost its motivation: overconfidence is selection, not drift), wallet records on curve buys, lighter/faster model.
+
+## 5. Key findings to remember
+
+- Signal sources by strength: wallet track records (AUC +0.023, placebo +0.0005) > first-minute pool microstructure > holdings (+0.005) > curve/launch.
+- Overconfidence on chosen trades is a **selection effect** (honest for the top 20%, 20-25% optimistic for the top 1-2%), not drift. Ensembling two model types halved it; calibration fixes did not.
+- The curve always sells exactly 793.1M of 1B tokens; creators often buy the whole curve in the launch bundle.
+- Labels exist only for the 30-day `train.csv` window; older tapes have no labels and labels cannot be rebuilt (pool tape stops at 60 s). The only way to grow evidence: archive each refresh's `train.csv`.
+
+## 6. Data and environment
+
+- Project root: `/home/vbs2004/Downloads/pumpordump`. Env: `.venv` (uv, Python 3.12; pandas 3.0.6, numpy 2.5.3, lightgbm 4.7.0, scikit-learn 1.9.1). `.venv_pd2` = alternative stack (pandas 2.2.3, numpy 1.26.4, lightgbm 4.5.0) for compatibility checks.
+- `data/`: tapes 2026-08-21..10-02 (08-21..08-30 archive kept on purpose, user decision), current train window 09-02..10-01 (16,539 tokens), test 10-02 (724 tokens). `data_archive/`: 3 archived train windows (labels 08-31..10-01). `data_old/`: first window's CSVs. Disk: ~5.3 GB free on /home (each day adds ~370 MB).
+- **Daily refresh** around 08:35 UTC (14:00 local, IST). Run `./pull_day.sh`: downloads CSVs + new tapes inside the window, checks sample vs test, archives `train.csv`.
+- Caches in `cache/` rebuild themselves when stale (coverage guards in `feats.py`, `feats_hold.py`, `feats_wallet.py`, `scratch2.py`). Out-of-fold files store `mint`.
+- Experiment scripts: `scratch1.py` (buy-everything table) … `scratch16.py` (ideas C/D); `scratch11_postmortem.py`. Old solution versions: git history, plus local copies in `runs/solution_vN.py` (runs/ is not committed).
+- Kaggle CLI auth: `~/.kaggle/access_token`. Kaggle allows 5 submissions/day; only used for checks and `/link`.
+- Repo: private **github.com/VBS2004/pumpordump**, branch `main`, last commit `03c11ca`. Never commit data, caches, runs/, subs, public notebooks.
+- Public notebooks for reference: `public_nbs/` (not committed). Top: Avik Das (wallet reputation, two-stage cascade, top-1%/day rule which we do not copy).
+- Skill: `~/.claude/skills/tabular-timeseries-kaggle/` (`SKILL.md` + `references/lessons.md`). Keep appending lessons.
+
+## 7. Working agreements with the user
+
+- Pair programming: I do plumbing; the user makes core decisions (strategy, which idea next, adopt or not). Recommend, then ask.
+- One submission at a time; read and log the result before the next.
+- Every experiment is pre-registered in `research.md` (test + adoption rule) before running; results logged including rejections; signal metric + PnL guard, paired day-bootstrap 90% intervals. Choose signal metrics that measure what the decision uses.
+- Commit and push after each experiment and each version.
+- Be honest about mistakes; mark corrected claims instead of deleting them.
+
+## 8. Next steps (agreed direction, awaiting the user's choice)
+
+1. Let v6 run; the user pastes the bot's daily standings; log them in a per-day table (bot days are the honest out-of-sample evidence).
+2. Run `./pull_day.sh` daily. After 1-2 weeks of new archived labels, re-check v6 (and rejected near-misses like margin 0.25) on days never used for any decision.
+3. Optional experiments if the user wants: market temperature (parked), wallet record on curve buys, lighter model for runtime headroom.
