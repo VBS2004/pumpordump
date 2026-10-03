@@ -742,6 +742,12 @@ Handling: no adoption on the flawed metrics alone.
 - Notebook run end to end: 77 s, peak memory 3.2 GB, valid file, static scan clean. On test day 10-02 it buys **8** (all tp 7). Prediction for the bot: 8 takes.
 - sha256 `582866f6...645b`. v5 kept as `runs/solution_v5.py` and `runs/solution_v5.ipynb`.
 
+## 4ak. League bot: v6 registered (2026-10-03)
+
+- v6 (sha256 `582866f6...645b`) uploaded. Run: ok, 724 rows, **8 takes**, exactly the local prediction (all tp 7). Look-ahead check passed. v6 is the ranked version.
+- Trial score on 10-02: **+1.5374**, the first positive trial score. One day and 8 trades; it is consistent with the walk-forward but proves nothing on its own.
+- Trial scores on 10-02 so far: v4 -0.06 (16 takes), v5 -4.10 (10), v6 +1.54 (8).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
