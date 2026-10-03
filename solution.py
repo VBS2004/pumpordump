@@ -236,7 +236,8 @@ def build_features(tokens, creator):
 # %% [markdown]
 # ## Wallet features
 # A participation is a (token, wallet) pair: SOL the wallet bought in the token's first 60 s on the pool, and when.
-# Label-free: how often a buyer sniped (bought in the first 5 s) other tokens in the previous 14 days of tapes.
+# Label-free: how often a buyer sniped (bought in the first 5 s) other tokens in the previous 14 days of tapes
+# (tapes inside the labelled window only, so the run does not depend on which older tapes are mounted).
 # Track record: share of a buyer's earlier tokens that reached 3x, shrunk toward 14% with 5 pseudo-tokens.
 # One-hour rule: a training token sees only tokens with mt_j + 3600 <= mt_i; a test-day token sees only the
 # labelled window (as of test day start - 3600, i.e. mt_j <= start - 7200).
@@ -248,9 +249,12 @@ def pool_tape_days():
     return sorted(set(days))
 
 
-def wallet_participation():
+def wallet_participation(lo=None, hi=None):
+    """Only tape days in [lo, hi] are read, so the result does not depend on which other days are mounted."""
     parts = []
     for day in pool_tape_days():
+        if (lo and day < lo) or (hi and day > hi):
+            continue
         a = pd.read_parquet(tape(day, 'pumpswap_all_swaps'), columns=['mint', 'signing_wallet', 'direction', 'base_token', 'sol', 'ts_rel'])
         a = a[a.ts_rel.between(0, 60)]
         raw = a.direction.str.upper().str.startswith('B')
@@ -296,7 +300,8 @@ def wallet_outcome(P, H, tokens, at_time=None, prior=0.14, a=5.0, smart=0.25, co
 
 
 def add_wallet_features(TR, TE):
-    P = wallet_participation()
+    # window only: first training day to the test day (the bot is guaranteed to mount these tapes)
+    P = wallet_participation(lo=TR.day.min(), hi=TE.day.iloc[0])
     lf = wallet_label_free(P, pd.concat([TR.set_index('mint').day, TE.set_index('mint').day]))
     H = wallet_history(P, TR[['mint', 'mt', 'max_x']])
     test_start = pd.Timestamp(TE.day.iloc[0]).timestamp()

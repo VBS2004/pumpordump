@@ -613,6 +613,13 @@ Fix in code (not only in notes): `feats.build`, `feats_hold.build` and the count
 
 Proposed order: v4.1 (window-only sniper history), then A, then B, each pre-registered.
 
+## 4aa. v4.1: wallet tapes restricted to the window
+
+- Change: `wallet_participation(lo, hi)` reads only tape days from the first training day to the test day; `add_wallet_features` passes the window. Both the sniper counts and the track records now depend only on tapes the bot is guaranteed to mount.
+- Clean 14-fold backtest (folds 09-18 to 10-01): **+53.6**, 560 trades, 7/14 days positive; mean per-day AUC at tp 3/4/5/7: 0.672 / 0.679 / 0.694 / 0.713. v4 on the same folds: +62.0, 526 trades, 8/14. The difference is within noise; this is the correctness fix, not a tuning step.
+- Notebook run end to end: 74 s, valid file. On test day 10-02 it buys **13** (tp 3: 5, tp 7: 8), the same as the earlier window-only diagnostic.
+- **Prediction for the bot: 13 takes.** A match confirms the tape set caused the v4 mismatch. sha256 `6bc0b372...f4fb`. v4 kept as `runs/solution_v4.py` and `runs/solution_v4.ipynb`.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
