@@ -620,6 +620,40 @@ Proposed order: v4.1 (window-only sniper history), then A, then B, each pre-regi
 - Notebook run end to end: 74 s, valid file. On test day 10-02 it buys **13** (tp 3: 5, tp 7: 8), the same as the earlier window-only diagnostic.
 - **Prediction for the bot: 13 takes.** A match confirms the tape set caused the v4 mismatch. sha256 `6bc0b372...f4fb`. v4 kept as `runs/solution_v4.py` and `runs/solution_v4.ipynb`.
 
+## 4ab. Idea A: richer wallet stats (pre-registered 2026-10-03, before running)
+
+From the Avik Das notebook. Same participation table, same window-only tapes, same one-hour rule and test-day timing as v4.1. New per-token features over the first-minute buyers:
+- `w_rep_max`: highest shrunk 3x record among the buyers.
+- `w_rep_top3`: mean of the three highest shrunk 3x records.
+- `w_elite_n`: number of buyers with at least 5 resolved tokens and a shrunk 3x record of at least 0.25.
+- `w_known_share`: share of buyers (by count) with at least one resolved token.
+- `w_rep5_mean`: buy-volume-weighted shrunk **5x** record (prior 0.06 from the competition page, 5 pseudo-tokens).
+
+Test (`scratch13.py`): same 14 folds (09-18 to 10-01), v4.1 decision layer. Compare v4.1 (78 features) vs v4.1 + these 5. Both arms are recomputed in the same script from clean features.
+
+Rule (as before): adopt if the paired day-bootstrap 90% interval of the mean AUC gain over levels 3, 4, 5, 7 is above 0, and pnl is not worse than v4.1 by more than 20.
+
+## 4ac. Result of idea A (`scratch13.py`)
+
+| level | AUC v4.1 | AUC + rich wallet |
+|---|---|---|
+| 3 | 0.6720 | 0.6703 |
+| 4 | 0.6737 | 0.6800 |
+| 5 | 0.6884 | 0.6909 |
+| 7 | 0.7001 | 0.7045 |
+
+- Mean per-day AUC gain **+0.0023, 90% interval [-0.0021, +0.0060]**, 11/14 days. The interval includes 0.
+- Decision layer: v4.1 560 trades, +53.6; + rich wallet 615 trades, +79.7, 6/14 days, gap 0.337, ratio 0.76.
+- **Rule failed (interval not above 0): not adopted.** The +26 pnl without a reliable AUC gain is the kind of 14-day noise we agreed not to chase. The existing wallet features already capture most of the track-record signal.
+
+## 4ad. Idea B: LightGBM + ExtraTrees ensemble (pre-registered 2026-10-03, before running)
+
+Motivation: the measured main weakness is estimation noise at the top end (4p). Averaging two different model types should reduce it.
+- Per level, P = 0.5 x (current LightGBM, 3 seeds) + 0.5 x (ExtraTreesClassifier: 300 trees, min_samples_leaf 80, max_features 0.5, random_state 0).
+- ExtraTrees inputs: signed log `sign(x) * log1p(|x|)` (its random split points are drawn between min and max, so heavy tails matter), missing values set to -50.
+- Same 78 v4.1 features, same 14 folds, same decision layer (levels 3, 4, 5, 7, margin 0.2).
+- Rule (as before): adopt if the paired day-bootstrap 90% interval of the mean AUC gain is above 0 and pnl is not worse than v4.1 by more than 20. Also reported: gap and ratio on chosen trades (the noise this targets).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
