@@ -501,6 +501,20 @@ Rule: adopt if the paired day-bootstrap 90% interval of the mean AUC gain (avera
 - On 10-01, all three versions bought 21 tokens between them (v1 8, v2 4, v3 9, overlapping) and **none hit**. At a realistic 20 to 25% hit rate, 9 misses in a row happens about 7 to 13% of the time. That is unusual but possible for one day.
 - To check once 10-01 has labels (after the next refresh it becomes a training day): the base hit rate on 10-01 vs other days, the outcomes of our picks (how close they got to their tp), and whether the picks share something (level, feature pattern) that the walk-forward days did not show.
 
+## 4v. Post-mortem of 10-01 (`scratch11_postmortem.py`, after the 10-03 refresh)
+
+Data: refresh at 2026-10-03 08:36 UTC. Train is now 09-02 to 10-01 (16,539 tokens), test is 10-02 (724 tokens). The 10-01 picks and probabilities of v1, v2 and v3 were saved to `runs/pm1001/` before the refresh. 693 of the 778 tokens on 10-01 are labelled; tokens from 22:00 UTC are still excluded from train (one v3 buy, at 22:59, is unknown).
+
+1. **10-01 was a hot day, not a cold one.** Share reaching 2x/3x/5x/7x: 36.4/17.6/8.5/4.6% vs 30.2/14.7/6.0/3.4% over the previous 30 days. The 3x share ranks 24 of 31 days from the bottom (range 7.2% to 22.0%). It was also busy: 778 tokens vs a median of 604.
+2. **Our buys found strong openers that peaked too early.** 6 of v3's 8 labelled buys reached at least 1.95x (base rate for 2x is 36%), then collapsed to about 0.005x. Peaks reached 0.24 to 0.72 of their tp. Summed predicted P of v3's 8 labelled buys is about 1.9, or about 1.5 after the usual 20% overconfidence. Zero hits has roughly a 20% chance.
+3. **Model ranking was normal.** v3 AUC on 10-01: 0.616 / 0.610 / 0.680 / 0.714 at tp 3 / 4 / 5 / 7, vs 0.666 / 0.664 / 0.669 / 0.679 in the walk-forward. At tp 7 its top 10% was underconfident (predicted 0.098, realized 0.157).
+4. **Inputs looked slightly calmer than usual.** Median `p_ret_open` and `p_depth` were in the bottom 7% of daily medians; other key features were in their normal range.
+5. Footnote: v1 bought a tp 10 token that reached 6.38x. v2 and v3 skipped it because no level 3 to 7 cleared the margin for it.
+
+**Verdict:** no regime break and no bug. 10-01 was bad luck on a handful of trades. No change to the model.
+
+**Tooling fix:** `pull_day.sh` downloaded every day tape missing locally, including the 08-21 to 08-30 archive (3.0 GB, unplanned). It now fetches only days from the first training day to the test day. The 3 GB of archive tapes are still on disk (free space 6.3 GB); they could serve the wallet features (sniper frequency needs no labels) or be deleted.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.

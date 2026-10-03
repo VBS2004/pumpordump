@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Pull the latest competition refresh: CSVs, any day tapes we don't have yet, and archive train.csv.
+# Pull the latest competition refresh: CSVs, the day tapes of the current window we don't have yet, and archive train.csv.
+# Only days from the first training day to the test day are fetched (the archive goes back further; we skip it).
 # Usage: ./pull_day.sh            (run from the project root)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -12,7 +13,18 @@ echo "Kaggle train.csv created: $remote_ts"
 for f in train.csv test.csv sample_submission.csv pumpfun_token_creation.csv pfamm_migrations.csv; do
   $K competitions download -c $C -f "$f" -p data -q
 done
+for z in data/*.zip; do [ -f "$z" ] && unzip -o -q "$z" -d data && rm "$z"; done
+
+read -r lo td < <(.venv/bin/python - <<'E'
+import pandas as pd
+day = lambda d: pd.to_datetime(d.mt, unit='s').dt.strftime('%Y-%m-%d')
+print(day(pd.read_csv('data/train.csv')).min(), day(pd.read_csv('data/test.csv')).iloc[0])
+E
+)
+echo "window: $lo .. $td"
 for d in $($K competitions files $C --page-size 200 | awk '$1 ~ /^day_/ {print $1}'); do
+  dd=${d:4:10}
+  if [[ "$dd" < "$lo" || "$dd" > "$td" ]]; then continue; fi
   [ -f "data/$d" ] || { echo "new tape: $d"; $K competitions download -c $C -f "$d" -p data -q; }
 done
 for z in data/*.zip; do [ -f "$z" ] && unzip -o -q "$z" -d data && rm "$z"; done
