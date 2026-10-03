@@ -680,6 +680,12 @@ Motivation: the measured main weakness is estimation noise at the top end (4p). 
 - Notebook run end to end: 78 s, peak memory 3.2 GB, valid file, static scan clean. On test day 10-02 it buys 10 (tp 3: 5, tp 4: 1, tp 7: 4).
 - sha256 `108000a2...2358`. v4.1 kept as `runs/solution_v41.py` and `runs/solution_v41.ipynb`.
 
+## 4af. League bot: v5 registered (2026-10-03)
+
+- v5 (sha256 `108000a2...2358`) uploaded directly (v4.1 was skipped). Run: ok, 724 rows, **10 takes**, exactly the local prediction. Look-ahead check passed. v5 is the ranked version.
+- **Tape diagnosis confirmed:** with wallet tapes restricted to the window, local and bot runs match again (v4: 15 local vs 16 bot; v5: 10 vs 10).
+- Trial score on 10-02: **-4.0963** (v4 on the same day: -0.06 with 16 takes). One day with about 10 trades says nothing; the comparison between versions rests on the 14-day walk-forward (v5 +63.2, gap 0.186, vs v4.1 +53.6, gap 0.369).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
