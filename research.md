@@ -585,6 +585,34 @@ Fix in code (not only in notes): `feats.build`, `feats_hold.build` and the count
 - Notebook run end to end on the 10-03 data (test day 10-02, 724 tokens): 83 s, peak memory 3.2 GB, valid file, static scan clean. It buys 15 (tp 3: 3, 4: 1, 5: 2, 7: 9).
 - sha256 `3af89ac4...9a93`. v3 kept as `runs/solution_v3.py` and `runs/solution_v3.ipynb`.
 
+## 4z. League bot v4, the 16-vs-15 takes mismatch, and the public notebooks (2026-10-03)
+
+**v4 on the bot:** registered, run ok, 724 rows, **16 takes** (local run: 15). Look-ahead check passed. Trial score on 10-02: **-0.06**, 2 hits of 16 (12.5%). v4 is the ranked version.
+
+**Mismatch diagnosis.** v1 to v3 matched the bot exactly; v4 does not.
+
+| run | takes | tokens changed vs local default |
+|---|---|---|
+| local default | 15 | — |
+| LightGBM forced col-wise + deterministic | 15 | 0 |
+| LightGBM forced row-wise + deterministic | 15 | 0 |
+| only tapes inside the training window | 13 | 4 |
+| bot | 16 | unknown |
+
+- LightGBM numerics are ruled out: both forced modes are identical to the default, and no token's best EV is within 0.01 of the 0.2 margin.
+- The tape set matters: v4's label-free sniper features look back 14 days of tapes, so their values depend on which tape days are mounted. v1 to v3 only read tapes for the window's own days, which is why they matched.
+- Conclusion: the bot almost certainly mounts a different tape set than ours (exact difference unknown; the bot returns only a score). Fix and confirmation in one step: **v4.1 restricts the sniper-count history to tape days inside the training window.** If the bot then matches the local run, the cause is confirmed. Expected cost is small: without archive tapes the wallet gain was +0.0226 vs +0.0229.
+
+**Public notebooks reviewed** (11, in `public_nbs/`, not committed). Ideas:
+- **A. Richer wallet stats** (Avik Das, most votes): max and top-3 buyer records, elite-wallet count and share, empirical-Bayes record measured at 5x. Reputation is his strongest signal too.
+- **B. Model ensemble:** ExtraTrees fitted per tp (Artem Goncharov) averaged with LightGBM. This targets the measured selection noise at the top end.
+- C. Per-token miss model (Huber regression of the held outcome; kozykappa / Artem). Our constant H matched reality on average (-0.786), so the gain is probably small.
+- D. Direct payoff regression per tp (Anh Nam / Artem).
+- E. Two-stage survive-then-pump cascade (Avik / Jayden); close to our per-level models.
+- Not copied: Avik's buy-the-top-1%-of-the-test-day rule. It ranks tokens within the test day, which conflicts with the bot's look-ahead check. His walk-forward: +24.4 over 16 days (09-09 to 09-24) at top 0.5%, tp 5 (different window; not comparable to ours).
+
+Proposed order: v4.1 (window-only sniper history), then A, then B, each pre-registered.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
