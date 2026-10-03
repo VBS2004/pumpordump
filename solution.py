@@ -6,13 +6,14 @@
 # 1. Features per token from the tapes: the first 60 s on the pool, the bonding curve, launch data,
 #    who still holds the supply at the snapshot, and the track record of the token's first-minute buyers.
 #    Every feature uses only information at or before migration + 60 s.
-# 2. One LightGBM classifier per exit level k in LEVELS, target `max_x >= k`, three seeds averaged.
+# 2. Per exit level k in LEVELS, P(max_x >= k) = average of LightGBM (three seeds) and ExtraTrees.
 # 3. For each token, expected profit at level k is `P_k * (k - 1.3) + (1 - P_k) * H_k`, where `H_k` is the
 #    average held outcome of tokens that missed k in the training window. Buy at the level with the best
 #    expected profit if it clears MARGIN, otherwise skip (`tp = 0`). Each token is decided on its own.
 
 # %%
 import os, glob, numpy as np, pandas as pd, lightgbm as lgb
+from sklearn.ensemble import ExtraTreesClassifier
 
 CANDIDATES = ['/kaggle/input/competitions/memecoins-pump-or-dump', 'data']
 DATA = next(p for p in CANDIDATES if os.path.exists(p))
@@ -343,7 +344,15 @@ def feature_columns(d):
     return base + other + ['bundle_size', 'bundled_buys_count', 'hour', 'dow'] + HOLD_COLS + W_COLS
 
 
+def slog(X):
+    """Signed log for ExtraTrees: its random split points are drawn between min and max, so heavy tails matter."""
+    X = np.asarray(X, float)
+    return np.nan_to_num(np.sign(X) * np.log1p(np.abs(X)), nan=-50.0, posinf=50.0, neginf=-50.0)
+
+
 def fit_level(trn, val, cols, k):
+    """P(max_x >= k): average of LightGBM (3 seeds) and ExtraTrees. Two model types average out
+    part of the estimation noise that makes the top-scored tokens look better than they are."""
     y = (trn.max_x.values >= k).astype(int)
     mcs = 150 if k <= 5 else 80
     p = 0
@@ -352,7 +361,9 @@ def fit_level(trn, val, cols, k):
                                colsample_bytree=0.6, subsample=0.8, subsample_freq=1, reg_lambda=5.0,
                                random_state=seed, verbose=-1, n_jobs=4)
         p = p + m.fit(trn[cols].astype(float), y).predict_proba(val[cols].astype(float))[:, 1]
-    return p / SEEDS
+    et = ExtraTreesClassifier(n_estimators=300, min_samples_leaf=80, max_features=0.5, n_jobs=4, random_state=0)
+    p_et = et.fit(slog(trn[cols]), y).predict_proba(slog(val[cols]))[:, 1]
+    return 0.5 * p / SEEDS + 0.5 * p_et
 
 
 def expected_profit(trn, val, cols, levels=LEVELS):

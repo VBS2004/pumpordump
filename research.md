@@ -654,6 +654,32 @@ Motivation: the measured main weakness is estimation noise at the top end (4p). 
 - Same 78 v4.1 features, same 14 folds, same decision layer (levels 3, 4, 5, 7, margin 0.2).
 - Rule (as before): adopt if the paired day-bootstrap 90% interval of the mean AUC gain is above 0 and pnl is not worse than v4.1 by more than 20. Also reported: gap and ratio on chosen trades (the noise this targets).
 
+## 4ae. Result of idea B (`scratch14.py`) and v5
+
+| level | AUC LightGBM (v4.1) | AUC ExtraTrees | AUC ensemble |
+|---|---|---|---|
+| 3 | 0.6720 | 0.6684 | 0.6736 |
+| 4 | 0.6737 | 0.6719 | 0.6768 |
+| 5 | 0.6884 | 0.6858 | 0.6916 |
+| 7 | 0.7001 | 0.7051 | 0.7062 |
+
+- Ensemble vs v4.1, mean per-day AUC gain **+0.0040, 90% interval [+0.0007, +0.0075]**, gain on 7/14 days.
+- Decision layer:
+
+| config | trades | pnl | days > 0 | gap | ratio |
+|---|---|---|---|---|---|
+| v4.1 (LightGBM) | 560 | +53.6 | 7/14 | 0.369 | 0.75 |
+| ExtraTrees only (reference) | 255 | -8.8 | 4/14 | 0.321 | 0.78 |
+| **ensemble 50/50** | **374** | **+63.2** | **8/14** | **0.186** | **0.85** |
+
+- **Rule passed: adopted.** The AUC gain is small, but the target of the idea was hit clearly: the overconfidence on chosen trades is halved (gap 0.369 to 0.186, ratio 0.75 to 0.85). This is the first fix for the selection noise found in 4p; calibration-style fixes (4m, 4r) had failed.
+- ExtraTrees alone is worse than LightGBM (fewer trades, -8.8), so the benefit comes from combining two different model types.
+
+**v5** = v4.1 with `fit_level` averaging LightGBM (3 seeds) and ExtraTrees (300 trees, min_samples_leaf 80, max_features 0.5, signed-log inputs, missing as -50).
+- Single file reproduces the test exactly (+63.2, 374 trades, 8/14).
+- Notebook run end to end: 78 s, peak memory 3.2 GB, valid file, static scan clean. On test day 10-02 it buys 10 (tp 3: 5, tp 4: 1, tp 7: 4).
+- sha256 `108000a2...2358`. v4.1 kept as `runs/solution_v41.py` and `runs/solution_v41.ipynb`.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
