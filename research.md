@@ -754,13 +754,26 @@ Handling: no adoption on the flawed metrics alone.
 - **v6 on 10-02, scored with the new labels: +1.5374, identical to the bot.** 8 takes, all tp 7: 0 hits, 2 positive holds (final 6.63x after a 6.51x max, a near miss; and 2.28x), 1 small hold (+0.23), 5 rugs at -1.
 - **Prediction for the bot on 10-03: 8 takes** (tp 4: 1, tp 5: 5, tp 7: 2). Run 112 s locally. Copies: `runs/sub_v6_2026-10-02.csv`, `runs/sub_v6_2026-10-03.csv`.
 - Found while checking: the newest labelled day in every refresh stops at 22:00 UTC (all 4 archived windows); the next refresh completes it (10-01: 693 → 778). See trap in section 8.
+  - **Correction (same day, after reading the Overview/Evaluation pages):** this is a documented embargo, not late labels: "the last two hours before [the test day] are excluded from training", because their 1-hour outcome would overlap the test day. Bot and local runs see the same cut.
 
-### Bot daily log (v6, the honest out-of-sample record)
+### Bot docs read (Kaggle Overview, Evaluation and Standings pages, 2026-10-04)
 
-| test day | bot takes | predicted | bot score | local score |
-|---|---|---|---|---|
-| 10-02 (trial) | 8 | 8 | +1.54 | +1.54 |
-| 10-03 | ? | 8 | ? | ? |
+Pages fetched through Kaggle's page API (the site itself needs JavaScript); copies in the session scratchpad, not committed.
+- **A version counts only for test days that started (00:00 UTC) after its upload.** The ranked version for a day is the latest version eligible for that day (unless pinned with `/use vN`).
+- Standings page = **PnL of one test day**, rewritten once a day after the rotation (10-03 update at 10:39 UTC showed test day 10-02). Test day D is posted during the rotation on D+1.
+- Our uploads: v1, v2 on 10-02 (v2 built 09:58 UTC); v3 to v6 on 10-03 (v3 at 04:13 UTC, v6 at about 13:00 UTC).
+- So: test day **10-02**: no eligible version, dataarthur is absent (correct, as the table shows). Test day **10-03**: ranked version is **v2**, not v6. Test day **10-04** onwards: **v6**, first posted around 10-05 10:40 UTC.
+- My earlier claim "the bot's 10-03 standings should show v6 with 8 takes" was wrong; the 10-03 row will be v2.
+
+### Bot daily log (the honest out-of-sample record)
+
+| test day | ranked version | predicted takes | bot takes | bot score | local score |
+|---|---|---|---|---|---|
+| 10-02 | none eligible (v6 trial only) | 8 (v6) | 8 (trial) | +1.54 (trial) | +1.54 |
+| 10-03 | v2 | 7 (tp 4: 2, tp 5: 1, tp 7: 4) | ? | ? | ? |
+| 10-04 | v6 | after the 10-05 refresh | ? | ? | ? |
+
+v6 on 10-03 for reference only (not ranked that day): 8 takes. Local copies `runs/sub_v2_2026-10-03.csv`, `runs/sub_v6_2026-10-03.csv`.
 
 ## 5. What this means
 
@@ -810,4 +823,5 @@ Parked until A at `tp = 3` has a walk-forward result above zero.
 - The curve tape uses `buy`/`sell` and the AMM tape uses `B`/`S`.
 - Prices come from pool reserves, never from a trade's own amounts.
 - Never use `groupby` over the whole file for cross-token stats. A feature for token X must not change if other tokens are deleted.
-- The newest labelled day in `train.csv` covers only 00:00 to 22:00 UTC; the next refresh fills it in. A post-mortem of "yesterday" sees 22 hours, and tokens bought after 22:00 have no label until the next day.
+- The last 2 hours before the test day are excluded from `train.csv` (documented embargo), so the newest labelled day covers 00:00 to 22:00 UTC until the next refresh. A post-mortem of "yesterday" sees 22 hours.
+- A bot version counts only for test days that start after its upload; the standings row for a test day can belong to an older version.

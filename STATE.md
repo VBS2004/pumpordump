@@ -7,7 +7,8 @@ Last updated: 2026-10-04 10:30 UTC. Read this first after a context reset, then 
 - Competition: Kaggle "Memecoins: Pump or Dump?" (`memecoins-pump-or-dump`). For each pump.fun token, 60 s after migration, submit `tp` = 0 (skip) or a take-profit level in [3, 100]. Score = simulated PnL. Cost 0.3 per trade. Hit: `tp - 1.3`; miss: `max(final_x - 1.3, -1)`.
 - **Official scoring = the Telegram league bot** (@pumpfun_competition_bot). It retrains the notebook daily on 30 labelled days and scores one new day. Final result = sum of the 14 daily scores on 1 to 14 December 2026 using the last version uploaded before **30 Nov 2026 23:59 UTC**. Everything before is practice.
 - Account linked: standings name **dataarthur** (Kaggle user VBS2004). Prize eligibility done (linked + notebook sent).
-- **Ranked version on the bot: v6** (uploaded 2026-10-03). First appears in the daily standings about two days after upload.
+- **Ranked version on the bot: v6** (uploaded 2026-10-03), ranked from test day **10-04** (first posted around 10-05 10:40 UTC). A version counts only for test days that start after its upload, so test day 10-02 has no dataarthur row and test day 10-03 is scored with **v2** (prediction: 7 takes). Bot docs: `research.md` 4al.
+- Standings: Kaggle competition page, Standings section (one test day's PnL, rewritten once a day after the rotation, ~10:40 UTC). Readable without a browser via Kaggle's page API (`competitions.PageService/ListPages`, competitionId 164112).
 - The user uploads notebooks from their phone; I send `solution.ipynb` with SendUserFile. Before each upload I predict the bot's exact take count for the current test day; so far v5 (10) and v6 (8) matched exactly.
 
 ## 2. Version history
@@ -50,7 +51,7 @@ v6 per day (09-18..10-01): -0.07, +4.70, +10.40, -2.80, +5.30, +26.22, +25.32, +
 ## 6. Data and environment
 
 - Project root: `/home/vbs2004/Downloads/pumpordump`. Env: `.venv` (uv, Python 3.12; pandas 3.0.6, numpy 2.5.3, lightgbm 4.7.0, scikit-learn 1.9.1). `.venv_pd2` = alternative stack (pandas 2.2.3, numpy 1.26.4, lightgbm 4.5.0) for compatibility checks.
-- `data/`: tapes 2026-08-31..10-03 (unlabelled 08-21..08-30 tapes deleted 10-04 by user decision to free disk; re-downloadable from Kaggle; 08-31 onwards kept because those days have archived labels and the backtest uses them), current train window 09-03..10-02 (16,741 tokens; 10-02 labelled only to 22:00 UTC, as every refresh), test 10-03 (784 tokens). `data_archive/`: 4 archived train windows (labels 08-31..10-02). `data_old/`: first window's CSVs. Disk: **5.9 GB free on /home** on 10-04 after the deletion (each day adds ~370 MB, so ~15 days left; revisit around 10-18).
+- `data/`: tapes 2026-08-31..10-03 (unlabelled 08-21..08-30 tapes deleted 10-04 by user decision to free disk; re-downloadable from Kaggle; 08-31 onwards kept because those days have archived labels and the backtest uses them), current train window 09-03..10-02 (16,741 tokens; 10-02 labelled only to 22:00 UTC: documented 2-hour embargo before the test day), test 10-03 (784 tokens). `data_archive/`: 4 archived train windows (labels 08-31..10-02). `data_old/`: first window's CSVs. Disk: **5.9 GB free on /home** on 10-04 after the deletion (each day adds ~370 MB, so ~15 days left; revisit around 10-18).
 - **Daily refresh** around 08:35 UTC (14:00 local, IST). Run `./pull_day.sh` (retries Kaggle 429s with backoff): downloads CSVs + new tapes inside the window, checks sample vs test, archives `train.csv`.
 - Caches in `cache/` rebuild themselves when stale (coverage guards in `feats.py`, `feats_hold.py`, `feats_wallet.py`, `scratch2.py`). Out-of-fold files store `mint`.
 - Experiment scripts: `scratch1.py` (buy-everything table) … `scratch16.py` (ideas C/D); `scratch11_postmortem.py`. Old solution versions: git history, plus local copies in `runs/solution_vN.py` (runs/ is not committed).
@@ -69,6 +70,6 @@ v6 per day (09-18..10-01): -0.07, +4.70, +10.40, -2.80, +5.30, +26.22, +25.32, +
 
 ## 8. Next steps (agreed direction, awaiting the user's choice)
 
-1. Let v6 run; the user pastes the bot's daily standings; log them in the bot daily log table in `research.md` 4al (bot days are the honest out-of-sample evidence). 10-02 trial reproduced locally (+1.5374). Prediction for 10-03: 8 takes (tp 4:1, 5:5, 7:2).
+1. Let v6 run; the user pastes the bot's daily standings; log them in the bot daily log table in `research.md` 4al (bot days are the honest out-of-sample evidence). 10-02 trial reproduced locally (+1.5374). Test day 10-03 is scored with v2 (prediction 7 takes); v6's first ranked day is 10-04.
 2. Run `./pull_day.sh` daily. After 1-2 weeks of new archived labels, re-check v6 (and rejected near-misses like margin 0.25) on days never used for any decision.
 3. Optional experiments if the user wants: market temperature (parked), wallet record on curve buys, lighter model for runtime headroom.
