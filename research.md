@@ -770,10 +770,14 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | test day | ranked version | predicted takes | bot takes | bot score | local score |
 |---|---|---|---|---|---|
 | 10-02 | none eligible (v6 trial only) | 8 (v6) | 8 (trial) | +1.54 (trial) | +1.54 |
-| 10-03 | v2 | 7 (tp 4: 2, tp 5: 1, tp 7: 4) | ? | ? | ? |
+| 10-03 | v2 | 7 (tp 4: 2, tp 5: 1, tp 7: 4) | **7** | **-7.00** (30th of 34) | after 10-05 refresh |
 | 10-04 | v6 | after the 10-05 refresh | ? | ? | ? |
 
-v6 on 10-03 for reference only (not ranked that day): 8 takes. Local copies `runs/sub_v2_2026-10-03.csv`, `runs/sub_v6_2026-10-03.csv`.
+v6 on 10-03 for reference only (not ranked that day): 8 takes; score it locally once 10-03 labels arrive (10-05 refresh).
+
+- **10-03 standings (posted 10-04 10:44 UTC):** dataarthur -7.00 with 7 takes (all 7 lost the full stake), v2 as predicted: the take count matches exactly, confirming the version-eligibility reading. Day range: +13.02 to -30.05 across 34 entries; 7 entries at 0 (skip all, errors).
+- **v6 pinned** by the user with `/use v6` (10-04 10:51 UTC). v6 upload time per the bot: 2026-10-03 13:15:13 UTC. **A future v7 needs `/use latest` or `/use v7` after upload**, otherwise v6 stays ranked.
+- The bot's status message pairs the current window header (test day 10-03) with v6's stored trial score (+1.5374, which is the 10-02 trial). It is not a 10-03 score. Local copies `runs/sub_v2_2026-10-03.csv`, `runs/sub_v6_2026-10-03.csv`.
 
 ## 5. What this means
 
