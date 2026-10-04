@@ -6,12 +6,14 @@ set -euo pipefail
 cd "$(dirname "$0")"
 K=.venv/bin/kaggle
 C=memecoins-pump-or-dump
+# Kaggle storage returns 429 in bursts; retry each download with backoff.
+dl() { for w in 0 20 60 120; do sleep $w; $K competitions download -c $C -f "$1" -p data -q && return 0; echo "retry $1 after 429"; done; return 1; }
 
 remote_ts=$($K competitions files $C --page-size 200 | awk '$1=="train.csv"{print $3" "$4}')
 echo "Kaggle train.csv created: $remote_ts"
 
 for f in train.csv test.csv sample_submission.csv pumpfun_token_creation.csv pfamm_migrations.csv; do
-  $K competitions download -c $C -f "$f" -p data -q
+  dl "$f"
 done
 for z in data/*.zip; do [ -f "$z" ] && unzip -o -q "$z" -d data && rm "$z"; done
 
@@ -25,7 +27,7 @@ echo "window: $lo .. $td"
 for d in $($K competitions files $C --page-size 200 | awk '$1 ~ /^day_/ {print $1}'); do
   dd=${d:4:10}
   if [[ "$dd" < "$lo" || "$dd" > "$td" ]]; then continue; fi
-  [ -f "data/$d" ] || { echo "new tape: $d"; $K competitions download -c $C -f "$d" -p data -q; }
+  [ -f "data/$d" ] || { echo "new tape: $d"; dl "$d"; }
 done
 for z in data/*.zip; do [ -f "$z" ] && unzip -o -q "$z" -d data && rm "$z"; done
 

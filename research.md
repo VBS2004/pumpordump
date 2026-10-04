@@ -748,6 +748,20 @@ Handling: no adoption on the flawed metrics alone.
 - Trial score on 10-02: **+1.5374**, the first positive trial score. One day and 8 trades; it is consistent with the walk-forward but proves nothing on its own.
 - Trial scores on 10-02 so far: v4 -0.06 (16 takes), v5 -4.10 (10), v6 +1.54 (8).
 
+## 4al. Refresh 2026-10-04: v6 trial reproduced, prediction for 10-03
+
+- `./pull_day.sh`: window 09-03..10-02 (16,741 tokens), test 10-03 (784 tokens), archived `train_window_2026-09-03_to_10-02.csv`. Kaggle storage returned 429 twice; `pull_day.sh` now retries each download with backoff (0/20/60/120 s).
+- **v6 on 10-02, scored with the new labels: +1.5374, identical to the bot.** 8 takes, all tp 7: 0 hits, 2 positive holds (final 6.63x after a 6.51x max, a near miss; and 2.28x), 1 small hold (+0.23), 5 rugs at -1.
+- **Prediction for the bot on 10-03: 8 takes** (tp 4: 1, tp 5: 5, tp 7: 2). Run 112 s locally. Copies: `runs/sub_v6_2026-10-02.csv`, `runs/sub_v6_2026-10-03.csv`.
+- Found while checking: the newest labelled day in every refresh stops at 22:00 UTC (all 4 archived windows); the next refresh completes it (10-01: 693 → 778). See trap in section 8.
+
+### Bot daily log (v6, the honest out-of-sample record)
+
+| test day | bot takes | predicted | bot score | local score |
+|---|---|---|---|---|
+| 10-02 (trial) | 8 | 8 | +1.54 | +1.54 |
+| 10-03 | ? | 8 | ? | ? |
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
@@ -796,3 +810,4 @@ Parked until A at `tp = 3` has a walk-forward result above zero.
 - The curve tape uses `buy`/`sell` and the AMM tape uses `B`/`S`.
 - Prices come from pool reserves, never from a trade's own amounts.
 - Never use `groupby` over the whole file for cross-token stats. A feature for token X must not change if other tokens are deleted.
+- The newest labelled day in `train.csv` covers only 00:00 to 22:00 UTC; the next refresh fills it in. A post-mortem of "yesterday" sees 22 hours, and tokens bought after 22:00 have no label until the next day.
