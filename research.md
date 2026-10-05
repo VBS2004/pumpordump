@@ -782,6 +782,20 @@ v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-
 - **v6 pinned** by the user with `/use v6` (10-04 10:51 UTC). v6 upload time per the bot: 2026-10-03 13:15:13 UTC. **A future v7 needs `/use latest` or `/use v7` after upload**, otherwise v6 stays ranked.
 - The bot's status message pairs the current window header (test day 10-03) with v6's stored trial score (+1.5374, which is the 10-02 trial). It is not a 10-03 score. Local copies `runs/sub_v2_2026-10-03.csv`, `runs/sub_v6_2026-10-03.csv`.
 
+## 4am. Curve-buyer wallet records (pre-registered 2026-10-05, before running)
+
+User decisions: **all** successful curve buys define a token's curve buyers; a wallet's track record comes from its **curve and pool buys combined**.
+
+Candidate = v6 with:
+- **Curve participation:** per (token, wallet), SOL bought in successful curve buys (`failed == 0`, `direction == 'buy'`, `ts_rel <= 0`) from the token's own day tape. Only tape days in the window (first training day to the test day), like the pool table.
+- **Combined record:** participation = unique (token, wallet) pairs over pool first-minute buys and curve buys. Record = tokens the wallet took part in, label `max_x >= 3`, shrunk to 0.14 with 5 pseudo-tokens; one-hour rule for training rows (only tokens with `mt_j + 3600 <= mt_i`); test-day rows use records as of test-day start - 3600 (labels end at start - 7200), as in v6.
+- The three pool outcome features (`w_rep_mean`, `w_smart_share`, `w_cold_share`) are recomputed with the combined record (same pool buyers and weights). Label-free `w_snipe_share`, `w_repeat_share` unchanged.
+- **New features** over the token's curve buyers, SOL-weighted, combined record: `cw_rep_mean`, `cw_smart_share` (>= 5 resolved tokens and record >= 0.25), `cw_cold_share` (>= 5 resolved, record <= 0.08). 78 + 3 = 81 features.
+
+Test (`scratch17.py`): walk-forward on the current window, folds = last 14 days **09-20 to 10-03** (10-02 and 10-03 never used for any decision before; 10-03 labelled to 22:00 only). Both arms recomputed in the same script. Signal: per-day AUC of `fit_level` (v6 ensemble) at levels 3, 4, 5, 7. Guard: full v6 decision layer (`expected_profit` with `fit_miss`, margin 0.2).
+
+Rule: adopt if the paired day-bootstrap 90% interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0, **and** pnl is not worse than v6 by more than 20. If it passes, two more checks before a v7: (1) placebo (labels shuffled across tokens before building records) must lose the gain (interval includes 0); (2) the full notebook run must stay far inside the bot limits (1 h, 31 GB).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
