@@ -880,6 +880,21 @@ User question: "did you run it on all days?" The 14-day backtest only covers 09-
 - v6 = 78 features with pool-only records and `dow`/`hour`; v7 = 79 features as built. Full decision layer for both.
 - Not a decision test (v7 is already chosen). What is reported: total and per-day pnl, and v7 - v6 with a 90% day-bootstrap interval, separately for **09-10..09-19 (never used for any decision)** and 09-20..10-03. Reading agreed in advance: if v7 - v6 on 09-10..09-19 is clearly negative (interval below 0), v7 is reconsidered before its first ranked day (10-06).
 
+## 4au. Result of the extended walk-forward (`scratch20.py`)
+
+24 test days (09-10..10-03), bot-like folds (30-day cap, early folds 10-29 training days). Cumulative: v6 **+66.5** (11/24 days > 0), v7 **+76.7** (14/24).
+
+| days | v6 | v7 | v7 - v6, 90% day-bootstrap |
+|---|---|---|---|
+| 09-10..09-19 (never used for any decision) | +10.2 (5/10 > 0) | +22.1 (7/10) | +11.9 [-3.5, +29.1] |
+| 09-20..10-03 | +56.3 (6/14) | +54.6 (7/14) | -1.7 [-30.1, +26.2] |
+| all 24 | +66.5 | +76.7 | +10.2 [-24.0, +42.6] |
+
+- Pre-agreed reading: v7 would be reconsidered only if v7 - v6 on 09-10..09-19 were clearly negative. It is +11.9 (interval includes 0): **v7 stays.**
+- Honest caveat: on 09-20..10-03 with these bot-like windows (which include the 08-31..09-03 labels) v7 is level with v6 (-1.7), while the 14-day backtest on the current window showed +23.2. **The v7 - v6 difference is not robust to the training window; all intervals include 0.** What holds in every view: v7 is never clearly worse, has more positive days, and loses less on most days of the 09-28.. stretch.
+- Model noise: the v6 arm here has the v6 features in a different column order (calendar columns last) and on 10-02 gives 6 trades / -2.80, while the deployed v6 gave 8 / +1.54 on the bot with the same window. Column order changes the ExtraTrees and LightGBM column sampling; the day-level swing from that alone is ~4 points. Version differences of this size are within model noise. Idea for later: more seeds / bagged ensembles to cut this variance.
+- Early folds (10-19 training days) trade 0-7 times a day; the strategy only becomes active with ~20+ training days.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.

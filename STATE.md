@@ -22,7 +22,7 @@ Last updated: 2026-10-05 UTC (v7 uploaded; waiting for `/use latest`). Read this
 | v4.1 | wallet features read only tapes inside the training window (fixes the mismatch) | +53.6 | not uploaded |
 | v5 | per level P = 0.5 LightGBM (3 seeds) + 0.5 ExtraTrees (signed-log inputs) | +63.2, 374 trades, gap 0.186 | 10-02: -4.10, 10 takes (= predicted) |
 | v6 | + per-token miss model (`fit_miss`: Huber LightGBM + ExtraTrees regressor) replaces constant H | +73.8, 309 trades, 7/14 days, gap 0.137 | 10-02: +1.54, 8 takes (= predicted) |
-| **v7** | v6 - calendar features (`dow`, `hour`) + curve-buyer wallet features (`cw_rep_mean`, `cw_smart_share`, `cw_cold_share`), wallet records from pool + curve buys combined | **+91.1, 387 trades, 7/14, gap 0.138** (folds 09-20..10-03; v6 on same folds +67.9, gap 0.202) | **10-04 trial: +2.70, 2 takes (= predicted)** |
+| **v7** | v6 - calendar features (`dow`, `hour`) + curve-buyer wallet features (`cw_rep_mean`, `cw_smart_share`, `cw_cold_share`), wallet records from pool + curve buys combined | **+91.1, 387 trades, 7/14, gap 0.138** (folds 09-20..10-03; v6 on same folds +67.9, gap 0.202) | **10-04 trial: +2.70, 2 takes (= predicted)**. Extended 24-day walk-forward (09-10..10-03): v7 +76.7 vs v6 +66.5; difference within noise (4au) |
 
 v6 per day (09-18..10-01): -0.07, +4.70, +10.40, -2.80, +5.30, +26.22, +25.32, +8.91, -0.36, +24.67, -15.41, -4.60, -5.50, -3.00. Profit is lumpy (3 days = +76); the last 4 window days were negative (-28.5). These 14 days were used to choose versions, so they are optimistic; the bot's daily standings are the honest test.
 
