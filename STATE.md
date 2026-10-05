@@ -1,6 +1,6 @@
 # Current state (handoff)
 
-Last updated: 2026-10-05 UTC (v7 built, awaiting upload). Read this first after a context reset, then `research.md` for details (sections 4 to 4ak are the full experiment history, in order).
+Last updated: 2026-10-05 UTC (v7 uploaded; waiting for `/use latest`). Read this first after a context reset, then `research.md` for details (sections 4 to 4ak are the full experiment history, in order).
 
 ## 1. Where we are
 
@@ -22,11 +22,11 @@ Last updated: 2026-10-05 UTC (v7 built, awaiting upload). Read this first after 
 | v4.1 | wallet features read only tapes inside the training window (fixes the mismatch) | +53.6 | not uploaded |
 | v5 | per level P = 0.5 LightGBM (3 seeds) + 0.5 ExtraTrees (signed-log inputs) | +63.2, 374 trades, gap 0.186 | 10-02: -4.10, 10 takes (= predicted) |
 | v6 | + per-token miss model (`fit_miss`: Huber LightGBM + ExtraTrees regressor) replaces constant H | +73.8, 309 trades, 7/14 days, gap 0.137 | 10-02: +1.54, 8 takes (= predicted) |
-| **v7** | v6 - calendar features (`dow`, `hour`) + curve-buyer wallet features (`cw_rep_mean`, `cw_smart_share`, `cw_cold_share`), wallet records from pool + curve buys combined | **+91.1, 387 trades, 7/14, gap 0.138** (folds 09-20..10-03; v6 on same folds +67.9, gap 0.202) | not uploaded yet; trial prediction 2 takes on 10-04 |
+| **v7** | v6 - calendar features (`dow`, `hour`) + curve-buyer wallet features (`cw_rep_mean`, `cw_smart_share`, `cw_cold_share`), wallet records from pool + curve buys combined | **+91.1, 387 trades, 7/14, gap 0.138** (folds 09-20..10-03; v6 on same folds +67.9, gap 0.202) | **10-04 trial: +2.70, 2 takes (= predicted)** |
 
 v6 per day (09-18..10-01): -0.07, +4.70, +10.40, -2.80, +5.30, +26.22, +25.32, +8.91, -0.36, +24.67, -15.41, -4.60, -5.50, -3.00. Profit is lumpy (3 days = +76); the last 4 window days were negative (-28.5). These 14 days were used to choose versions, so they are optimistic; the bot's daily standings are the honest test.
 
-## 3. Current solution (v7 built; v6 ranked until v7 is uploaded and `/use latest` is sent) in one paragraph
+## 3. Current solution (v7 uploaded 10-05; ranked from test day 10-06 once `/use latest` is sent) in one paragraph
 
 `solution.py` (source of truth, `# %%` cells) → `build_nb.py` → `solution.ipynb`. 79 features: pool first 60 s (`p_*`), curve (`c_*`), cross-wallet (`x_*`), launch counts, holdings (`h_*`), wallet records of first-minute pool buyers (`w_*`: `w_snipe_share`, `w_repeat_share`, `w_rep_mean`, `w_smart_share`, `w_cold_share`) and of bonding-curve buyers (`cw_rep_mean`, `cw_smart_share`, `cw_cold_share`); track records come from each wallet's pool and curve buys combined (integer wallet ids). No calendar features (dropped in v7). Per level k in {3, 4, 5, 7}: P(max_x >= k) = average of LightGBM (300 trees, lr 0.03, 7 leaves, min_child 150 (80 for k = 7), colsample 0.6, subsample 0.8, lambda 5, 3 seeds) and ExtraTrees (300 trees, min_samples_leaf 80, max_features 0.5, signed-log inputs, NaN = -50); probabilities forced non-increasing in k. H_k per token from `fit_miss`. EV_k = P_k (k - 1.3) + (1 - P_k) H_k; tp = best level if max EV > 0.2, else 0. Wallet tapes (pool and curve): only days from the first training day to the test day. Runs in ~110 s, 3.6 GB peak, CPU only, no internet, trains inside the run.
 

@@ -775,6 +775,9 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-02 | none eligible (v6 trial only) | 8 (v6) | 8 (trial) | +1.54 (trial) | +1.54 |
 | 10-03 | v2 | 7 (tp 4: 2, tp 5: 1, tp 7: 4) | **7** | **-7.00** (30th of 34) | -6.00 on 6 labelled (1 after 22:00) |
 | 10-04 | v6 | 2 (tp 7: 2) | **2** | **-2.00** (33rd of 42) | after 10-06 refresh |
+| 10-04 (v7 trial) | trial only | 2 (tp 5: 1, tp 7: 1) | 2 | +2.70 (trial) | after 10-06 refresh |
+| 10-05 | v6 | ? | ? | ? | ? |
+| 10-06 | v7 (if `/use latest` sent) | ? | ? | ? | ? |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -863,6 +866,12 @@ Leak self-check passed; cached no-calendar arm reproduced on the first fold.
 - Reproduction of the backtest through `solution.py` (fold 10-03): features equal to the backtest's except for float rounding (max 4e-16) in the six wallet outcome columns, from summing in a different row order; that moves P by at most 0.0012 (tree splits at thresholds). No logic difference. Bot and local runs use the same code and inputs, so they still match each other.
 - Notebook executed end to end through nbconvert: identical output to the script run; static scan clean. sha256 `3dbe5cd4fe7a99ba...`. v6 kept as `runs/solution_v6.py` / `.ipynb`.
 - **Prediction for the bot's trial (test day 10-04): 2 takes.** Uploaded on 10-05, v7 counts from test day **10-06**. v6 is pinned: after the upload, `/use latest` is needed.
+
+## 4as. League bot: v7 registered (2026-10-05)
+
+- v7 (sha256 `3dbe5cd4...`) uploaded. Run: ok, 798 rows, **2 takes**, exactly the local prediction. Look-ahead check passed (3 cuts).
+- Trial score on test day 10-04: **+2.70** (one hit at tp 5, +3.70; one loss, -1.00). v6, ranked that day: -2.00 with 2 different tokens. One day, two trades: no evidence either way.
+- Bot reply: "Ranked version: v6 (your choice via /use)". **`/use latest` needed** for v7 to be ranked; v7 is eligible from test day 10-06.
 
 ## 5. What this means
 
