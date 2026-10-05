@@ -765,15 +765,17 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 - So: test day **10-02**: no eligible version, dataarthur is absent (correct, as the table shows). Test day **10-03**: ranked version is **v2**, not v6. Test day **10-04** onwards: **v6**, first posted around 10-05 10:40 UTC.
 - My earlier claim "the bot's 10-03 standings should show v6 with 8 takes" was wrong; the 10-03 row will be v2.
 
+- **10-05 refresh:** window 09-04..10-03 (17,019 tokens), test 10-04 (798 tokens), archived. v6 on 10-04: **2 takes** (both tp 7), `runs/sub_v6_2026-10-04.csv`.
+
 ### Bot daily log (the honest out-of-sample record)
 
 | test day | ranked version | predicted takes | bot takes | bot score | local score |
 |---|---|---|---|---|---|
 | 10-02 | none eligible (v6 trial only) | 8 (v6) | 8 (trial) | +1.54 (trial) | +1.54 |
-| 10-03 | v2 | 7 (tp 4: 2, tp 5: 1, tp 7: 4) | **7** | **-7.00** (30th of 34) | after 10-05 refresh |
-| 10-04 | v6 | after the 10-05 refresh | ? | ? | ? |
+| 10-03 | v2 | 7 (tp 4: 2, tp 5: 1, tp 7: 4) | **7** | **-7.00** (30th of 34) | -6.00 on 6 labelled (1 after 22:00) |
+| 10-04 | v6 | 2 (tp 7: 2) | ? | ? | after 10-06 refresh |
 
-v6 on 10-03 for reference only (not ranked that day): 8 takes; score it locally once 10-03 labels arrive (10-05 refresh).
+v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
 - **10-03 standings (posted 10-04 10:44 UTC):** dataarthur -7.00 with 7 takes (all 7 lost the full stake), v2 as predicted: the take count matches exactly, confirming the version-eligibility reading. Day range: +13.02 to -30.05 across 34 entries; 7 entries at 0 (skip all, errors).
 - **v6 pinned** by the user with `/use v6` (10-04 10:51 UTC). v6 upload time per the bot: 2026-10-03 13:15:13 UTC. **A future v7 needs `/use latest` or `/use v7` after upload**, otherwise v6 stays ranked.

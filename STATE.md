@@ -1,6 +1,6 @@
 # Current state (handoff)
 
-Last updated: 2026-10-04 10:30 UTC. Read this first after a context reset, then `research.md` for details (sections 4 to 4ak are the full experiment history, in order).
+Last updated: 2026-10-05 09:10 UTC. Read this first after a context reset, then `research.md` for details (sections 4 to 4ak are the full experiment history, in order).
 
 ## 1. Where we are
 
@@ -51,7 +51,7 @@ v6 per day (09-18..10-01): -0.07, +4.70, +10.40, -2.80, +5.30, +26.22, +25.32, +
 ## 6. Data and environment
 
 - Project root: `/home/vbs2004/Downloads/pumpordump`. Env: `.venv` (uv, Python 3.12; pandas 3.0.6, numpy 2.5.3, lightgbm 4.7.0, scikit-learn 1.9.1). `.venv_pd2` = alternative stack (pandas 2.2.3, numpy 1.26.4, lightgbm 4.5.0) for compatibility checks.
-- `data/`: tapes 2026-08-31..10-03 (unlabelled 08-21..08-30 tapes deleted 10-04 by user decision to free disk; re-downloadable from Kaggle; 08-31 onwards kept because those days have archived labels and the backtest uses them), current train window 09-03..10-02 (16,741 tokens; 10-02 labelled only to 22:00 UTC: documented 2-hour embargo before the test day), test 10-03 (784 tokens). `data_archive/`: 4 archived train windows (labels 08-31..10-02). `data_old/`: first window's CSVs. Disk: **5.9 GB free on /home** on 10-04 after the deletion (each day adds ~370 MB, so ~15 days left; revisit around 10-18).
+- `data/`: tapes 2026-08-31..10-03 (unlabelled 08-21..08-30 tapes deleted 10-04 by user decision to free disk; re-downloadable from Kaggle; 08-31 onwards kept because those days have archived labels and the backtest uses them), current train window 09-04..10-03 (17,019 tokens; newest day labelled only to 22:00 UTC: documented 2-hour embargo before the test day), test 10-04 (798 tokens). `data_archive/`: 5 archived train windows (labels 08-31..10-03). `data_old/`: first window's CSVs. Disk: **3.0 GB free on /home** on 10-05 (5.9 GB on 10-04; the drop came from other projects in ~/Downloads and ~/.cache/huggingface, not this one; `~/.cache/uv` is 24 GB). Each day adds ~370 MB.
 - **Daily refresh** around 08:35 UTC (14:00 local, IST). Run `./pull_day.sh` (retries Kaggle 429s with backoff): downloads CSVs + new tapes inside the window, checks sample vs test, archives `train.csv`.
 - Caches in `cache/` rebuild themselves when stale (coverage guards in `feats.py`, `feats_hold.py`, `feats_wallet.py`, `scratch2.py`). Out-of-fold files store `mint`.
 - Experiment scripts: `scratch1.py` (buy-everything table) … `scratch16.py` (ideas C/D); `scratch11_postmortem.py`. Old solution versions: git history, plus local copies in `runs/solution_vN.py` (runs/ is not committed).
