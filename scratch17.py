@@ -1,11 +1,12 @@
 """4am (research.md): v6 vs v6 + curve-buyer wallet features, track records from curve and pool buys combined."""
-import numpy as np, pandas as pd
+import sys, numpy as np, pandas as pd
 from sklearn.metrics import roc_auc_score
 import solution as S
 
 COST, MARGIN, NF, GAP, LEVELS = 0.3, 0.2, 14, 7200, S.LEVELS
 OUTC = ['w_rep_mean', 'w_smart_share', 'w_cold_share']
 NEW = ['cw_rep_mean', 'cw_smart_share', 'cw_cold_share']
+PLACEBO = 'placebo' in sys.argv     # cw_ features from records built on labels shuffled across tokens; v6 features real
 
 
 def curve_participation(lo, hi):
@@ -43,11 +44,12 @@ labels = TR[['mint', 'mt', 'max_x']]
 lf = S.wallet_label_free(P, TR.set_index('mint').day)
 Hp = S.wallet_history(P, labels)            # v6: pool-only record
 Hu = S.wallet_history(U, labels)            # candidate: combined record
+Hc = Hu if not PLACEBO else S.wallet_history(U, labels.assign(max_x=np.random.default_rng(1).permutation(labels.max_x.values)))
 for c in lf.columns:
     TR[c] = TR.mint.map(lf[c]).values
 roll_p = S.wallet_outcome(P, Hp, TR[['mint', 'mt']])
 roll_u = S.wallet_outcome(P, Hu, TR[['mint', 'mt']])
-roll_c = rename_outcome(S.wallet_outcome(C, Hu, TR[['mint', 'mt']]), 'cw_')
+roll_c = rename_outcome(S.wallet_outcome(C, Hc, TR[['mint', 'mt']]), 'cw_')
 for c in OUTC:
     TR[c] = TR.mint.map(roll_p[c]).values
     TR['u_' + c] = TR.mint.map(roll_u[c]).values
@@ -62,7 +64,8 @@ a, b = chk.loc[early.mint, NEW].values, TR.set_index('mint').loc[early.mint, NEW
 print('leak self-check (identical after removing later labels):', np.allclose(np.nan_to_num(a, nan=-9), np.nan_to_num(b, nan=-9)), flush=True)
 
 BASE = S.feature_columns(TR)
-CAND = [('u_' + c if c in OUTC else c) for c in BASE] + NEW
+CAND = BASE + NEW if PLACEBO else [('u_' + c if c in OUTC else c) for c in BASE] + NEW
+print('PLACEBO run' if PLACEBO else 'main run', flush=True)
 print(f'base {len(BASE)} features, candidate {len(CAND)}')
 print(TR[NEW + ['u_' + c for c in OUTC] + OUTC].describe().T[['mean', '50%', 'max']].round(3).to_string(), flush=True)
 
@@ -73,7 +76,7 @@ for day in sorted(TR.day.unique())[-NF:]:
     t0 = start - 3600
     fp = S.wallet_outcome(P, Hp, val[['mint', 'mt']], at_time=t0)
     fu = S.wallet_outcome(P, Hu, val[['mint', 'mt']], at_time=t0)
-    fc = rename_outcome(S.wallet_outcome(C, Hu, val[['mint', 'mt']], at_time=t0), 'cw_')
+    fc = rename_outcome(S.wallet_outcome(C, Hc, val[['mint', 'mt']], at_time=t0), 'cw_')
     for c in OUTC:
         val[c] = val.mint.map(fp[c]).values
         val['u_' + c] = val.mint.map(fu[c]).values
@@ -83,11 +86,12 @@ for day in sorted(TR.day.unique())[-NF:]:
     for t, cols in (('b', BASE), ('n', CAND)):
         for k in LEVELS:
             o[f'{t}{k}'] = S.fit_level(trn, val, cols, k)
-            o[f'{t}H{k}'] = S.fit_miss(trn, val, cols, k)
+            if not PLACEBO:
+                o[f'{t}H{k}'] = S.fit_miss(trn, val, cols, k)
     rows.append(o)
     print(day, 'done', flush=True)
 R = pd.concat(rows, ignore_index=True)
-R.to_parquet('cache/oof_curvewallet.parquet')
+R.to_parquet('cache/oof_curvewallet_placebo.parquet' if PLACEBO else 'cache/oof_curvewallet.parquet')
 
 days, m_, f_ = R.day.values, R.max_x.values, R.final_x.values
 ud = sorted(set(days))
@@ -102,6 +106,8 @@ for k in LEVELS:
     print(f'  tp {k}: v6 {roc_auc_score(y, R[f"b{k}"]):.4f}  +curve wallet {roc_auc_score(y, R[f"n{k}"]):.4f}')
 print(f'mean per-day AUC gain over levels: {diff.mean():+.4f}  90% day-bootstrap [{np.percentile(boot, 5):+.4f}, {np.percentile(boot, 95):+.4f}]'
       f'  days with gain: {(diff > 0).sum()}/{len(ud)}')
+if PLACEBO:
+    sys.exit()
 lv = np.array(LEVELS, float)
 for t, name in (('b', 'v6'), ('n', 'v6 + curve wallet')):
     Pm = np.minimum.accumulate(R[[f'{t}{k}' for k in LEVELS]].values, axis=1)

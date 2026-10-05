@@ -810,7 +810,8 @@ Tables: pool pairs 3.58M, curve pairs 3.51M, combined 6.83M (token, wallet) pair
 - **Mean per-day AUC gain +0.0057, 90% interval [+0.0033, +0.0081], 13/14 days.** Signal criterion passes (about a quarter of the pool-wallet gain).
 - Decision layer: v6 377 trades, **+67.9**, 8/14 days, gap 0.202, ratio 0.80. Candidate 367 trades, **+49.3**, 6/14, gap 0.242, ratio 0.77. PnL is 18.6 lower: inside the 20 guard, so **the rule passes as written**. Most of the difference is one day (09-24: +30.8 vs +15.6).
 - v6 per day (09-20..10-03): +10.40 +5.66 +1.77 +41.73 +30.82 +6.89 +1.90 +25.93 -18.41 -9.00 -8.20 -5.00 -6.80 -9.85. **The last 6 days are all negative (-57.3)** for both arms; with the bot's 10-03/10-04 losses that is 8 losing days in a row.
-- Next per pre-registration: placebo, then runtime, before any v7. Placebo defined now, before running: v6 features unchanged + the 3 `cw_` features built from combined records with labels shuffled across tokens; the gain over v6 must vanish (interval includes 0).
+- **Placebo (`scratch17.py placebo`): gain +0.0001, 90% interval [-0.0009, +0.0011], 9/14 days** (AUC 0.6706 / 0.6667 / 0.6768 / 0.6916). The gain vanishes with shuffled labels: it comes from real track records. (The placebo log's leak self-check prints False by construction: it compares real-label records with shuffled-label features. The main run's check passed.)
+- Next per pre-registration: runtime check of the full notebook, then the v7 decision (user). Placebo defined now, before running: v6 features unchanged + the 3 `cw_` features built from combined records with labels shuffled across tokens; the gain over v6 must vanish (interval includes 0).
 
 ## 5. What this means
 
