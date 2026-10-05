@@ -796,6 +796,22 @@ Test (`scratch17.py`): walk-forward on the current window, folds = last 14 days 
 
 Rule: adopt if the paired day-bootstrap 90% interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0, **and** pnl is not worse than v6 by more than 20. If it passes, two more checks before a v7: (1) placebo (labels shuffled across tokens before building records) must lose the gain (interval includes 0); (2) the full notebook run must stay far inside the bot limits (1 h, 31 GB).
 
+## 4an. Result of the curve-buyer wallet test (`scratch17.py`)
+
+Tables: pool pairs 3.58M, curve pairs 3.51M, combined 6.83M (token, wallet) pairs, 1.02M wallets (window 09-04..10-03). Leak self-check passed (curve features of early tokens identical after removing later labels). The combined record barely moves the pool features (`w_smart_share` mean 0.088 → 0.090); most curve buyers have under 5 resolved tokens, so `cw_smart_share` and `cw_cold_share` are 0 for the median token.
+
+| level | AUC v6 | AUC + curve wallet |
+|---|---|---|
+| 3 | 0.6710 | 0.6770 |
+| 4 | 0.6688 | 0.6736 |
+| 5 | 0.6749 | 0.6841 |
+| 7 | 0.6905 | 0.6969 |
+
+- **Mean per-day AUC gain +0.0057, 90% interval [+0.0033, +0.0081], 13/14 days.** Signal criterion passes (about a quarter of the pool-wallet gain).
+- Decision layer: v6 377 trades, **+67.9**, 8/14 days, gap 0.202, ratio 0.80. Candidate 367 trades, **+49.3**, 6/14, gap 0.242, ratio 0.77. PnL is 18.6 lower: inside the 20 guard, so **the rule passes as written**. Most of the difference is one day (09-24: +30.8 vs +15.6).
+- v6 per day (09-20..10-03): +10.40 +5.66 +1.77 +41.73 +30.82 +6.89 +1.90 +25.93 -18.41 -9.00 -8.20 -5.00 -6.80 -9.85. **The last 6 days are all negative (-57.3)** for both arms; with the bot's 10-03/10-04 losses that is 8 losing days in a row.
+- Next per pre-registration: placebo, then runtime, before any v7. Placebo defined now, before running: v6 features unchanged + the 3 `cw_` features built from combined records with labels shuffled across tokens; the gain over v6 must vanish (interval includes 0).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
