@@ -813,6 +813,14 @@ Tables: pool pairs 3.58M, curve pairs 3.51M, combined 6.83M (token, wallet) pair
 - **Placebo (`scratch17.py placebo`): gain +0.0001, 90% interval [-0.0009, +0.0011], 9/14 days** (AUC 0.6706 / 0.6667 / 0.6768 / 0.6916). The gain vanishes with shuffled labels: it comes from real track records. (The placebo log's leak self-check prints False by construction: it compares real-label records with shuffled-label features. The main run's check passed.)
 - Next per pre-registration: runtime check of the full notebook, then the v7 decision (user). Placebo defined now, before running: v6 features unchanged + the 3 `cw_` features built from combined records with labels shuffled across tokens; the gain over v6 must vanish (interval includes 0).
 
+## 4ao. Drop the calendar features `dow` and `hour` (pre-registered 2026-10-05, before running)
+
+Motivation (streak study, 4an follow-up): since 09-28 v6's chosen trades hit 7.2% vs 29.2% predicted (09-20..09-27: 31.8% vs 32.7%), while per-day AUC stayed normal (0.63-0.70) and the market's 3x share only dipped (19.1% → 16.7%). The largest shift in the chosen trades' features was `dow` (-1.0 sd) and `hour` (+0.55 sd). With 30 training days each weekday appears ~4 times, so `dow` (and partly `hour`) can only learn noise. Second-largest: `x_sell_from_curve_buyers` (+0.56 sd for picks, +0.06 for all tokens); noted, not tested here.
+
+Candidate = v6 without `dow` and `hour` (76 features). Same folds as 4an (09-20 to 10-03), same model and decision layer (`fit_level` + `fit_miss`, margin 0.2). Baseline arm re-used from `cache/oof_curvewallet.parquet` (v6, identical seeds), after checking on one fold that a fresh v6 run reproduces it.
+
+Rule (removal of features suspected to be noise, so the simpler model wins ties): drop them if **all** hold: (a) the 90% day-bootstrap interval of the mean per-day AUC change over levels 3, 4, 5, 7 has a lower bound >= -0.002 (no real ranking loss); (b) pnl not worse than v6 by more than 20; (c) the chosen-trade gap (predicted EV minus realised pnl per trade) is not larger than v6's. Reported, not part of the rule: pnl on 09-28 to 10-03.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
