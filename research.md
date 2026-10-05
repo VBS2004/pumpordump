@@ -873,6 +873,13 @@ Leak self-check passed; cached no-calendar arm reproduced on the first fold.
 - Trial score on test day 10-04: **+2.70** (one hit at tp 5, +3.70; one loss, -1.00). v6, ranked that day: -2.00 with 2 different tokens. One day, two trades: no evidence either way.
 - Bot reply: "Ranked version: v6 (your choice via /use)". **`/use latest` needed** for v7 to be ranked; v7 is eligible from test day 10-06.
 
+## 4at. Extended walk-forward, v6 vs v7 (registered 2026-10-05, before running)
+
+User question: "did you run it on all days?" The 14-day backtest only covers 09-20..10-03. Check on more days with all archived labels (08-31..10-03, 34 days), `scratch20.py`:
+- Test days 09-10 to 10-03 (24). Each fold mimics the bot: training = labelled tokens of at most the 30 days before the test day minus the last 2 hours (early folds have 10 to 29 days); wallet tapes, records and label-free stats only from the fold's first training day to the test day.
+- v6 = 78 features with pool-only records and `dow`/`hour`; v7 = 79 features as built. Full decision layer for both.
+- Not a decision test (v7 is already chosen). What is reported: total and per-day pnl, and v7 - v6 with a 90% day-bootstrap interval, separately for **09-10..09-19 (never used for any decision)** and 09-20..10-03. Reading agreed in advance: if v7 - v6 on 09-10..09-19 is clearly negative (interval below 0), v7 is reconsidered before its first ranked day (10-06).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
