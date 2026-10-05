@@ -821,6 +821,28 @@ Candidate = v6 without `dow` and `hour` (76 features). Same folds as 4an (09-20 
 
 Rule (removal of features suspected to be noise, so the simpler model wins ties): drop them if **all** hold: (a) the 90% day-bootstrap interval of the mean per-day AUC change over levels 3, 4, 5, 7 has a lower bound >= -0.002 (no real ranking loss); (b) pnl not worse than v6 by more than 20; (c) the chosen-trade gap (predicted EV minus realised pnl per trade) is not larger than v6's. Reported, not part of the rule: pnl on 09-28 to 10-03.
 
+## 4ap. Result of 4ao (`scratch18.py`): calendar features dropped
+
+Cached v6 arm reproduced exactly on the first fold.
+
+| level | AUC v6 | AUC no calendar |
+|---|---|---|
+| 3 | 0.6710 | 0.6716 |
+| 4 | 0.6688 | 0.6692 |
+| 5 | 0.6749 | 0.6748 |
+| 7 | 0.6905 | 0.6915 |
+
+- Mean per-day AUC change **-0.0004, 90% interval [-0.0018, +0.0009]**, 6/14 days better: (a) passes (lower bound >= -0.002).
+- v6: 377 trades, +67.9, 8/14, gap 0.202, ratio 0.80; 09-28..10-03: -57.3 (97 trades, hit 7.2%).
+- No calendar: 366 trades, **+84.0**, 7/14, **gap 0.160**, ratio 0.83; 09-28..10-03: **-33.2** (90 trades, hit 11.1%). (b) and (c) pass.
+- **Rule passed: `dow` and `hour` are dropped.** Ranking unchanged; overconfidence on chosen trades smaller. The losing stretch is softened, not removed.
+
+## 4aq. Combination check: no-calendar + curve wallet (pre-registered 2026-10-05, before running)
+
+Both 4an (curve wallet) and 4ao (no calendar) passed. Before building v7, check that curve wallet still adds on top of the no-calendar model.
+Test (`scratch19.py`): folds 09-20 to 10-03. Baseline = v6 without `dow`/`hour` (76 features; arm re-used from `cache/oof_nocalendar.parquet` after a first-fold reproducibility check). Candidate = baseline with the combined-record pool outcome features + the 3 `cw_` features (79 features).
+Rule (same as 4an): v7 = candidate if the 90% interval of the mean per-day AUC gain is above 0 **and** pnl is not worse than the baseline by more than 20. Otherwise v7 = no-calendar only.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
