@@ -843,6 +843,27 @@ Both 4an (curve wallet) and 4ao (no calendar) passed. Before building v7, check 
 Test (`scratch19.py`): folds 09-20 to 10-03. Baseline = v6 without `dow`/`hour` (76 features; arm re-used from `cache/oof_nocalendar.parquet` after a first-fold reproducibility check). Candidate = baseline with the combined-record pool outcome features + the 3 `cw_` features (79 features).
 Rule (same as 4an): v7 = candidate if the 90% interval of the mean per-day AUC gain is above 0 **and** pnl is not worse than the baseline by more than 20. Otherwise v7 = no-calendar only.
 
+## 4ar. Result of 4aq (`scratch19.py`) and v7
+
+Leak self-check passed; cached no-calendar arm reproduced on the first fold.
+
+| level | AUC no calendar | AUC + curve wallet |
+|---|---|---|
+| 3 | 0.6716 | 0.6771 |
+| 4 | 0.6692 | 0.6757 |
+| 5 | 0.6748 | 0.6839 |
+| 7 | 0.6915 | 0.6952 |
+
+- Mean per-day AUC gain **+0.0057, 90% interval [+0.0028, +0.0085]**, 10/14 days.
+- No calendar: 366 trades, +84.0, 7/14, gap 0.160. **+ curve wallet: 387 trades, +91.1, 7/14, gap 0.138, ratio 0.82.** 09-28..10-03: -32.3 (105 trades, hit 13.3%) vs -33.2.
+- **Rule passed: v7 = v6 - {dow, hour} + curve-buyer wallet features with combined pool + curve records (79 features).** Over v6 on the same 14 folds: +91.1 vs +67.9, gap 0.138 vs 0.202.
+
+**v7 build checks:**
+- `solution.py` run on the 10-05 data (test day 10-04): 108 s, peak RSS 3.56 GB, valid file. Buys **2** (tp 5: 1, tp 7: 1), none of v6's 2 picks.
+- Reproduction of the backtest through `solution.py` (fold 10-03): features equal to the backtest's except for float rounding (max 4e-16) in the six wallet outcome columns, from summing in a different row order; that moves P by at most 0.0012 (tree splits at thresholds). No logic difference. Bot and local runs use the same code and inputs, so they still match each other.
+- Notebook executed end to end through nbconvert: identical output to the script run; static scan clean. sha256 `3dbe5cd4fe7a99ba...`. v6 kept as `runs/solution_v6.py` / `.ipynb`.
+- **Prediction for the bot's trial (test day 10-04): 2 takes.** Uploaded on 10-05, v7 counts from test day **10-06**. v6 is pinned: after the upload, `/use latest` is needed.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.

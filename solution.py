@@ -4,7 +4,8 @@
 # Each rotation this notebook trains from scratch on the labelled window and decides the day's tokens.
 #
 # 1. Features per token from the tapes: the first 60 s on the pool, the bonding curve, launch data,
-#    who still holds the supply at the snapshot, and the track record of the token's first-minute buyers.
+#    who still holds the supply at the snapshot, and the track records of the token's first-minute pool buyers
+#    and of its bonding-curve buyers (records built from both kinds of buys).
 #    Every feature uses only information at or before migration + 60 s.
 # 2. Per exit level k in LEVELS, P(max_x >= k) = average of LightGBM (three seeds) and ExtraTrees.
 # 3. For each token, expected profit at level k is `P_k * (k - 1.3) + (1 - P_k) * H_k`, where `H_k` is the
@@ -27,6 +28,7 @@ WSOL = 'So11111111111111111111111111111111111111112'
 HOLD_COLS = ['h_top1', 'h_top5', 'h_top10', 'h_float', 'h_holders', 'h_creator', 'h_creator_sold',
              'h_top10buyers_sold', 'h_early']
 W_COLS = ['w_snipe_share', 'w_repeat_share', 'w_rep_mean', 'w_smart_share', 'w_cold_share']
+CW_COLS = ['cw_rep_mean', 'cw_smart_share', 'cw_cold_share']
 
 
 def tape(day, table):
@@ -237,9 +239,10 @@ def build_features(tokens, creator):
 # %% [markdown]
 # ## Wallet features
 # A participation is a (token, wallet) pair: SOL the wallet bought in the token's first 60 s on the pool, and when.
+# Curve participation: SOL the wallet bought on the token's bonding curve before migration (successful buys only).
 # Label-free: how often a buyer sniped (bought in the first 5 s) other tokens in the previous 14 days of tapes
 # (tapes inside the labelled window only, so the run does not depend on which older tapes are mounted).
-# Track record: share of a buyer's earlier tokens that reached 3x, shrunk toward 14% with 5 pseudo-tokens.
+# Track record: share of a wallet's earlier tokens (pool or curve buys) that reached 3x, shrunk toward 14% with 5 pseudo-tokens.
 # One-hour rule: a training token sees only tokens with mt_j + 3600 <= mt_i; a test-day token sees only the
 # labelled window (as of test day start - 3600, i.e. mt_j <= start - 7200).
 
@@ -263,6 +266,21 @@ def wallet_participation(lo=None, hi=None):
         g = a.groupby(['mint', 'signing_wallet']).agg(bsol=('sol', 'sum'), t_first=('ts_rel', 'min')).reset_index()
         g['day'] = day
         parts.append(g.rename(columns={'signing_wallet': 'w'}))
+    return pd.concat(parts, ignore_index=True)
+
+
+def curve_participation(lo=None, hi=None):
+    """Per (token, wallet): SOL bought in successful curve buys before migration. Window days only, like the pool table."""
+    parts = []
+    for day in pool_tape_days():
+        if (lo and day < lo) or (hi and day > hi):
+            continue
+        c = pd.read_parquet(tape(day, 'pumpfun_all_swaps'), columns=['mint', 'signing_wallet', 'direction', 'sol', 'failed', 'ts_rel'])
+        c = c[(c.failed == 0) & (c.direction == 'buy') & (c.ts_rel <= 0)]
+        g = c.groupby(['mint', 'signing_wallet']).sol.sum().reset_index()
+        g.columns = ['mint', 'w', 'bsol']
+        g['day'] = day
+        parts.append(g)
     return pd.concat(parts, ignore_index=True)
 
 
@@ -302,16 +320,25 @@ def wallet_outcome(P, H, tokens, at_time=None, prior=0.14, a=5.0, smart=0.25, co
 
 def add_wallet_features(TR, TE):
     # window only: first training day to the test day (the bot is guaranteed to mount these tapes)
-    P = wallet_participation(lo=TR.day.min(), hi=TE.day.iloc[0])
+    lo, hi = TR.day.min(), TE.day.iloc[0]
+    P, C = wallet_participation(lo=lo, hi=hi), curve_participation(lo=lo, hi=hi)
+    codes = pd.factorize(pd.concat([P.w, C.w], ignore_index=True))[0].astype(np.int32)   # integer wallet ids (memory)
+    P['w'], C['w'] = codes[:len(P)], codes[len(P):]
     lf = wallet_label_free(P, pd.concat([TR.set_index('mint').day, TE.set_index('mint').day]))
-    H = wallet_history(P, TR[['mint', 'mt', 'max_x']])
+    U = pd.concat([P[['mint', 'w']], C[['mint', 'w']]]).drop_duplicates(ignore_index=True)
+    H = wallet_history(U, TR[['mint', 'mt', 'max_x']])          # one record per wallet from pool and curve buys
     test_start = pd.Timestamp(TE.day.iloc[0]).timestamp()
     oc = pd.concat([wallet_outcome(P, H, TR[['mint', 'mt']]),
                     wallet_outcome(P, H, TE[['mint', 'mt']], at_time=test_start - 3600)])
+    cw = pd.concat([wallet_outcome(C, H, TR[['mint', 'mt']]),
+                    wallet_outcome(C, H, TE[['mint', 'mt']], at_time=test_start - 3600)])
+    cw.columns = CW_COLS
     for d in (TR, TE):
         for c in W_COLS:
             src = lf if c in lf.columns else oc
             d[c] = d.mint.map(src[c]).values
+        for c in CW_COLS:
+            d[c] = d.mint.map(cw[c]).values
     return TR, TE
 
 
@@ -341,7 +368,7 @@ def prep(df, cre, feat):
 def feature_columns(d):
     base = ['n_curve', 'n_failed', 'n_pool', 'age_s', 'dev_balance', 'bundled_buys']
     other = [c for c in d.columns if c[:2] in ('p_', 'c_', 'x_')]
-    return base + other + ['bundle_size', 'bundled_buys_count', 'hour', 'dow'] + HOLD_COLS + W_COLS
+    return base + other + ['bundle_size', 'bundled_buys_count'] + HOLD_COLS + W_COLS + CW_COLS   # no calendar features (4ap)
 
 
 def slog(X):
