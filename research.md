@@ -776,7 +776,7 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-03 | v2 | 7 (tp 4: 2, tp 5: 1, tp 7: 4) | **7** | **-7.00** (30th of 34) | -6.00 on 6 labelled (1 after 22:00) |
 | 10-04 | v6 | 2 (tp 7: 2) | **2** | **-2.00** (33rd of 42) | after 10-06 refresh |
 | 10-04 (v7 trial) | trial only | 2 (tp 5: 1, tp 7: 1) | 2 | +2.70 (trial) | after 10-06 refresh |
-| 10-05 | v6 | 2 (tp 7: 2) | ? | ? | ? |
+| 10-05 | v6 | 2 (tp 7: 2) | **2** | **+0.65** (14th) | after 10-07 refresh |
 | 10-06 | v7 (pinned) | ? | ? | ? | ? |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
@@ -933,6 +933,7 @@ First-fold check: replicate A of v7 equals `solution.fit_level`.
 - Refresh 3.5 h later than usual (organisers' side); standings also not rotated by 10:00 UTC. Window 09-05..10-04, test 10-05 (712 tokens), archived. Disk 2.8 GB free.
 - New `daily_compare.py`: scores every saved `runs/sub_<version>_<day>.csv` on all labels and runs v6 / v7 (`versions/`) / v8 (`solution.py`) on the test day.
 - Scored: 10-03 v6 **-3.15** (8 takes, 1 hit; -5.85 with the earlier partial labels). 10-04: v6 **-2.00** (= bot), v7 **+2.70**, v8 **+2.70** (= both trials).
+- **10-05 standings posted 10-06 15:17 UTC (4.5 h late): dataarthur +0.65, 2 takes (= predicted), 14th.** First positive ranked day.
 - Predictions for test day 10-05 (ranked: v6): **v6 2 takes (tp 7: 2)**; v7 1 (tp 5); v8 2 (tp 5, tp 7). Shared picks v7/v8: 1 of 2; none with v6.
 
 ## 5. What this means
