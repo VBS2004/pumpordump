@@ -895,6 +895,15 @@ User question: "did you run it on all days?" The 14-day backtest only covers 09-
 - Model noise: the v6 arm here has the v6 features in a different column order (calendar columns last) and on 10-02 gives 6 trades / -2.80, while the deployed v6 gave 8 / +1.54 on the bot with the same window. Column order changes the ExtraTrees and LightGBM column sampling; the day-level swing from that alone is ~4 points. Version differences of this size are within model noise. Idea for later: more seeds / bagged ensembles to cut this variance.
 - Early folds (10-19 training days) trade 0-7 times a day; the strategy only becomes active with ~20+ training days.
 
+## 4av. Bigger ensembles to cut model noise (pre-registered 2026-10-06, before running)
+
+Motivation (4au): column order alone moved one day from +1.54 to -2.80; version gaps are inside model noise.
+Candidate "v7-big" = v7 with LightGBM **10 seeds** (was 3) and ExtraTrees **1000 trees** (was 300), in both `fit_level` and `fit_miss`. Nothing else changes.
+
+Test (`scratch21.py`): test days 09-20..10-03 (14), bot-like folds as in 4au (30-day cap, window-only wallet tapes and records). Each arm is run as two **replicates**: A = seeds 0.., ExtraTrees random_state 0, columns as built; B = seeds 100.., random_state 1, columns in reverse order. First-fold check: replicate A of v7 must equal `solution.fit_level`.
+Measures: stability = mean over days of |pnl_A - pnl_B| and pick agreement (Jaccard of bought tokens, all days pooled); signal = per-day AUC (replicate A) over levels 3, 4, 5, 7; pnl = mean of A and B.
+Rule: adopt v7-big if (a) the mean |pnl_A - pnl_B| per day is at least 30% lower than v7's **and** its pick agreement is higher; (b) the 90% day-bootstrap interval of the AUC change has lower bound >= -0.002; (c) pnl is not worse than v7 by more than 20; (d) the full notebook stays under 15 min locally (bot: 1 h).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
