@@ -20,6 +20,7 @@ The notebook trains inside the run, uses CPU only, needs no internet and loads n
 |---|---|
 | `solution.py` | the full solution; cells are marked with `# %%` |
 | `build_nb.py` | turns `solution.py` into `solution.ipynb` |
+| `versions/` | earlier versions kept runnable side by side (v6, v7), for daily comparison with the current one |
 | `solution.ipynb` | the notebook sent to the bot |
 | `feats.py`, `feats_hold.py`, `feats_wallet.py` | feature builders used by the experiments |
 | `scratch1.py` to `scratch21.py` | experiments, in the order they were run |
