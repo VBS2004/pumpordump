@@ -7,7 +7,7 @@
 #    who still holds the supply at the snapshot, and the track records of the token's first-minute pool buyers
 #    and of its bonding-curve buyers (records built from both kinds of buys).
 #    Every feature uses only information at or before migration + 60 s.
-# 2. Per exit level k in LEVELS, P(max_x >= k) = average of LightGBM (three seeds) and ExtraTrees.
+# 2. Per exit level k in LEVELS, P(max_x >= k) = average of LightGBM (ten seeds) and ExtraTrees (1000 trees).
 # 3. For each token, expected profit at level k is `P_k * (k - 1.3) + (1 - P_k) * H_k`, where `H_k` is the
 #    token's predicted held outcome if it misses k (a regressor trained on the window's misses). Buy at the level with the best
 #    expected profit if it clears MARGIN, otherwise skip (`tp = 0`). Each token is decided on its own.
@@ -23,7 +23,8 @@ OUT_DIR = '/kaggle/working' if os.path.isdir('/kaggle/working') else '.'
 COST = 0.3
 LEVELS = [3, 4, 5, 7]
 MARGIN = 0.2
-SEEDS = 3
+SEEDS = 10                  # LightGBM seeds per model (4av: 3 -> 10 halves the run-to-run noise)
+ET_TREES = 1000             # ExtraTrees trees per model (4av: 300 -> 1000)
 WSOL = 'So11111111111111111111111111111111111111112'
 HOLD_COLS = ['h_top1', 'h_top5', 'h_top10', 'h_float', 'h_holders', 'h_creator', 'h_creator_sold',
              'h_top10buyers_sold', 'h_early']
@@ -388,7 +389,7 @@ def fit_level(trn, val, cols, k):
                                colsample_bytree=0.6, subsample=0.8, subsample_freq=1, reg_lambda=5.0,
                                random_state=seed, verbose=-1, n_jobs=4)
         p = p + m.fit(trn[cols].astype(float), y).predict_proba(val[cols].astype(float))[:, 1]
-    et = ExtraTreesClassifier(n_estimators=300, min_samples_leaf=80, max_features=0.5, n_jobs=4, random_state=0)
+    et = ExtraTreesClassifier(n_estimators=ET_TREES, min_samples_leaf=80, max_features=0.5, n_jobs=4, random_state=0)
     p_et = et.fit(slog(trn[cols]), y).predict_proba(slog(val[cols]))[:, 1]
     return 0.5 * p / SEEDS + 0.5 * p_et
 
@@ -402,7 +403,7 @@ def fit_miss(trn, val, cols, k):
     p = np.mean([lgb.LGBMRegressor(objective='huber', n_estimators=300, learning_rate=0.03, num_leaves=7, min_child_samples=150,
                                    colsample_bytree=0.6, subsample=0.8, subsample_freq=1, reg_lambda=5.0, random_state=s,
                                    verbose=-1, n_jobs=4).fit(X.astype(float), y).predict(Xv.astype(float)) for s in range(SEEDS)], axis=0)
-    et = ExtraTreesRegressor(n_estimators=300, min_samples_leaf=80, max_features=0.5, n_jobs=4, random_state=0)
+    et = ExtraTreesRegressor(n_estimators=ET_TREES, min_samples_leaf=80, max_features=0.5, n_jobs=4, random_state=0)
     return 0.5 * p + 0.5 * et.fit(slog(X), y).predict(slog(Xv))
 
 

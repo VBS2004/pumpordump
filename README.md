@@ -4,15 +4,15 @@ Our entry for the Kaggle competition [Memecoins: Pump or Dump?](https://www.kagg
 
 The ranked solution runs through the league bot, @pumpfun_competition_bot. It re-trains the notebook every day on the latest 30 days and scores one new day.
 
-## Current version: v7
+## Current version: v8
 
 `solution.ipynb`, built from `solution.py`:
 
 - **Features (78):** first 60 s on the pool, the bonding curve, cross-wallet activity, launch data, holdings at the snapshot (who still holds the supply), and the track records of the token's first-minute pool buyers and bonding-curve buyers (records from both kinds of buys, one-hour rule). No calendar features.
-- **Models:** per exit level (3, 4, 5, 7), P(`max_x >= k`) is the average of LightGBM (three seeds) and ExtraTrees.
+- **Models:** per exit level (3, 4, 5, 7), P(`max_x >= k`) is the average of LightGBM (ten seeds) and ExtraTrees (1000 trees).
 - **Decision:** expected profit `P_k * (k - 1.3) + (1 - P_k) * H_k` per level, where `H_k` is the token's predicted held outcome if it misses k. Buy at the best level if it exceeds 0.2, otherwise skip.
 
-The notebook trains inside the run, uses CPU only, needs no internet and loads no saved models. It takes about 2 minutes and 3.6 GB.
+The notebook trains inside the run, uses CPU only, needs no internet and loads no saved models. It takes about 2.5 minutes and 3.5 GB.
 
 ## Layout
 
@@ -22,7 +22,7 @@ The notebook trains inside the run, uses CPU only, needs no internet and loads n
 | `build_nb.py` | turns `solution.py` into `solution.ipynb` |
 | `solution.ipynb` | the notebook sent to the bot |
 | `feats.py`, `feats_hold.py`, `feats_wallet.py` | feature builders used by the experiments |
-| `scratch1.py` to `scratch19.py` | experiments, in the order they were run |
+| `scratch1.py` to `scratch21.py` | experiments, in the order they were run |
 | `STATE.md` | current state and handoff: ranked version, version history, rejected ideas, data, next steps |
 | `research.md` | the lab notebook: every test, its pre-registered rule, results and decisions |
 | `pull_day.sh` | pulls the latest data refresh and archives `train.csv` |

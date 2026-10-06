@@ -904,6 +904,24 @@ Test (`scratch21.py`): test days 09-20..10-03 (14), bot-like folds as in 4au (30
 Measures: stability = mean over days of |pnl_A - pnl_B| and pick agreement (Jaccard of bought tokens, all days pooled); signal = per-day AUC (replicate A) over levels 3, 4, 5, 7; pnl = mean of A and B.
 Rule: adopt v7-big if (a) the mean |pnl_A - pnl_B| per day is at least 30% lower than v7's **and** its pick agreement is higher; (b) the 90% day-bootstrap interval of the AUC change has lower bound >= -0.002; (c) pnl is not worse than v7 by more than 20; (d) the full notebook stays under 15 min locally (bot: 1 h).
 
+## 4aw. Result of 4av (`scratch21.py`) and v8
+
+First-fold check: replicate A of v7 equals `solution.fit_level`.
+
+| | v7 (3 seeds, 300 trees) | v7-big (10 seeds, 1000 trees) |
+|---|---|---|
+| pnl replicate A / B / mean | +54.6 / +51.3 / **+52.9** | +50.4 / +54.7 / **+52.5** |
+| mean per-day pnl difference between replicates, mean abs | 2.97 | **1.30** (-56%) |
+| pick agreement (Jaccard of bought tokens) | 0.893 | **0.957** |
+| same tp on union of picks | 0.780 | 0.917 |
+
+- AUC change big - v7 (replicate A): **+0.0004, 90% [+0.0002, +0.0007]**, 10/14 days.
+- (a) instability -56% (needed -30%), Jaccard higher; (b) AUC lower bound +0.0002 >= -0.002; (c) pnl -0.4; (d) full run 141 s, 3.51 GB. **Rule passed: v8 = v7 with SEEDS = 10 and ET_TREES = 1000.**
+- Remaining replicate noise is concentrated on busy days where one marginal trade flips (09-26, 10-03).
+
+**v8 build checks:** on the 10-05 data (test day 10-04) v8 makes exactly v7's 2 picks with the same tp. Notebook run through nbconvert: identical to the script run, valid file, static scan clean. sha256 `d6e5f99d0e778cb3...`. v7 kept as `runs/solution_v7.py` / `.ipynb`.
+**Prediction for the bot's trial:** on test day 10-04 (upload before the 10-06 rotation, ~10:45 UTC): 2 takes, the same tokens as v7, so **+2.70**. After the rotation the trial day is 10-05 (prediction after today's refresh). Uploaded on 10-06, v8 counts from test day 10-07.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
