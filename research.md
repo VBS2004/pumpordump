@@ -777,7 +777,7 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-04 | v6 | 2 (tp 7: 2) | **2** | **-2.00** (33rd of 42) | after 10-06 refresh |
 | 10-04 (v7 trial) | trial only | 2 (tp 5: 1, tp 7: 1) | 2 | +2.70 (trial) | after 10-06 refresh |
 | 10-05 | v6 | ? | ? | ? | ? |
-| 10-06 | v7 (if `/use latest` sent) | ? | ? | ? | ? |
+| 10-06 | v7 (pinned) | ? | ? | ? | ? |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -921,6 +921,12 @@ First-fold check: replicate A of v7 equals `solution.fit_level`.
 
 **v8 build checks:** on the 10-05 data (test day 10-04) v8 makes exactly v7's 2 picks with the same tp. Notebook run through nbconvert: identical to the script run, valid file, static scan clean. sha256 `d6e5f99d0e778cb3...`. v7 kept as `runs/solution_v7.py` / `.ipynb`.
 **Prediction for the bot's trial:** on test day 10-04 (upload before the 10-06 rotation, ~10:45 UTC): 2 takes, the same tokens as v7, so **+2.70**. After the rotation the trial day is 10-05 (prediction after today's refresh). Uploaded on 10-06, v8 counts from test day 10-07.
+
+## 4ax. League bot: v8 registered, v7 pinned (2026-10-06)
+
+- v8 (sha256 `d6e5f99d...`) uploaded. Run: ok, 798 rows, **2 takes**; look-ahead check passed. Trial on test day 10-04: **+2.70**, exactly as predicted (same 2 tokens as v7: one hit at tp 5 around 18:00 UTC, one miss around 19:00; buy-all at 5x: -464.3).
+- User pinned **v7** (`/use v7`): "Ranked version: v7 (your choice via /use)". v7 is ranked from test day 10-06; test day 10-05 is scored with v6 (or whatever was ranked when it started).
+- Plan (user): compare v7 and v8 for two days (test days 10-05 and 10-06: local scoring of both, plus the bot's v7 result for 10-06), then `/use v8`.
 
 ## 5. What this means
 
