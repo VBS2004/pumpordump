@@ -46,8 +46,9 @@ def temperature(U):
     return pd.DataFrame(out, index=U.mint.values)
 
 
-L = pd.concat([pd.read_csv(f) for f in sorted(glob.glob('data_archive/*.csv'))]).drop_duplicates('mint', keep='last')
-L = L[pd.to_datetime(L.mt, unit='s').dt.strftime('%Y-%m-%d') <= '2026-10-03']       # same label set as scratch21
+# exactly the archive files scratch21 read: the row order of same-second tokens depends on the file set (4az note)
+FILES = [f for f in sorted(glob.glob('data_archive/*.csv')) if f <= 'data_archive/train_window_2026-09-04_to_10-03.csv']
+L = pd.concat([pd.read_csv(f) for f in FILES]).drop_duplicates('mint', keep='last')
 L['day'] = pd.to_datetime(L.mt, unit='s').dt.strftime('%Y-%m-%d')
 _, _, cre = S.load()
 feat = S.build_features(L[['mint', 'mt', 'day']], cre.set_index('mint').creator)
