@@ -777,7 +777,7 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-04 | v6 | 2 (tp 7: 2) | **2** | **-2.00** (33rd of 42) | after 10-06 refresh |
 | 10-04 (v7 trial) | trial only | 2 (tp 5: 1, tp 7: 1) | 2 | +2.70 (trial) | after 10-06 refresh |
 | 10-05 | v6 | 2 (tp 7: 2) | **2** | **+0.65** (14th) | after 10-07 refresh |
-| 10-06 | v7 (pinned) | ? | ? | ? | ? |
+| 10-06 | v7 (pinned) | 5 (tp 3: 1, tp 4: 1, tp 7: 3) | ? | ? | ? |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1010,6 +1010,12 @@ Baseline reproduced on the first fold.
 - Full run on the 10-06 data (test day 10-05): **160 s, 3.67 GB**, 7 takes (tp 3: 1, tp 4: 3, tp 5: 2, tp 7: 1); includes v8's 2 picks. Notebook through nbconvert identical to the script run; static scan clean. sha256 `d93545740b1797c9...`. v8 kept in `versions/` (sha256 matches the uploaded v8).
 - Not yet backtested in its exact v9 form (10 seeds + 1000 trees + CatBoost); the adoption test used v7-size LightGBM/ExtraTrees. The two changes passed separately and act on different things (noise vs signal).
 - **Prediction for the bot's trial (current bot test day 10-05): 7 takes.** Uploaded on 10-07, v9 would count from test day 10-08.
+
+## 4bg. Refresh 2026-10-07 (10:49 UTC): second comparison day
+
+- Window 09-06..10-05, test 10-06 (766 tokens), archived. Disk 2.2 GB free.
+- Scored 10-05 (labels to 22:00): v6 **+0.65** (= bot), v7 0.00 (its 1 buy is after 22:00, unscored), v8 **+3.81** (1 of 2 scored), v9 **+1.51** (6 of 7 scored, 1 hit).
+- Predictions for test day 10-06: **v7 (ranked) 5 takes** (tp 3: 1, tp 4: 1, tp 7: 3); v8 4 (4 shared with v7); v9 14 (tp 4: 9, tp 5: 2, tp 7: 3). A v9 upload now would have its trial on the bot's current test day (10-06 after today's rotation): 14 takes.
 
 ## 5. What this means
 
