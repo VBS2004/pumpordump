@@ -989,6 +989,21 @@ Candidate: in `fit_level`, P = equal average of LightGBM (3 seeds), ExtraTrees a
 Test (`scratch24.py`): bot-like folds 09-20..10-03, same archive files as 4av; baseline = cached v7 replicate A (first-fold reproduction check).
 Rule: adopt if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse by more than 20. If adopted, check the CatBoost version in the Kaggle image and the runtime before any upload.
 
+## 4be. Result of 4bd (`scratch24.py`): CatBoost adopted
+
+Baseline reproduced on the first fold.
+
+| level | AUC v7 | AUC + CatBoost |
+|---|---|---|
+| 3 | 0.6734 | 0.6776 |
+| 4 | 0.6729 | 0.6774 |
+| 5 | 0.6828 | 0.6864 |
+| 7 | 0.7030 | 0.7086 |
+
+- Mean per-day AUC gain **+0.0045, 90% [+0.0033, +0.0055], 13/14 days**. The largest reliable gain since the wallet features (4x).
+- pnl v7 +54.6 (344 trades, 7/14 days > 0) vs **+73.4 (445 trades, 9/14)**; 09-28..10-03: -34.7 vs -37.5.
+- **Rule passed: adopted.** Next: v9 = v8 (10 LightGBM seeds, 1000 ExtraTrees trees) + CatBoost in `fit_level`; check the Kaggle image's CatBoost, runtime and the notebook before any upload.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
