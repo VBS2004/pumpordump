@@ -1022,6 +1022,19 @@ Baseline reproduced on the first fold.
 v9 was assembled from two separately tested changes. Test (`scratch25.py`): bot-like folds 09-20..10-03 (archive files as in 4av), each arm uses its own file's `fit_level` (`versions/solution_v8.py` vs `solution.py`); `fit_miss` is identical in both, computed once.
 Rule (as 4bd): `/use v9` if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse than v8 by more than 20. Otherwise v8 stays the candidate for `/use`.
 
+## 4bi. Result of 4bh (`scratch25.py`): v9 confirmed
+
+| level | AUC v8 | AUC v9 |
+|---|---|---|
+| 3 | 0.6739 | 0.6779 |
+| 4 | 0.6734 | 0.6777 |
+| 5 | 0.6835 | 0.6869 |
+| 7 | 0.7030 | 0.7086 |
+
+- Mean per-day AUC gain **+0.0044, 90% [+0.0032, +0.0055], 13/14 days**.
+- v8: 340 trades, +50.4, 6/14 days > 0, hit 27.4%; 09-28..10-03 -39.4. **v9: 441 trades, +71.1, 9/14, hit 27.2%**; 09-28..10-03 -45.4.
+- **Rule passed: `/use v9`** once its trial take count matches. v9 adds ~100 trades at the same hit rate; in the bad stretch it also trades (and loses) a little more.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
