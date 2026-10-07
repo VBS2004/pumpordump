@@ -936,6 +936,17 @@ First-fold check: replicate A of v7 equals `solution.fit_level`.
 - **10-05 standings posted 10-06 15:17 UTC (4.5 h late): dataarthur +0.65, 2 takes (= predicted), 14th.** First positive ranked day.
 - Predictions for test day 10-05 (ranked: v6): **v6 2 takes (tp 7: 2)**; v7 1 (tp 5); v8 2 (tp 5, tp 7). Shared picks v7/v8: 1 of 2; none with v6.
 
+## 4az. Market temperature, label-free (pre-registered 2026-10-07, before running)
+
+Motivation: in the 09-28.. stretch the model stayed confident while its picks died (4an follow-up); nothing in the features describes the current market. Label-based temperature is impossible on the test day (labels end 2 h before it), so use only first-minute tape data of tokens that migrated just before.
+Features for token i, over tokens j in the run's universe (train + test tokens, exactly what the bot has) with `mt_i - W <= mt_j <= mt_i - 60` (their first minute finished):
+- `m_n1h` (W = 1 h) and `m_n6h` (W = 6 h): number of such tokens;
+- `m_ret1h`, `m_vol1h`, `m_peak1h`: median `p_ret`, `p_vol`, `p_peak` over the 1 h set (NaN if fewer than 3 tokens).
+Self-check: features of test-day tokens unchanged when later test-day tokens are removed.
+
+Test (`scratch22.py`): bot-like folds 09-20..10-03 as in 4av. Baseline = v7 model size (3 seeds, 300 trees), replicate A, re-used from `cache/oof_bigensemble.parquet` after a first-fold reproduction check. Candidate = same + 5 `m_` features (84).
+Rule: adopt if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse by more than 20. Reported: pnl on 09-28..10-03.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
