@@ -962,6 +962,12 @@ Rule: adopt if the 90% day-bootstrap interval of the mean per-day AUC gain over 
 - Mean per-day AUC gain **-0.0007, 90% [-0.0022, +0.0009]**, 4/14 days. pnl v7 +54.6 (344 trades) vs **+43.6** (323); 09-28..10-03: -34.7 vs **-44.4**.
 - **Rule failed: rejected.** The label-free market medians add noise; in the losing stretch the model traded more, not less.
 
+## 4bb. LightGBM capacity (pre-registered 2026-10-07, before running)
+
+The LightGBM settings were never tuned (7 leaves, 300 trees, lr 0.03, min_child 150 / 80 for k = 7). Candidate: **15 leaves, 600 trees, min_child 80 (40 for k = 7)** in `fit_level`; `fit_miss` 15 leaves, 600 trees, min_child 80. Everything else unchanged (ExtraTrees, features, decision).
+Test (`scratch23.py`): bot-like folds 09-20..10-03, 3 seeds, same archive files as 4av; baseline = cached v7 replicate A (first-fold reproduction check).
+Rule: adopt if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse by more than 20.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
