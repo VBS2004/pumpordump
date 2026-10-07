@@ -7,7 +7,7 @@
 #    who still holds the supply at the snapshot, and the track records of the token's first-minute pool buyers
 #    and of its bonding-curve buyers (records built from both kinds of buys).
 #    Every feature uses only information at or before migration + 60 s.
-# 2. Per exit level k in LEVELS, P(max_x >= k) = average of LightGBM (ten seeds) and ExtraTrees (1000 trees).
+# 2. Per exit level k in LEVELS, P(max_x >= k) = equal average of LightGBM (ten seeds), ExtraTrees (1000 trees) and CatBoost.
 # 3. For each token, expected profit at level k is `P_k * (k - 1.3) + (1 - P_k) * H_k`, where `H_k` is the
 #    token's predicted held outcome if it misses k (a regressor trained on the window's misses). Buy at the level with the best
 #    expected profit if it clears MARGIN, otherwise skip (`tp = 0`). Each token is decided on its own.
@@ -15,6 +15,10 @@
 # %%
 import os, glob, numpy as np, pandas as pd, lightgbm as lgb
 from sklearn.ensemble import ExtraTreesClassifier, ExtraTreesRegressor
+try:
+    from catboost import CatBoostClassifier          # in the Kaggle image; without it the run falls back to two families
+except ImportError:
+    CatBoostClassifier = None
 
 CANDIDATES = ['/kaggle/input/competitions/memecoins-pump-or-dump', 'data']
 DATA = next(p for p in CANDIDATES if os.path.exists(p))
@@ -379,8 +383,8 @@ def slog(X):
 
 
 def fit_level(trn, val, cols, k):
-    """P(max_x >= k): average of LightGBM (3 seeds) and ExtraTrees. Two model types average out
-    part of the estimation noise that makes the top-scored tokens look better than they are."""
+    """P(max_x >= k): equal average of LightGBM (SEEDS seeds), ExtraTrees and CatBoost. Different model types average out
+    part of the estimation noise that makes the top-scored tokens look better than they are; CatBoost adds ranking signal (4be)."""
     y = (trn.max_x.values >= k).astype(int)
     mcs = 150 if k <= 5 else 80
     p = 0
@@ -391,7 +395,11 @@ def fit_level(trn, val, cols, k):
         p = p + m.fit(trn[cols].astype(float), y).predict_proba(val[cols].astype(float))[:, 1]
     et = ExtraTreesClassifier(n_estimators=ET_TREES, min_samples_leaf=80, max_features=0.5, n_jobs=4, random_state=0)
     p_et = et.fit(slog(trn[cols]), y).predict_proba(slog(val[cols]))[:, 1]
-    return 0.5 * p / SEEDS + 0.5 * p_et
+    if CatBoostClassifier is None:
+        return 0.5 * p / SEEDS + 0.5 * p_et
+    cb = CatBoostClassifier(iterations=500, depth=6, learning_rate=0.05, l2_leaf_reg=5, random_seed=0, thread_count=4, verbose=0)
+    p_cb = cb.fit(trn[cols].astype(float), y).predict_proba(val[cols].astype(float))[:, 1]
+    return (p / SEEDS + p_et + p_cb) / 3
 
 
 def fit_miss(trn, val, cols, k):

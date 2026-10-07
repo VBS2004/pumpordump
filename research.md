@@ -1004,6 +1004,13 @@ Baseline reproduced on the first fold.
 - pnl v7 +54.6 (344 trades, 7/14 days > 0) vs **+73.4 (445 trades, 9/14)**; 09-28..10-03: -34.7 vs -37.5.
 - **Rule passed: adopted.** Next: v9 = v8 (10 LightGBM seeds, 1000 ExtraTrees trees) + CatBoost in `fit_level`; check the Kaggle image's CatBoost, runtime and the notebook before any upload.
 
+## 4bf. v9 = v8 + CatBoost
+
+- `fit_level`: equal average of LightGBM (10 seeds), ExtraTrees (1000 trees) and CatBoost (500 iterations, depth 6, lr 0.05, l2 5, seed 0, 4 threads). Falls back to the two-family average if `catboost` cannot be imported (it is in Kaggle's `kaggle_requirements.txt`, unpinned); a take-count mismatch on the trial would reveal a fallback.
+- Full run on the 10-06 data (test day 10-05): **160 s, 3.67 GB**, 7 takes (tp 3: 1, tp 4: 3, tp 5: 2, tp 7: 1); includes v8's 2 picks. Notebook through nbconvert identical to the script run; static scan clean. sha256 `d93545740b1797c9...`. v8 kept in `versions/` (sha256 matches the uploaded v8).
+- Not yet backtested in its exact v9 form (10 seeds + 1000 trees + CatBoost); the adoption test used v7-size LightGBM/ExtraTrees. The two changes passed separately and act on different things (noise vs signal).
+- **Prediction for the bot's trial (current bot test day 10-05): 7 takes.** Uploaded on 10-07, v9 would count from test day 10-08.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
