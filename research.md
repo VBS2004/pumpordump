@@ -1035,6 +1035,14 @@ Rule (as 4bd): `/use v9` if the 90% day-bootstrap interval of the mean per-day A
 - v8: 340 trades, +50.4, 6/14 days > 0, hit 27.4%; 09-28..10-03 -39.4. **v9: 441 trades, +71.1, 9/14, hit 27.2%**; 09-28..10-03 -45.4.
 - **Rule passed: `/use v9`** once its trial take count matches. v9 adds ~100 trades at the same hit rate; in the bad stretch it also trades (and loses) a little more.
 
+## 4bj. League bot: v9 registered, take-count mismatch (2026-10-07)
+
+- v9 (sha256 `d93545740b1797c9...`) uploaded. Run ok, 766 rows, **16 takes** (local: **14**), look-ahead check passed. Train 09-06..10-05, test day 10-06 (same window as the local run). **Trial +7.20**, hit rate 37.5% (6 of 16), buy-all at 5x -483.2. v7 stays ranked (pinned); no `/use v9` yet.
+- First mismatch since v4. v1-v8 (no CatBoost) all matched exactly, and a CatBoost import failure would fall back to v8 (4 takes), so CatBoost runs on the bot and is the source.
+- Ruled out locally: CatBoost version (1.2.3, 1.2.5, 1.2.7, 1.2.8, 1.2.10 all give 14) and thread count (1/2/4/8/12 threads give bit-identical P). Older stack (`.venv_pd2`: CatBoost 1.2.7, numpy 1.26.4, pandas 2.2.3, LightGBM 4.5.0): **same 14 picks but different tp levels** (tp 3: 1, 4: 7, 5: 3, 7: 3 vs 4: 9, 5: 2, 7: 3), so the model is numerically sensitive at the margin across environments.
+- Local EV ranking on 10-06: 8 tokens just above the 0.2 margin (0.222..0.243) and 3 just below (0.189, 0.174, 0.171). For tp 4, dEV ~ 3.7 dP, so dP ~ 0.005 moves a token across.
+- Working hypothesis: CPU-level float differences in CatBoost on the bot's hardware. **Decisive check tomorrow (10-06 labels):** local 14-pick pnl plus the outcomes of 2 of the 3 just-below tokens must equal +7.20. If it does, `/use v9`; if not, investigate before ranking it.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
