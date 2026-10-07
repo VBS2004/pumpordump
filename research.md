@@ -983,6 +983,12 @@ Baseline reproduced on the first fold.
 - pnl v7 +54.6 (344 trades) vs capacity **+80.1 (475 trades)**, 8/14 days; 09-28..10-03: -34.7 vs -33.2. It trades ~40% more.
 - Same pattern as earlier rejections (more pnl, no reliable signal gain). Kept as a **near-miss to re-test on days never used for decisions** (test days from 10-04 on), pre-registered with this exact configuration, once about a week of new labels exists.
 
+## 4bd. CatBoost as a third model family (pre-registered 2026-10-07, before running)
+
+Candidate: in `fit_level`, P = equal average of LightGBM (3 seeds), ExtraTrees and **CatBoost** (`CatBoostClassifier`, 500 iterations, depth 6, lr 0.05, l2 5, random_seed 0, 4 threads, raw inputs, NaN as missing). `fit_miss`, features and decision unchanged. CatBoost 1.2.10 locally; the bot's Kaggle image ships CatBoost.
+Test (`scratch24.py`): bot-like folds 09-20..10-03, same archive files as 4av; baseline = cached v7 replicate A (first-fold reproduction check).
+Rule: adopt if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse by more than 20. If adopted, check the CatBoost version in the Kaggle image and the runtime before any upload.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
