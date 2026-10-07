@@ -968,6 +968,21 @@ The LightGBM settings were never tuned (7 leaves, 300 trees, lr 0.03, min_child 
 Test (`scratch23.py`): bot-like folds 09-20..10-03, 3 seeds, same archive files as 4av; baseline = cached v7 replicate A (first-fold reproduction check).
 Rule: adopt if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse by more than 20.
 
+## 4bc. Result of 4bb (`scratch23.py`): LightGBM capacity, near miss, not adopted
+
+Baseline reproduced on the first fold.
+
+| level | AUC v7 | AUC capacity |
+|---|---|---|
+| 3 | 0.6734 | 0.6780 |
+| 4 | 0.6729 | 0.6742 |
+| 5 | 0.6828 | 0.6848 |
+| 7 | 0.7030 | 0.7069 |
+
+- Mean per-day AUC gain **+0.0017, 90% [-0.0008, +0.0044]**, 9/14 days. **Rule failed (interval includes 0): not adopted.**
+- pnl v7 +54.6 (344 trades) vs capacity **+80.1 (475 trades)**, 8/14 days; 09-28..10-03: -34.7 vs -33.2. It trades ~40% more.
+- Same pattern as earlier rejections (more pnl, no reliable signal gain). Kept as a **near-miss to re-test on days never used for decisions** (test days from 10-04 on), pre-registered with this exact configuration, once about a week of new labels exists.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.

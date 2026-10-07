@@ -77,5 +77,5 @@ v6 per day (09-18..10-01): -0.07, +4.70, +10.40, -2.80, +5.30, +26.22, +25.32, +
 ## 8. Next steps (agreed direction, awaiting the user's choice)
 
 1. Let v6 run; the user pastes the bot's daily standings; log them in the bot daily log table in `research.md` 4al (bot days are the honest out-of-sample evidence). 10-02 trial reproduced locally (+1.5374). Test day 10-03 is scored with v2 (prediction 7 takes); v6's first ranked day is 10-04.
-2. Run `./pull_day.sh` daily. After 1-2 weeks of new archived labels, re-check v6 (and rejected near-misses like margin 0.25) on days never used for any decision.
+2. Run `./pull_day.sh` + `daily_compare.py` daily. After about a week of new labels (test days 10-04 onward), re-test near-misses on those unused days: **LightGBM capacity 15 leaves / 600 trees / min_child 80-40 (4bc: AUC +0.0017 [-0.0008, +0.0044], pnl +80.1 vs +54.6)**, margin 0.25.
 3. Optional experiments if the user wants: market temperature (parked), wallet record on curve buys, lighter model for runtime headroom.
