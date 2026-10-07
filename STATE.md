@@ -42,6 +42,7 @@ v6 per day (09-18..10-01): -0.07, +4.70, +10.40, -2.80, +5.30, +26.22, +25.32, +
 - Richer wallet stats (max/top-3 records, elite count, 5x record): AUC interval included 0.
 - Direct payoff regression per level (worse decisions).
 - Margins 0, 0.1, 0.15, 0.25, 0.3 (none beat 0.2 reliably).
+- Label-free market temperature (`m_n1h`, `m_n6h`, medians of recent tokens' first-minute return/volume/peak): AUC -0.0007, pnl -11 (4ba).
 - Calendar features `dow`/`hour` (dropped in v7: no ranking value, more overconfidence).
 - Level 10 (winner's curse). Older archive tapes for wallet history (causes local/bot mismatch).
 - Parked, not tested: market temperature (lost its motivation: overconfidence is selection, not drift), wallet records on curve buys, lighter/faster model.

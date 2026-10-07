@@ -947,6 +947,21 @@ Self-check: features of test-day tokens unchanged when later test-day tokens are
 Test (`scratch22.py`): bot-like folds 09-20..10-03 as in 4av. Baseline = v7 model size (3 seeds, 300 trees), replicate A, re-used from `cache/oof_bigensemble.parquet` after a first-fold reproduction check. Candidate = same + 5 `m_` features (84).
 Rule: adopt if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse by more than 20. Reported: pnl on 09-28..10-03.
 
+## 4ba. Result of 4az (`scratch22.py`): market temperature rejected
+
+- First attempt stopped: the cached baseline did not reproduce. Cause: the newest archive file lists **same-second tokens in a different order**; rows are sorted by `mt` only, so tied rows changed order, which changes LightGBM/ExtraTrees subsampling (P moved by up to 0.011). Feature values were identical; no leak. Fixed by reading exactly the archive files the cache used. Note for later: sort by (`mt`, `mint`) in new experiment code for order-stable folds.
+- Rerun: baseline reproduced; look-ahead self-check passed.
+
+| level | AUC v7 | AUC + temperature |
+|---|---|---|
+| 3 | 0.6734 | 0.6728 |
+| 4 | 0.6729 | 0.6726 |
+| 5 | 0.6828 | 0.6821 |
+| 7 | 0.7030 | 0.7025 |
+
+- Mean per-day AUC gain **-0.0007, 90% [-0.0022, +0.0009]**, 4/14 days. pnl v7 +54.6 (344 trades) vs **+43.6** (323); 09-28..10-03: -34.7 vs **-44.4**.
+- **Rule failed: rejected.** The label-free market medians add noise; in the losing stretch the model traded more, not less.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
