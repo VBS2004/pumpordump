@@ -1017,6 +1017,11 @@ Baseline reproduced on the first fold.
 - Scored 10-05 (labels to 22:00): v6 **+0.65** (= bot), v7 0.00 (its 1 buy is after 22:00, unscored), v8 **+3.81** (1 of 2 scored), v9 **+1.51** (6 of 7 scored, 1 hit).
 - Predictions for test day 10-06: **v7 (ranked) 5 takes** (tp 3: 1, tp 4: 1, tp 7: 3); v8 4 (4 shared with v7); v9 14 (tp 4: 9, tp 5: 2, tp 7: 3). A v9 upload now would have its trial on the bot's current test day (10-06 after today's rotation): 14 takes.
 
+## 4bh. Confirmation: v9 vs v8 as complete versions (pre-registered 2026-10-07, before running)
+
+v9 was assembled from two separately tested changes. Test (`scratch25.py`): bot-like folds 09-20..10-03 (archive files as in 4av), each arm uses its own file's `fit_level` (`versions/solution_v8.py` vs `solution.py`); `fit_miss` is identical in both, computed once.
+Rule (as 4bd): `/use v9` if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse than v8 by more than 20. Otherwise v8 stays the candidate for `/use`.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
