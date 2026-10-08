@@ -777,7 +777,7 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-04 | v6 | 2 (tp 7: 2) | **2** | **-2.00** (33rd of 42) | after 10-06 refresh |
 | 10-04 (v7 trial) | trial only | 2 (tp 5: 1, tp 7: 1) | 2 | +2.70 (trial) | after 10-06 refresh |
 | 10-05 | v6 | 2 (tp 7: 2) | **2** | **+0.65** (14th) | after 10-07 refresh |
-| 10-06 | v7 (pinned) | 5 (tp 3: 1, tp 4: 1, tp 7: 3) | ? | ? | ? |
+| 10-06 | v7 (pinned) | 5 (tp 3: 1, tp 4: 1, tp 7: 3) | **5** | **+1.40** (21st) | after 10-08 refresh |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1041,6 +1041,7 @@ Rule (as 4bd): `/use v9` if the 90% day-bootstrap interval of the mean per-day A
 - First mismatch since v4. v1-v8 (no CatBoost) all matched exactly, and a CatBoost import failure would fall back to v8 (4 takes), so CatBoost runs on the bot and is the source.
 - Ruled out locally: CatBoost version (1.2.3, 1.2.5, 1.2.7, 1.2.8, 1.2.10 all give 14) and thread count (1/2/4/8/12 threads give bit-identical P). Older stack (`.venv_pd2`: CatBoost 1.2.7, numpy 1.26.4, pandas 2.2.3, LightGBM 4.5.0): **same 14 picks but different tp levels** (tp 3: 1, 4: 7, 5: 3, 7: 3 vs 4: 9, 5: 2, 7: 3), so the model is numerically sensitive at the margin across environments.
 - Local EV ranking on 10-06: 8 tokens just above the 0.2 margin (0.222..0.243) and 3 just below (0.189, 0.174, 0.171). For tp 4, dEV ~ 3.7 dP, so dP ~ 0.005 moves a token across.
+- **10-06 standings (posted 10-07 15:11 UTC): v7 +1.40, 5 takes (= predicted), 21st.** v7's first ranked day.
 - Working hypothesis: CPU-level float differences in CatBoost on the bot's hardware. **Decisive check tomorrow (10-06 labels):** local 14-pick pnl plus the outcomes of 2 of the 3 just-below tokens must equal +7.20. If it does, `/use v9`; if not, investigate before ranking it.
 
 ## 5. What this means
