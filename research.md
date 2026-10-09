@@ -1056,6 +1056,22 @@ Rule (as 4bd): `/use v9` if the 90% day-bootstrap interval of the mean per-day A
 - Scored (labels to 22:00 of 10-07 for the newest day): 10-05 v7 -1.00 (1 take), v8 +2.81, v9 +0.51; 10-06 v6 +2.70, v7 +4.40 (bot +1.40), v8 +2.40, v9 +5.50 (bot trial +7.20).
 - Predictions for test day 10-08: v7 5 takes (= bot), v8 4, v9 8.
 
+## 4bl. What v9 would have scored on past bot days (rebuilt rotations)
+
+Each past rotation rebuilt in a scratch dir (archived train window, or the documented 30-day/2-hour rule where no archive exists; test = all labelled tokens of the day) and run through `solution.py` (v9). Caveat: the bot can flip near-tie decisions (4bk), so each day is an estimate.
+
+| test day | ranked on the bot (actual) | v9 estimate | v9 place in that day's table |
+|---|---|---|---|
+| 10-03 | v2 -7.00 (30th of 34) | -0.90 (15 takes, 3 hits) | ~20th of 34 |
+| 10-04 | v6 -2.00 (33rd of 42) | -1.30 (5 takes, 1 hit) | ~27th of 42 |
+| 10-05 | v6 +0.65 (14th of 47) | +0.51 (7 takes) | ~15th |
+| 10-06 | v7 +1.40 (21st) | +7.20 (actual bot trial, 16 takes) | table not saved |
+| 10-07 | v7 ~-7.00 (local rebuild, 7 takes 0 hits; row not captured) | -7.60 (14 takes, 2 hits) | n/a |
+| total | ~-13.95 | ~-2.09 | |
+
+- v9 avoids most of the early losses and gains on 10-06; 10-07 is bad for both. Over 5 days it is roughly flat, mid-table; day leaders score +12 to +55.
+- New: `fetch_standings.py` saves each day's full table to `standings/<test day>.md` (the page shows only the latest day). Run daily after the rotation.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
