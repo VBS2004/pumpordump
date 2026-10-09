@@ -777,7 +777,9 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-04 | v6 | 2 (tp 7: 2) | **2** | **-2.00** (33rd of 42) | after 10-06 refresh |
 | 10-04 (v7 trial) | trial only | 2 (tp 5: 1, tp 7: 1) | 2 | +2.70 (trial) | after 10-06 refresh |
 | 10-05 | v6 | 2 (tp 7: 2) | **2** | **+0.65** (14th) | after 10-07 refresh |
-| 10-06 | v7 (pinned) | 5 (tp 3: 1, tp 4: 1, tp 7: 3) | **5** | **+1.40** (21st) | after 10-08 refresh |
+| 10-06 | v7 (pinned) | 5 (tp 3: 1, tp 4: 1, tp 7: 3) | **5** | **+1.40** (21st) | +4.40 (tp near-tie flip, 4bk) |
+| 10-07 | v7 | not predicted (session down) | ? | not captured | |
+| 10-08 | v7 | 5 (tp 5: 1, tp 7: 4) | **5** | **+1.70** (13th of 56) | after 10-10 refresh |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1043,6 +1045,16 @@ Rule (as 4bd): `/use v9` if the 90% day-bootstrap interval of the mean per-day A
 - Local EV ranking on 10-06: 8 tokens just above the 0.2 margin (0.222..0.243) and 3 just below (0.189, 0.174, 0.171). For tp 4, dEV ~ 3.7 dP, so dP ~ 0.005 moves a token across.
 - **10-06 standings (posted 10-07 15:11 UTC): v7 +1.40, 5 takes (= predicted), 21st.** v7's first ranked day.
 - Working hypothesis: CPU-level float differences in CatBoost on the bot's hardware. **Decisive check tomorrow (10-06 labels):** local 14-pick pnl plus the outcomes of 2 of the 3 just-below tokens must equal +7.20. If it does, `/use v9`; if not, investigate before ranking it.
+
+## 4bk. 10-09: v9 check passed; bot/local differences explained (near-ties)
+
+- 10-08 refresh missed (session down); 10-09 refresh pulled (window 09-08..10-07, test 10-08, 719 tokens). Archive has no 09-07..10-06 window file. 10-07 standings row not captured (the page shows only the latest day).
+- **v9 trial check on 10-06: passed.** Local 14 picks: **+5.50**, 5 hits. Local picks + `DuTkejFg` (EV 0.171, max_x 5.02, hit at tp 4: +2.70) + one dead just-below token (-1.00) = **+7.20 exactly**, 6 hits of 16 = 37.5%, both as on the bot. Same model; 2 near-threshold tokens crossed 0.2 on the bot.
+- **v7 on 10-06: bot +1.40 vs local +4.40.** Rebuilt the 10-06 run from `train_window_2026-09-06_to_10-05.csv` (identical picks to the saved file): `CAXGs7` EV tp 7 = 0.2854, tp 4 = 0.2694 (gap 0.016); max_x 9.75, so tp 7 pays +5.70 and tp 4 +2.70. The bot chose tp 4: exactly the 3.00 gap. Other pick margins: one pick's best EV is 0.2001 (0.0001 over the margin).
+- **Conclusion:** bot and local differ whenever a decision sits within numeric noise of a tie (buy threshold or tp choice), for every version; earlier exact matches had no decision that close. Not a logic difference. Local predictions remain valid up to near-tie flips.
+- 10-08 standings (posted 10-09 13:02 UTC): **v7 +1.70, 5 takes (= predicted), 13th of 56.**
+- Scored (labels to 22:00 of 10-07 for the newest day): 10-05 v7 -1.00 (1 take), v8 +2.81, v9 +0.51; 10-06 v6 +2.70, v7 +4.40 (bot +1.40), v8 +2.40, v9 +5.50 (bot trial +7.20).
+- Predictions for test day 10-08: v7 5 takes (= bot), v8 4, v9 8.
 
 ## 5. What this means
 
