@@ -779,7 +779,9 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-05 | v6 | 2 (tp 7: 2) | **2** | **+0.65** (14th) | after 10-07 refresh |
 | 10-06 | v7 (pinned) | 5 (tp 3: 1, tp 4: 1, tp 7: 3) | **5** | **+1.40** (21st) | +4.40 (tp near-tie flip, 4bk) |
 | 10-07 | v7 | not predicted (session down) | ? | not captured | |
-| 10-08 | v7 | 5 (tp 5: 1, tp 7: 4) | **5** | **+1.70** (13th of 56) | after 10-10 refresh |
+| 10-08 | v7 | 5 (tp 5: 1, tp 7: 4) | **5** | **+1.70** (13th of 56) | |
+| 10-09 | **v9** (`/use v9`) | not predicted (session down); rebuild to 22:00: 5 | **8** | **-8.00** (60th) | -5.00 to 22:00 |
+| 10-10 | v9 | 4 (tp 3: 2, tp 4: 1, tp 5: 1) | ? | ? | |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1071,6 +1073,14 @@ Each past rotation rebuilt in a scratch dir (archived train window, or the docum
 
 - v9 avoids most of the early losses and gains on 10-06; 10-07 is bad for both. Over 5 days it is roughly flat, mid-table; day leaders score +12 to +55.
 - New: `fetch_standings.py` saves each day's full table to `standings/<test day>.md` (the page shows only the latest day). Run daily after the rotation.
+
+## 4bm. 10-11: tape archive re-issued (harmless), v9's first ranked day
+
+- **All 102 day tapes on Kaggle differ in size from our copies** (most by a few KB; 09-20..09-27 by ~7%). Checked 09-20 pool tape: same 298,982 rows, same tokens, same signatures, **every existing column bit-identical**; only two new columns, `signers` (list) and `num_signatures` (1: 94%, 2: 6%). Our features don't use them, so no re-download is needed and backtests stay valid. Not in the data page's changelog. Possible future feature: multi-signer share.
+- 10-10 refresh missed (session down); 10-11 refresh pulled: window 09-10..10-09, test 10-10 (546 tokens). Disk **1.4 GB**.
+- User: `/use v9` is active. **10-09 standings: dataarthur -8.00, 8 takes, 60th** (saved `standings/2026-10-09.md`). Rebuilt 10-09 rotation (`rebuild_day.py`, labels to 22:00, 620 of the day's tokens): **v9 5 takes, 0 hits, -5.00**; v7 2 takes, -2.00. The bot's 8 / -8.00 fits v9 (3 more buys after 22:00 or near-tie flips, all losses). **10-09 = v9's first ranked day.** Confirm with full labels tomorrow.
+- Predictions for test day 10-10: **v9 (ranked) 4 takes** (tp 3: 2, tp 4: 1, tp 5: 1); v7 0.
+- New tool `rebuild_day.py <version> <day> <scratch dir>`: rebuilds a past rotation and scores a version on it.
 
 ## 5. What this means
 
