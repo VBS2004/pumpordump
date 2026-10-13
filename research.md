@@ -1137,6 +1137,11 @@ v9 P and H saved for 09-20..10-11 (`cache/oof_v9_PH_0920_1011.parquet`); rules s
 - (a) gives up the big days (09-23: -1.7 vs +34.7). (b) cuts the fresh-day losses (-13.4 → +2.9) and costs 8 on the old big days; it is ahead over all 22 days, but the fresh days motivated it, so that is not evidence.
 - Next (proposed): pre-register (b) vs v9 on **10-12 onward** (never looked at), 5-7 days; adopt as v10 if it beats v9 there with the same interval rule.
 
+## 4bs. Fresh-day confirmation plan (pre-registered 2026-10-13 19:00 UTC, before any 10-12+ label is seen)
+
+Confirmation set = test days **10-12 onward** (no label of these days has been looked at). Each candidate is scored on the same v9 predictions as v9 (bot-like folds). Candidates enter this plan only if registered here before the set's labels arrive; tonight's exploration may add more, each with a written rule.
+- **C1 = (b) shrink k >= 4** (4bq, unchanged parameters). Adopt as v10 if, over the confirmation days (at least 5), its pnl beats v9 and the 90% day-bootstrap interval of the difference is above 0; if the interval includes 0 but pnl is ahead on at least 4 of the days where they differ, report as "promising" and extend the set.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
