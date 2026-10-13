@@ -1097,6 +1097,21 @@ As agreed in 4bc. Candidate "v9-cap" = v9 with LightGBM 15 leaves, 600 trees, mi
 Test (`scratch26.py`): **test days 10-04..10-11 only (8 days never used for any decision)**, bot-like folds (30-day cap minus 2 h, window-only wallet tapes and records), labels from all archived windows (10-11 labelled to 22:00). Baseline = `solution.fit_level` / `fit_miss` (v9) recomputed in the same script; first-fold check that the parameterised copy with v9 settings equals `solution.fit_level`.
 Rule (as 4bb): adopt (v10) if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse than v9 by more than 20. With 8 days the interval is wide; a pass needs a consistent gain.
 
+## 4bp. Result of 4bo (`scratch26.py`): capacity rejected on fresh days; v9 overconfident at tp 4-7
+
+First-fold check passed (parameterised copy = `solution.fit_level`). Folds sorted by (`mt`, `mint`), so v9's day numbers differ slightly from the rebuilds (near-tie flips).
+
+| level | AUC v9 | AUC v9-cap |
+|---|---|---|
+| 3 | 0.6522 | 0.6531 |
+| 4 | 0.6906 | 0.6918 |
+| 5 | 0.7150 | 0.7154 |
+| 7 | 0.7338 | 0.7333 |
+
+- Mean per-day AUC gain **+0.0001, 90% [-0.0016, +0.0016]**, 6/8. pnl v9 **-13.4** (67 trades, 3/8 days > 0, hit 19.4%) vs v9-cap **-24.7** (96 trades, hit 17.7%). **Rule failed: rejected for good.** The +80 vs +55 of 4bc was noise, as the rule assumed.
+- **v9 on the 8 fresh days: ranking fine (AUC 0.65-0.73) but pnl -13.4.** Calibration of all tokens is good (also the top 5% per level, e.g. level 4: 0.269 predicted vs 0.255 real). The **chosen trades** are overconfident: predicted 0.279 vs realised 0.194 (ratio 0.69). By chosen level: **tp 3: 0.440 vs 0.444 (honest)**; tp 4: 0.317 vs 0.190; tp 5: 0.270 vs 0.188; tp 7: 0.181 vs 0.095. Choosing the level with the best EV favours levels whose P is overestimated (winner's curse across levels), stronger now than in 09-20..10-03 (ratio 0.80 there).
+- Candidate directions (not tested; need pre-registration and days not used here): restrict or penalise levels >= 4 (e.g. shrink P_k for k >= 4 toward the base rate, or require a larger margin there), or a level-choice rule that does not take the max over noisy EVs.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.

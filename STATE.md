@@ -43,7 +43,7 @@ v6 per day (09-18..10-01): -0.07, +4.70, +10.40, -2.80, +5.30, +26.22, +25.32, +
 - Richer wallet stats (max/top-3 records, elite count, 5x record): AUC interval included 0.
 - Direct payoff regression per level (worse decisions).
 - Margins 0, 0.1, 0.15, 0.25, 0.3 (none beat 0.2 reliably).
-- LightGBM capacity 15 leaves/600 trees: near miss, re-test on fresh days (4bc).
+- LightGBM capacity 15 leaves/600 trees: rejected on fresh days 10-04..10-11 (4bp: AUC +0.0001, pnl -24.7 vs -13.4).
 - Label-free market temperature (`m_n1h`, `m_n6h`, medians of recent tokens' first-minute return/volume/peak): AUC -0.0007, pnl -11 (4ba).
 - Calendar features `dow`/`hour` (dropped in v7: no ranking value, more overconfidence).
 - Level 10 (winner's curse). Older archive tapes for wallet history (causes local/bot mismatch).
@@ -75,6 +75,10 @@ v6 per day (09-18..10-01): -0.07, +4.70, +10.40, -2.80, +5.30, +26.22, +25.32, +
 - Every experiment is pre-registered in `research.md` (test + adoption rule) before running; results logged including rejections; signal metric + PnL guard, paired day-bootstrap 90% intervals. Choose signal metrics that measure what the decision uses.
 - Commit and push after each experiment and each version.
 - Be honest about mistakes; mark corrected claims instead of deleting them.
+
+## 7b. Key open problem (4bp)
+
+On fresh days v9's chosen trades at tp 4/5/7 hit far less than predicted (19%/19%/10% vs 32%/27%/18%); tp 3 picks are honest (44% vs 44%). Winner's curse in the level choice. Next experiment should target the decision layer.
 
 ## 8. Next steps (agreed direction, awaiting the user's choice)
 
