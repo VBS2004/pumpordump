@@ -1167,6 +1167,20 @@ On the cached v9 P/H (22 days; these days are not a fair test of anything shrink
 
 - A plateau for w = 0.7-0.9 (fresh about 0 to +4, old 78-82); below 0.6 the big days are lost. Graded weights (stronger for tp 7) were worse (+44 to +66 all). Supports keeping C1 at the pre-registered w = 0.7; no parameter change.
 
+## 4bv. Result of 4bt (`scratch28.py`): launch metadata not adopted
+
+Cached v9 reproduced on the first fold. Features sensible (24% non-ipfs launch tools; tips and gas prices span orders of magnitude; copycat counts median 0, max 32).
+
+| level | AUC v9 | AUC + launch |
+|---|---|---|
+| 3 | 0.6707 | 0.6718 |
+| 4 | 0.6812 | 0.6792 |
+| 5 | 0.6965 | 0.6959 |
+| 7 | 0.7174 | 0.7196 |
+
+- Mean per-day AUC gain **+0.0007, 90% [-0.0016, +0.0029]**, 14/22 days. pnl: v9 old +90.1 / fresh -13.4 / all +76.7; + launch old +72.1 / fresh +8.8 / all +80.9, 13/22 days > 0.
+- **Rule failed (interval includes 0): not a candidate.** Weak signal at most; the launch-tool/tip information is largely already reflected in curve and bundle features.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
