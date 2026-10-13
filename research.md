@@ -1112,6 +1112,16 @@ First-fold check passed (parameterised copy = `solution.fit_level`). Folds sorte
 - **v9 on the 8 fresh days: ranking fine (AUC 0.65-0.73) but pnl -13.4.** Calibration of all tokens is good (also the top 5% per level, e.g. level 4: 0.269 predicted vs 0.255 real). The **chosen trades** are overconfident: predicted 0.279 vs realised 0.194 (ratio 0.69). By chosen level: **tp 3: 0.440 vs 0.444 (honest)**; tp 4: 0.317 vs 0.190; tp 5: 0.270 vs 0.188; tp 7: 0.181 vs 0.095. Choosing the level with the best EV favours levels whose P is overestimated (winner's curse across levels), stronger now than in 09-20..10-03 (ratio 0.80 there).
 - Candidate directions (not tested; need pre-registration and days not used here): restrict or penalise levels >= 4 (e.g. shrink P_k for k >= 4 toward the base rate, or require a larger margin there), or a level-choice rule that does not take the max over noisy EVs.
 
+## 4bq. Exit-level fixes for the winner's curse (pre-registered 2026-10-13, before running)
+
+Motivation (4bp): chosen trades at tp 4/5/7 hit ~60% of their predicted rate on 10-04..10-11; tp 3 picks are honest. Three decision-layer candidates on top of v9's P and H (models unchanged). Parameters fixed now, no tuning:
+- **(a) tp 3 only:** levels = [3], margin 0.2.
+- **(b) shrink high levels:** for k >= 4, P'_k = 0.7 * P_k + 0.3 * base_k (base_k = share of the fold's training tokens with max_x >= k); P monotone, EV, margin 0.2 as in v9. (0.7 = the chosen-trade realised/predicted ratio seen so far, 0.69-0.80.)
+- **(c) higher margin for high levels:** a level k counts only if EV_k > 0.2 for k = 3 and EV_k > 0.4 for k >= 4; buy the counting level with the largest EV, else skip.
+
+Test (`scratch27.py`): one pass of v9 (`solution.fit_level`, `fit_miss`) over bot-like folds 09-20..10-11 (22 days; 10-11 labelled to 22:00), saving P and H per level; every rule scored on the same predictions. Sets: **old** 09-20..10-03 (14 days, did not motivate the fixes) and **fresh** 10-04..10-11 (8 days, motivated them).
+Rule: a candidate qualifies if its pnl beats v9 on **both** sets **and** the 90% day-bootstrap interval of its 22-day pnl difference vs v9 is above 0. Among qualifiers, take the largest 22-day gain. Then confirm on 10-12 onward as those days get labels, before any upload.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
