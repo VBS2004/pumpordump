@@ -1215,6 +1215,10 @@ Rule: candidate C3 if the 90% day-bootstrap interval of the mean per-day AUC gai
 
 2.80M first-minute seller pairs; cached v9 reproduced on the first fold. AUC tp 3/4/5/7: v9 .6707/.6812/.6965/.7174 vs + sellers .6717/.6809/.6951/.7154. Mean per-day AUC gain **-0.0009, 90% [-0.0024, +0.0006]**, 10/22. pnl +73.4 vs +76.7 (old +93.0, fresh -19.6). **Rejected.** First-minute sell flow is already reflected by the pool features (net flow, sell share, curve-buyer selling).
 
+## 4ca. Exploration (not a test): adaptive per-level shrink
+
+Scale P_k by the realised/predicted hit ratio of v9's chosen trades at level k over the previous N days (clipped to [0.4, 1]; levels with < 5 trades unscaled), cached v9 P/H, days 09-27..10-11. v9 -13.3 (241 trades). Adaptive: N = 5/7/10, all levels or k >= 4: -9.5 to -19.0 (20-138 trades). The fixed shrink (b) on the same days: about +6.8. Adaptive reacts late and over-cuts; not registered.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
