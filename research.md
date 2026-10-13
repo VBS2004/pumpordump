@@ -1181,6 +1181,15 @@ Cached v9 reproduced on the first fold. Features sensible (24% non-ipfs launch t
 - Mean per-day AUC gain **+0.0007, 90% [-0.0016, +0.0029]**, 14/22 days. pnl: v9 old +90.1 / fresh -13.4 / all +76.7; + launch old +72.1 / fresh +8.8 / all +80.9, 13/22 days > 0.
 - **Rule failed (interval includes 0): not a candidate.** Weak signal at most; the launch-tool/tip information is largely already reflected in curve and bundle features.
 
+## 4bw. More weight / capacity for CatBoost (pre-registered 2026-10-13 19:45 UTC, before running)
+
+CatBoost gave the largest reliable gain (4be). One pass over the bot-like folds 09-20..10-11 (as `scratch27.py`) stores per level the components: LightGBM (10 seeds, as v9), ExtraTrees (1000, as v9), CatBoost seed 0 (as v9), CatBoost seeds 1 and 2 (same parameters), CatBoost-L (1500 iterations, lr 0.03, depth 6, seed 0). `fit_miss` = cached v9 H. First check: (LGB + ET + CB0)/3 equals the cached v9 P.
+Candidates (P blends; decision as v9):
+- **K1** CatBoost weight 1/2: 0.25 LGB + 0.25 ET + 0.5 CB0.
+- **K2** CatBoost 3 seeds: (LGB + ET + mean(CB0, CB1, CB2)) / 3.
+- **K3** CatBoost-L: (LGB + ET + CB-L) / 3.
+Rule (per candidate, vs v9 on the 22 days): candidate for the fresh confirmation (4bs) if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse by more than 20. If several qualify, the one with the largest AUC gain.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
