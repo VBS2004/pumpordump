@@ -1152,6 +1152,21 @@ New information source: unused columns of `pumpfun_token_creation.csv` (all labe
 Test (`scratch28.py`): bot-like folds 09-20..10-11 exactly as `scratch27.py`; baseline = cached v9 P/H (`cache/oof_v9_PH_0920_1011.parquet`, first-fold reproduction check); candidate = v9 + these 17 features.
 Rule: candidate C2 if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse than v9 by more than 20 over the 22 days. C2 then goes to the fresh-day confirmation of 4bs (10-12 onward) with the 4bs rule; only that decides v10.
 
+## 4bu. Exploration (not a test): robustness of the shrink weight
+
+On the cached v9 P/H (22 days; these days are not a fair test of anything shrink-related). Shrink P_k, k >= 4, toward base with weight w (1.0 = v9):
+
+| w | trades | old (09-20..10-03) | fresh (10-04..10-11) | all |
+|---|---|---|---|---|
+| 1.0 | 513 | +90.1 | -13.4 | +76.7 |
+| 0.9 | 429 | +79.3 | +0.3 | +79.6 |
+| 0.8 | 378 | +77.6 | +3.6 | +81.2 |
+| 0.7 | 350 | +82.1 | +2.9 | +85.0 |
+| 0.6 | 330 | +54.0 | +4.2 | +58.2 |
+| 0.5 | 326 | +44.5 | +5.2 | +49.7 |
+
+- A plateau for w = 0.7-0.9 (fresh about 0 to +4, old 78-82); below 0.6 the big days are lost. Graded weights (stronger for tp 7) were worse (+44 to +66 all). Supports keeping C1 at the pre-registered w = 0.7; no parameter change.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
