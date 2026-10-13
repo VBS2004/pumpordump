@@ -781,7 +781,9 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-07 | v7 | not predicted (session down) | ? | not captured | |
 | 10-08 | v7 | 5 (tp 5: 1, tp 7: 4) | **5** | **+1.70** (13th of 56) | |
 | 10-09 | **v9** (`/use v9`) | not predicted (session down); rebuild to 22:00: 5 | **8** | **-8.00** (60th) | -5.00 to 22:00 |
-| 10-10 | v9 | 4 (tp 3: 2, tp 4: 1, tp 5: 1) | ? | ? | |
+| 10-10 | v9 | 4 (tp 3: 2, tp 4: 1, tp 5: 1) | ? | not captured | +5.10 (3 hits) |
+| 10-11 | v9 | not predicted | ? | not captured | -3.00 (rebuild, to 22:00) |
+| 10-12 | v9 | 3 (tp 3: 1, tp 4: 1, tp 7: 1) | **2** | **-2.00** (54th) | after 10-14 refresh |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1081,6 +1083,13 @@ Each past rotation rebuilt in a scratch dir (archived train window, or the docum
 - User: `/use v9` is active. **10-09 standings: dataarthur -8.00, 8 takes, 60th** (saved `standings/2026-10-09.md`). Rebuilt 10-09 rotation (`rebuild_day.py`, labels to 22:00, 620 of the day's tokens): **v9 5 takes, 0 hits, -5.00**; v7 2 takes, -2.00. The bot's 8 / -8.00 fits v9 (3 more buys after 22:00 or near-tie flips, all losses). **10-09 = v9's first ranked day.** Confirm with full labels tomorrow.
 - Predictions for test day 10-10: **v9 (ranked) 4 takes** (tp 3: 2, tp 4: 1, tp 5: 1); v7 0.
 - New tool `rebuild_day.py <version> <day> <scratch dir>`: rebuilds a past rotation and scores a version on it.
+
+## 4bn. 10-13: v9 ranked days so far
+
+- 10-12 refresh missed (session down); 10-13 refresh pulled (window 09-12..10-11, test 10-12, 658 tokens). Chromium profile deleted (user). Disk 1.1 GB: one more pull fits.
+- **10-12 standings: dataarthur -2.00, 2 takes, 54th** (saved). 10-10 and 10-11 rows not captured.
+- v9 local: 10-08 -1.30 (8 takes; v7 was ranked, +1.70); **10-09 -7.00** with full labels (7 takes, 0 hits; bot 8 / -8.00: one extra near-tie buy, also a loss); **10-10 +5.10** (4 takes, 3 hits; local prediction file); **10-11 -3.00** (rebuild, labels to 22:00, 3 takes, 0 hits); 10-12 predicted 3 takes (bot 2).
+- v9's ranked days so far (bot where known, else local): -8.00, +5.10, -3.00, -2.00 = about -7.9 over 4 days. Inside its backtest range (most days small losses, a few large wins).
 
 ## 5. What this means
 
