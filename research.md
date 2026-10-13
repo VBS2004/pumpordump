@@ -1142,6 +1142,16 @@ v9 P and H saved for 09-20..10-11 (`cache/oof_v9_PH_0920_1011.parquet`); rules s
 Confirmation set = test days **10-12 onward** (no label of these days has been looked at). Each candidate is scored on the same v9 predictions as v9 (bot-like folds). Candidates enter this plan only if registered here before the set's labels arrive; tonight's exploration may add more, each with a written rule.
 - **C1 = (b) shrink k >= 4** (4bq, unchanged parameters). Adopt as v10 if, over the confirmation days (at least 5), its pnl beats v9 and the 90% day-bootstrap interval of the difference is above 0; if the interval includes 0 but pnl is ahead on at least 4 of the days where they differ, report as "promising" and extend the set.
 
+## 4bt. Launch-metadata features (pre-registered 2026-10-13 19:20 UTC, before running)
+
+New information source: unused columns of `pumpfun_token_creation.csv` (all labelled tokens have a row), fixed now without looking at labels:
+- `l_url_ipfs` (metadata on ipfs.io = standard pump.fun UI), `l_url_code` (0-7 = ipfs.io, metadata.j7tracker.io, meta.uxento.io, m.rapidlaunch.io, usepaid.app, pump.mypinata.cloud, md.sdfgsdfsdf.uk, www.agencypad.fun; 8 other; 9 none): which launch tool.
+- `l_gas_used`, `l_n_instr` (amount_of_instructions), `l_lookup_r`, `l_lookup_w`, `l_creation_ix`, `l_cashback`, `l_token2022`.
+- From `bundle_structure`: `l_gp_max` (largest gas price GP), `l_tip_sum` (sum of T: transfer amounts, lamports), `l_n_tx` (transactions in the launch bundle).
+- Narrative: `l_sym_mig24h`, `l_name_mig24h` = number of other tokens with the same symbol / name (upper-case, stripped) that **migrated** in [mt_i - 24 h, mt_i - 60 s] (migration times from `pfamm_migrations.csv`; counting by creation time would leak future migrations); `l_sym_len`, `l_name_len`.
+Test (`scratch28.py`): bot-like folds 09-20..10-11 exactly as `scratch27.py`; baseline = cached v9 P/H (`cache/oof_v9_PH_0920_1011.parquet`, first-fold reproduction check); candidate = v9 + these 17 features.
+Rule: candidate C2 if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse than v9 by more than 20 over the 22 days. C2 then goes to the fresh-day confirmation of 4bs (10-12 onward) with the 4bs rule; only that decides v10.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
