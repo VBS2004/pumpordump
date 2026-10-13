@@ -1190,6 +1190,20 @@ Candidates (P blends; decision as v9):
 - **K3** CatBoost-L: (LGB + ET + CB-L) / 3.
 Rule (per candidate, vs v9 on the 22 days): candidate for the fresh confirmation (4bs) if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse by more than 20. If several qualify, the one with the largest AUC gain.
 
+## 4bx. Result of 4bw (`scratch29.py`): no CatBoost blend qualifies
+
+Components reproduce the cached v9 P exactly.
+
+| blend | AUC gain vs v9 [90%] | days + | trades | old | fresh | all |
+|---|---|---|---|---|---|---|
+| v9 (equal thirds) | | | 513 | +90.1 | -13.4 | +76.7 |
+| K1 CatBoost weight 1/2 | +0.0004 [-0.0001, +0.0009] | 14/22 | 617 | +77.7 | -14.2 | +63.5 |
+| K2 CatBoost 3 seeds | -0.0001 [-0.0006, +0.0004] | 12/22 | 501 | +76.7 | -10.6 | +66.1 |
+| K3 CatBoost-L (1500 it) | -0.0006 [-0.0017, +0.0005] | 9/22 | 555 | +50.7 | +8.9 | +59.6 |
+
+- Single families (pooled AUC, tp 3/4/5/7): LightGBM .668/.677/.690/.708, ExtraTrees .663/.673/.689/.708, CatBoost .665/.679/.692/.721; the equal blend is better than each and no reweighting beats it. **None qualifies.**
+- Tonight's conclusion (4bt, 4bv, 4bw, 4bx): the model side looks saturated with the current information (launch metadata, CatBoost variants, LightGBM capacity all failed). The open lever is the decision layer: C1 (shrink k >= 4) goes to the fresh confirmation (4bs), scored by `confirm_fresh.py` from 10-12 on.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
