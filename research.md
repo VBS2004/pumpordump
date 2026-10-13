@@ -1122,6 +1122,21 @@ Motivation (4bp): chosen trades at tp 4/5/7 hit ~60% of their predicted rate on 
 Test (`scratch27.py`): one pass of v9 (`solution.fit_level`, `fit_miss`) over bot-like folds 09-20..10-11 (22 days; 10-11 labelled to 22:00), saving P and H per level; every rule scored on the same predictions. Sets: **old** 09-20..10-03 (14 days, did not motivate the fixes) and **fresh** 10-04..10-11 (8 days, motivated them).
 Rule: a candidate qualifies if its pnl beats v9 on **both** sets **and** the 90% day-bootstrap interval of its 22-day pnl difference vs v9 is above 0. Among qualifiers, take the largest 22-day gain. Then confirm on 10-12 onward as those days get labels, before any upload.
 
+## 4br. Result of 4bq (`scratch27.py`): no exit-level fix qualifies
+
+v9 P and H saved for 09-20..10-11 (`cache/oof_v9_PH_0920_1011.parquet`); rules scored on the same predictions.
+
+| rule | trades | hit | pnl old (09-20..10-03) | pnl fresh (10-04..10-11) | pnl all 22 | vs v9, 90% day-bootstrap | days > 0 |
+|---|---|---|---|---|---|---|---|
+| v9 | 513 | 0.277 | +90.1 | -13.4 | +76.7 | | 10/22 |
+| (a) tp 3 only | 323 | 0.372 | +29.3 | -0.5 | +28.8 | -48.0 [-126.7, +19.9] | 8/22 |
+| (b) shrink k >= 4 | 350 | 0.357 | +82.1 | +2.9 | +85.0 | +8.3 [-37.2, +49.0] | 12/22 |
+| (c) margin 0.4 k >= 4 | 374 | 0.321 | +79.1 | -1.1 | +78.0 | +1.3 [-38.9, +38.8] | 11/22 |
+
+- **Rule: none qualifies** ((b) and (c) lose to v9 on the old set; all intervals include 0). v9 stays.
+- (a) gives up the big days (09-23: -1.7 vs +34.7). (b) cuts the fresh-day losses (-13.4 → +2.9) and costs 8 on the old big days; it is ahead over all 22 days, but the fresh days motivated it, so that is not evidence.
+- Next (proposed): pre-register (b) vs v9 on **10-12 onward** (never looked at), 5-7 days; adopt as v10 if it beats v9 there with the same interval rule.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
