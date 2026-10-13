@@ -1091,6 +1091,12 @@ Each past rotation rebuilt in a scratch dir (archived train window, or the docum
 - v9 local: 10-08 -1.30 (8 takes; v7 was ranked, +1.70); **10-09 -7.00** with full labels (7 takes, 0 hits; bot 8 / -8.00: one extra near-tie buy, also a loss); **10-10 +5.10** (4 takes, 3 hits; local prediction file); **10-11 -3.00** (rebuild, labels to 22:00, 3 takes, 0 hits); 10-12 predicted 3 takes (bot 2).
 - v9's ranked days so far (bot where known, else local): -8.00, +5.10, -3.00, -2.00 = about -7.9 over 4 days. Inside its backtest range (most days small losses, a few large wins).
 
+## 4bo. Fresh-day re-test: LightGBM capacity on top of v9 (pre-registered 2026-10-13, before running)
+
+As agreed in 4bc. Candidate "v9-cap" = v9 with LightGBM 15 leaves, 600 trees, min_child 80 (40 for k = 7) in `fit_level`, and 15 leaves, 600 trees, min_child 80 in `fit_miss`. ExtraTrees, CatBoost, features, decision unchanged.
+Test (`scratch26.py`): **test days 10-04..10-11 only (8 days never used for any decision)**, bot-like folds (30-day cap minus 2 h, window-only wallet tapes and records), labels from all archived windows (10-11 labelled to 22:00). Baseline = `solution.fit_level` / `fit_miss` (v9) recomputed in the same script; first-fold check that the parameterised copy with v9 settings equals `solution.fit_level`.
+Rule (as 4bb): adopt (v10) if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3, 4, 5, 7 is above 0 and pnl is not worse than v9 by more than 20. With 8 days the interval is wide; a pass needs a consistent gain.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
