@@ -1204,6 +1204,13 @@ Components reproduce the cached v9 P exactly.
 - Single families (pooled AUC, tp 3/4/5/7): LightGBM .668/.677/.690/.708, ExtraTrees .663/.673/.689/.708, CatBoost .665/.679/.692/.721; the equal blend is better than each and no reweighting beats it. **None qualifies.**
 - Tonight's conclusion (4bt, 4bv, 4bw, 4bx): the model side looks saturated with the current information (launch metadata, CatBoost variants, LightGBM capacity all failed). The open lever is the decision layer: C1 (shrink k >= 4) goes to the fresh confirmation (4bs), scored by `confirm_fresh.py` from 10-12 on.
 
+## 4by. Seller track records (pre-registered 2026-10-13, before running)
+
+New per-token features from first-minute **pool sells** (ts_rel 0..60, direction normalised as for buys): sell participation (token, wallet, SOL sold), scored with the same combined pool+curve records as v9 (one-hour rule; test day as of start - 3600):
+- `sw_rep_mean` (SOL-weighted mean record of first-minute sellers), `sw_smart_share` (share of sold SOL from wallets with >= 5 resolved tokens and record >= 0.25), `sw_cold_share` (record <= 0.08), plus `sw_sell_share_known` (share of sold SOL from wallets with >= 1 resolved token).
+Test (`scratch30.py`): bot-like folds 09-20..10-11 as `scratch28.py`; baseline = cached v9 P/H (first-fold reproduction check); candidate = v9 + 4 features.
+Rule: candidate C3 if the 90% day-bootstrap interval of the mean per-day AUC gain is above 0 and pnl not worse by more than 20; C3 then needs the 4bs fresh confirmation.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
