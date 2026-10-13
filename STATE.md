@@ -44,6 +44,7 @@ v6 per day (09-18..10-01): -0.07, +4.70, +10.40, -2.80, +5.30, +26.22, +25.32, +
 - Direct payoff regression per level (worse decisions).
 - Margins 0, 0.1, 0.15, 0.25, 0.3 (none beat 0.2 reliably).
 - LightGBM capacity 15 leaves/600 trees: rejected on fresh days 10-04..10-11 (4bp: AUC +0.0001, pnl -24.7 vs -13.4).
+- Seller track records (4bz), launch metadata (4bv), CatBoost blends (4bx).
 - Label-free market temperature (`m_n1h`, `m_n6h`, medians of recent tokens' first-minute return/volume/peak): AUC -0.0007, pnl -11 (4ba).
 - Calendar features `dow`/`hour` (dropped in v7: no ranking value, more overconfidence).
 - Level 10 (winner's curse). Older archive tapes for wallet history (causes local/bot mismatch).
@@ -78,7 +79,7 @@ v6 per day (09-18..10-01): -0.07, +4.70, +10.40, -2.80, +5.30, +26.22, +25.32, +
 
 ## 7a. Night of 10-13 (autonomous, user asleep)
 
-Tested and not adopted: launch metadata from the creation file (4bv), CatBoost weight/seeds/capacity (4bx). Exploration: shrink weight plateau 0.7-0.9 (4bu). Registered: fresh-day confirmation of C1 = shrink k >= 4 on test days 10-12+ (4bs); `confirm_fresh.py` computes and scores it daily. Disk 6.3 GB.
+Tested and not adopted: launch metadata from the creation file (4bv), CatBoost weight/seeds/capacity (4bx), first-minute seller track records (4bz). Exploration: shrink weight plateau 0.7-0.9 (4bu). Registered: fresh-day confirmation of C1 = shrink k >= 4 on test days 10-12+ (4bs); `confirm_fresh.py` computes and scores it daily. Disk 6.3 GB.
 
 ## 7b. Key open problem (4bp)
 
