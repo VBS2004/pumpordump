@@ -1263,10 +1263,7 @@ Parked until A at `tp = 3` has a walk-forward result above zero.
 
 ## 7. Status and next steps
 
-**See `STATE.md` for the current state** (ranked version, version history with backtest and bot results, rejected ideas, data and environment, working agreements, next steps). Summary as of 2026-10-03:
-- Ranked on the bot: **v6** (v5 + per-token miss model). Backtest +73.8 on folds 09-18..10-01; bot trial on 10-02 +1.54 with 8 takes (as predicted).
-- Done: notebook, `/link` (standings name dataarthur), v1 to v6, post-mortem of 10-01, public notebook review, private repo, Kaggle skill.
-- Next: log the bot's daily standings for v6; run `./pull_day.sh` daily; after 1-2 weeks re-check on days never used for any decision; optional experiments (market temperature, wallet record on curve buys, lighter model) only by user choice.
+**See `STATE.md`** (current version, bot record, open evaluation, next steps) and **`ROUTINE.md`** (daily steps). As of 2026-10-14: v9 ranked on the bot; v10 (= v9 + shrink k >= 4, 4cb) sent for upload as practice; fresh-day confirmation v9 vs v10 runs daily via `confirm_fresh.py` on test days 10-12+ (4bs) and decides the version for the 30 Nov freeze.
 
 ## 8. Traps to keep in mind
 

@@ -1,0 +1,45 @@
+# Daily routine
+
+Kaggle refreshes the data once a day, usually 08:15-11:50 UTC (13:45-17:20 IST). The bot's rotation and the standings follow, usually 10:40-15:20 UTC. All commands from the project root.
+
+## 1. Pull the refresh
+
+```bash
+.venv/bin/kaggle competitions files memecoins-pump-or-dump --page-size 200 | awk '$1=="train.csv"'   # date = today?
+./pull_day.sh            # CSVs + new tapes inside the window, sample/test check, archives train.csv; retries 429s
+df -h /home | tail -1    # each day adds ~0.4-0.6 GB
+```
+
+If a day was missed, just pull today's: the window covers the gap. The archive then lacks that day's window file, which is harmless.
+
+## 2. Save the standings (after the rotation)
+
+```bash
+.venv/bin/python fetch_standings.py     # writes standings/<test day>.md, prints our row
+```
+
+The page shows only the latest test day; a day not saved is lost.
+
+## 3. Score and predict
+
+```bash
+.venv/bin/python daily_compare.py v9 v10    # scores saved runs/sub_<v>_<day>.csv on labels; predicts the current test day
+.venv/bin/python confirm_fresh.py           # fresh-day scoreboard (10-12+): v9 vs registered candidates (C1 = v10's rule)
+```
+
+- The prediction for the ranked version is the take count to compare with the bot's row for that test day.
+- The newest labelled day stops at 22:00 UTC (2-hour embargo); it is complete one refresh later.
+- To score a version on a past day without saved picks: `.venv/bin/python rebuild_day.py <version .py> <YYYY-MM-DD> <scratch dir>`.
+
+## 4. Log
+
+- `research.md`: bot daily log table (section 4al, rows per test day) and a short dated section for anything new.
+- `STATE.md`: section 2 (bot record) and anything that changed.
+- Commit and push (`Co-Authored-By` line as instructed in the session).
+
+## 5. Uploading a new version (user does the upload)
+
+1. `build_nb.py`, execute the notebook with nbconvert, check it equals the script run, static scan (no network, shell, pickle, installs).
+2. Predict the trial take count for the bot's current test day (run on the current data).
+3. Send `solution.ipynb` with SendUserFile; the user uploads it and sends `/use vN` or `/use latest`.
+4. If the trial take count differs, check near-ties first (`4bk`): list tokens with EV near 0.2 and tp choices with close EVs, and see whether flipping them reproduces the bot's score once labels arrive.

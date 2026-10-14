@@ -20,11 +20,14 @@ The notebook trains inside the run, uses CPU only, needs no internet and loads n
 |---|---|
 | `solution.py` | the full solution; cells are marked with `# %%` |
 | `build_nb.py` | turns `solution.py` into `solution.ipynb` |
-| `versions/` | earlier versions kept runnable side by side (v6 to v9), for daily comparison with the current one |
 | `solution.ipynb` | the notebook sent to the bot |
 | `feats.py`, `feats_hold.py`, `feats_wallet.py` | feature builders used by the experiments |
 | `scratch1.py` to `scratch30.py` | experiments, in the order they were run |
-| `STATE.md` | current state and handoff: ranked version, version history, rejected ideas, data, next steps |
+| `STATE.md` | current state and handoff: ranked version, bot record, open evaluation, next steps |
+| `ROUTINE.md` | the daily steps (pull, standings, scoring, confirmation, upload checklist) |
+| `CLAUDE.md` | working rules for Claude sessions on this project |
+| `daily_compare.py`, `confirm_fresh.py`, `rebuild_day.py`, `fetch_standings.py` | daily scoring and predictions, fresh-day scoreboard, rebuild a past rotation, save the standings table |
+| `versions/` | earlier versions kept runnable (v6 to v9) |
 | `research.md` | the lab notebook: every test, its pre-registered rule, results and decisions |
 | `pull_day.sh` | pulls the latest data refresh and archives `train.csv` |
 
