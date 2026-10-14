@@ -24,11 +24,16 @@ print(day(pd.read_csv('data/train.csv')).min(), day(pd.read_csv('data/test.csv')
 E
 )
 echo "window: $lo .. $td"
-for d in $($K competitions files $C --page-size 200 | awk '$1 ~ /^day_/ {print $1}'); do
+# fetch tapes inside the window that are missing or whose size differs from Kaggle's (tapes get re-issued, 4cc);
+# a re-fetched file replaces the old one in place, so disk use stays flat
+while read -r d sz; do
   dd=${d:4:10}
   if [[ "$dd" < "$lo" || "$dd" > "$td" ]]; then continue; fi
-  [ -f "data/$d" ] || { echo "new tape: $d"; dl "$d"; }
-done
+  if [ ! -f "data/$d" ]; then echo "new tape: $d"; dl "$d"
+  elif [ "$(stat -c %s "data/$d")" != "$sz" ]; then echo "re-issued tape: $d"; rm -f "data/$d"; dl "$d"
+  fi
+  for z in data/*.zip; do [ -f "$z" ] && unzip -o -q "$z" -d data && rm "$z"; done
+done < <($K competitions files $C --page-size 200 | awk '$1 ~ /^day_/ {print $1, $2}')
 for z in data/*.zip; do [ -f "$z" ] && unzip -o -q "$z" -d data && rm "$z"; done
 
 .venv/bin/python - <<'E'

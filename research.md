@@ -783,7 +783,7 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-09 | **v9** (`/use v9`) | not predicted (session down); rebuild to 22:00: 5 | **8** | **-8.00** (60th) | -5.00 to 22:00 |
 | 10-10 | v9 | 4 (tp 3: 2, tp 4: 1, tp 5: 1) | ? | not captured | +5.10 (3 hits) |
 | 10-11 | v9 | not predicted | ? | not captured | -3.00 (rebuild, to 22:00) |
-| 10-12 | v9 | 3 (tp 3: 1, tp 4: 1, tp 7: 1) | **2** | **-2.00** (54th) | after 10-14 refresh |
+| 10-12 | v9 | 3 (tp 3: 1, tp 4: 1, tp 7: 1) | **2** | **-2.00** (54th) | after 10-14 refresh (local tapes were stale, 4cc) |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1225,6 +1225,13 @@ Scale P_k by the realised/predicted hit ratio of v9's chosen trades at level k o
 - v10: in `expected_profit`, P_k for k >= 4 = 0.7 P_k + 0.3 base_k (base_k = training share with max_x >= k), before the monotone step. Reproduces rule (b) exactly on the cached 22 days (350 trades, +85.0; v9 513, +76.7).
 - Notebook run on the 10-13 data (test day 10-12, the bot's current test day): 160 s, valid, static scan clean, **2 takes** (tp 3: 1, tp 7: 1); v9 on the same day 3 (adds a tp 4). sha256 `22559d34e86006af...`. v9 kept in `versions/`.
 - **Prediction for the bot's trial: 2 takes** (if the bot is still on test day 10-12). Uploaded on 10-14, v10 counts from test day 10-15 after `/use v10` (or `/use latest`).
+
+## 4cc. v10 registered; re-issued tapes contain new rows (2026-10-14)
+
+- **v10 registered:** run ok, 658 rows, **1 take** (local prediction 2), look-ahead check passed, test day 10-12, **trial -1.00**. Ranked stays v9 (pinned). Local v10 picks on 10-12: `DxntSNPA` tp 7 (EV 0.464) and `373DCoHs` tp 3 (EV 0.248, 0.048 above the margin: more than the usual near-tie noise). v9 on the same day: bot 2 takes vs local 3.
+- **Cause found: the tapes re-issued on Kaggle (4bm) also changed rows for some days.** 10-02 pool tape: 21 first-minute trades on 9 of 724 tokens exist only in the new file (consistent with the 10-01 changelog "several swaps in one transaction are all kept"). 10-05 curve tape: 46 new rows (wash trades on one token two weeks before migration) and a new column `is_post_trade` (all 0). The 09-20 pool tape checked in 4bm was identical, so the change is day-specific. The bot reads the new tapes; our local copies were stale, so local and bot features differ for a few tokens a day. (4bm's "existing columns identical" holds for 09-20 only.)
+- Fix: `pull_day.sh` now re-fetches every tape inside the window whose size differs from Kaggle's (replacing in place). Re-fetch started 10-14 (`runs/pull_reissue.log`). Then re-run v10 on 10-12 to check that the local take count becomes 1.
+- Experiments 4am-4ca used the stale tapes; the differences are a few tokens per day and affect both arms alike, so their conclusions stand, but exact numbers would shift slightly.
 
 ## 5. What this means
 

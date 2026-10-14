@@ -12,7 +12,8 @@ Last updated: 2026-10-14 (IST night; 2026-10-13 ~22:00 UTC). Read this first aft
 
 ## 2. Bot status (as of 10-14)
 
-- **Ranked: v9** (`/use v9`), first ranked day 10-09. **v10 built and sent for upload (practice)**; next step for the user: upload, check trial = 2 takes if the bot is on test day 10-12, then `/use v10`.
+- **Ranked: v9** (`/use v9`, pinned), first ranked day 10-09. **v10 registered 10-14: trial on 10-12 -1.00 with 1 take (local 2: stale local tapes, 4cc).** Next for the user: `/use v10` (counts from test day 10-15).
+- **Local tapes were stale:** Kaggle re-issued the tapes with new rows on some days (4cc). `pull_day.sh` now re-fetches any window tape whose size differs; a full re-fetch was started 10-14 (`runs/pull_reissue.log`). After it finishes: re-run v10 on 10-12 (expect 1 take) and delete `cache/fresh_components.parquet` if it was built from stale tapes.
 - Bot daily record (test day: version, takes, score, place):
   10-03 v2 7 -7.00 (30/34) · 10-04 v6 2 -2.00 (33/42) · 10-05 v6 2 +0.65 (14/47) · 10-06 v7 5 +1.40 (21) · 10-07 v7 not captured · 10-08 v7 5 +1.70 (13/56) · 10-09 v9 8 -8.00 (60) · 10-10, 10-11 v9 not captured (local: +5.10, -3.00) · 10-12 v9 2 -2.00 (54).
 - Bot vs local: take counts usually match exactly; they can differ when a decision sits within numeric noise of a tie (buy threshold 0.2, or two tp levels with nearly equal EV). Verified twice by reconstructing the bot's score from labels (4bk). Not a logic difference.
@@ -61,7 +62,7 @@ Joint monotone model + Platt; recency weighting; pessimistic bootstrap / per-lev
 
 ## 9. Next steps
 
-1. User: upload v10, check the trial take count, `/use v10`; paste the bot replies.
+1. Check `runs/pull_reissue.log` finished (all window tapes re-fetched); re-run v10 on 10-12 (expect 1 take, as the bot). User: `/use v10`.
 2. Daily (`ROUTINE.md`): pull, standings, predictions, `confirm_fresh.py`; log bot rows in `research.md` bot table and here.
 3. Around 10-18/19 (5+ fresh days): read the v9 vs v10 confirmation; the version ranked at the freeze follows it.
 4. New ideas need a new information source or a decision-layer change; register before running (research.md), evaluate on days not used for the idea.

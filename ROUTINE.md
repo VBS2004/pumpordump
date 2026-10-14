@@ -6,7 +6,7 @@ Kaggle refreshes the data once a day, usually 08:15-11:50 UTC (13:45-17:20 IST).
 
 ```bash
 .venv/bin/kaggle competitions files memecoins-pump-or-dump --page-size 200 | awk '$1=="train.csv"'   # date = today?
-./pull_day.sh            # CSVs + new tapes inside the window, sample/test check, archives train.csv; retries 429s
+./pull_day.sh            # CSVs + new or re-issued tapes inside the window (size check), sample/test check, archives train.csv; retries 429s
 df -h /home | tail -1    # each day adds ~0.4-0.6 GB
 ```
 
