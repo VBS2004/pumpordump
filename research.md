@@ -1219,6 +1219,13 @@ Rule: candidate C3 if the 90% day-bootstrap interval of the mean per-day AUC gai
 
 Scale P_k by the realised/predicted hit ratio of v9's chosen trades at level k over the previous N days (clipped to [0.4, 1]; levels with < 5 trades unscaled), cached v9 P/H, days 09-27..10-11. v9 -13.3 (241 trades). Adaptive: N = 5/7/10, all levels or k >= 4: -9.5 to -19.0 (20-138 trades). The fixed shrink (b) on the same days: about +6.8. Adaptive reacts late and over-cuts; not registered.
 
+## 4cb. v10 = v9 + shrink k >= 4, shipped for practice before the fresh confirmation completes (user decision, 2026-10-14)
+
+- User: waiting for 5+ fresh days is too slow. Rationale for shipping now: days before the 30 Nov freeze do not count for prizes, so running v10 on the bot costs nothing and adds real evidence daily; the confirmation (4bs, `confirm_fresh.py`) continues and decides which version is ranked at the freeze.
+- v10: in `expected_profit`, P_k for k >= 4 = 0.7 P_k + 0.3 base_k (base_k = training share with max_x >= k), before the monotone step. Reproduces rule (b) exactly on the cached 22 days (350 trades, +85.0; v9 513, +76.7).
+- Notebook run on the 10-13 data (test day 10-12, the bot's current test day): 160 s, valid, static scan clean, **2 takes** (tp 3: 1, tp 7: 1); v9 on the same day 3 (adds a tp 4). sha256 `22559d34e86006af...`. v9 kept in `versions/`.
+- **Prediction for the bot's trial: 2 takes** (if the bot is still on test day 10-12). Uploaded on 10-14, v10 counts from test day 10-15 after `/use v10` (or `/use latest`).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.

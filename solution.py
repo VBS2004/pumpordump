@@ -11,6 +11,7 @@
 # 3. For each token, expected profit at level k is `P_k * (k - 1.3) + (1 - P_k) * H_k`, where `H_k` is the
 #    token's predicted held outcome if it misses k (a regressor trained on the window's misses). Buy at the level with the best
 #    expected profit if it clears MARGIN, otherwise skip (`tp = 0`). Each token is decided on its own.
+#    For levels above 3, P is first shrunk 30% toward the training base rate (the max over levels is optimistic).
 
 # %%
 import os, glob, numpy as np, pandas as pd, lightgbm as lgb
@@ -27,6 +28,7 @@ OUT_DIR = '/kaggle/working' if os.path.isdir('/kaggle/working') else '.'
 COST = 0.3
 LEVELS = [3, 4, 5, 7]
 MARGIN = 0.2
+SHRINK = 0.7                # v10: P_k for k >= 4 is pulled toward the training base rate (winner's curse across levels, 4bp/4bq)
 SEEDS = 10                  # LightGBM seeds per model (4av: 3 -> 10 halves the run-to-run noise)
 ET_TREES = 1000             # ExtraTrees trees per model (4av: 300 -> 1000)
 WSOL = 'So11111111111111111111111111111111111111112'
@@ -418,6 +420,10 @@ def fit_miss(trn, val, cols, k):
 def expected_profit(trn, val, cols, levels=LEVELS):
     """Per token and level: expected profit of buying at that level, P_k * (k - 1.3) + (1 - P_k) * H_k(token)."""
     P = np.column_stack([fit_level(trn, val, cols, k) for k in levels])
+    # Picking the level with the best EV favours levels whose P is overestimated; above the lowest level, shrink P toward the
+    # training window's base rate so a higher target has to earn its pick (tp 3 picks were honest, tp 4-7 picks ~60%).
+    base = np.array([(trn.max_x.values >= k).mean() for k in levels])
+    P[:, 1:] = SHRINK * P[:, 1:] + (1 - SHRINK) * base[1:]
     P = np.minimum.accumulate(P, axis=1)                      # reaching more cannot be likelier than reaching less
     H = np.column_stack([fit_miss(trn, val, cols, k) for k in levels])
     return P * (np.array(levels) - 1 - COST) + (1 - P) * H, P

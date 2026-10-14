@@ -5,7 +5,7 @@ Usage: .venv/bin/python daily_compare.py [v7 v8 ...]   (default: all versions be
 import sys, glob, os, re, importlib.util
 import numpy as np, pandas as pd
 
-VERSIONS = {'v6': 'versions/solution_v6.py', 'v7': 'versions/solution_v7.py', 'v8': 'versions/solution_v8.py', 'v9': 'solution.py'}
+VERSIONS = {'v6': 'versions/solution_v6.py', 'v7': 'versions/solution_v7.py', 'v8': 'versions/solution_v8.py', 'v9': 'versions/solution_v9.py', 'v10': 'solution.py'}
 
 
 def labels():

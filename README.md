@@ -4,13 +4,13 @@ Our entry for the Kaggle competition [Memecoins: Pump or Dump?](https://www.kagg
 
 The ranked solution runs through the league bot, @pumpfun_competition_bot. It re-trains the notebook every day on the latest 30 days and scores one new day.
 
-## Current version: v9
+## Current version: v10
 
 `solution.ipynb`, built from `solution.py`:
 
 - **Features (78):** first 60 s on the pool, the bonding curve, cross-wallet activity, launch data, holdings at the snapshot (who still holds the supply), and the track records of the token's first-minute pool buyers and bonding-curve buyers (records from both kinds of buys, one-hour rule). No calendar features.
 - **Models:** per exit level (3, 4, 5, 7), P(`max_x >= k`) is the equal average of LightGBM (ten seeds), ExtraTrees (1000 trees) and CatBoost.
-- **Decision:** expected profit `P_k * (k - 1.3) + (1 - P_k) * H_k` per level, where `H_k` is the token's predicted held outcome if it misses k. Buy at the best level if it exceeds 0.2, otherwise skip.
+- **Decision:** expected profit `P_k * (k - 1.3) + (1 - P_k) * H_k` per level, where `H_k` is the token's predicted held outcome if it misses k. Above tp 3, P is first shrunk 30% toward the training base rate (picking the best of several noisy EVs is optimistic). Buy at the best level if it exceeds 0.2, otherwise skip.
 
 The notebook trains inside the run, uses CPU only, needs no internet and loads no saved models. It takes about 3 minutes and 3.7 GB.
 
@@ -20,10 +20,10 @@ The notebook trains inside the run, uses CPU only, needs no internet and loads n
 |---|---|
 | `solution.py` | the full solution; cells are marked with `# %%` |
 | `build_nb.py` | turns `solution.py` into `solution.ipynb` |
-| `versions/` | earlier versions kept runnable side by side (v6, v7, v8), for daily comparison with the current one |
+| `versions/` | earlier versions kept runnable side by side (v6 to v9), for daily comparison with the current one |
 | `solution.ipynb` | the notebook sent to the bot |
 | `feats.py`, `feats_hold.py`, `feats_wallet.py` | feature builders used by the experiments |
-| `scratch1.py` to `scratch24.py` | experiments, in the order they were run |
+| `scratch1.py` to `scratch30.py` | experiments, in the order they were run |
 | `STATE.md` | current state and handoff: ranked version, version history, rejected ideas, data, next steps |
 | `research.md` | the lab notebook: every test, its pre-registered rule, results and decisions |
 | `pull_day.sh` | pulls the latest data refresh and archives `train.csv` |
