@@ -784,7 +784,8 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-10 | v9 | 4 (tp 3: 2, tp 4: 1, tp 5: 1) | ? | not captured | +5.10 (3 hits) |
 | 10-11 | v9 | not predicted | ? | not captured | -3.00 (rebuild, to 22:00) |
 | 10-12 | v9 | 3 (tp 3: 1, tp 4: 1, tp 7: 1) | **2** | **-2.00** (54th) | after 10-14 refresh (local tapes were stale, 4cc) |
-| 10-13 | v9 | 13 (tp 4: 1, tp 5: 2, tp 7: 10) | **13** | **-7.49** (50th of 82) | after 10-15 refresh; v10 would take 2 (tp 7: 2) |
+| 10-13 | v9 | 13 (tp 4: 1, tp 5: 2, tp 7: 10) | **13** | **-7.49** (50th of 82) | saved picks -1.38 on 12 labelled; rebuild with re-issued tapes -8.08 (4ch); v10 -2.00 (2 takes) |
+| 10-14 | v9 | 4 (tp 4: 1, tp 5: 2, tp 7: 1); v10 would take 1 (tp 5) | | | |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1287,6 +1288,14 @@ Rules (signal metric = mean per-day AUC gain over levels 3/4/5/7, 90% day-bootst
 - WL has only 3%-37% more rows than W30 here (20,608 vs 17,632 on average); the bot would have up to 60 days.
 - **Verdict:** rule 2(a) holds (interval above 0, pnl not worse), and rule 1 holds too. **C3 (v10 + archive labels) goes to the fresh confirmation** (4cf rule 4). Not adopted yet.
 - Open choice for C3's cap: up to 60 days as registered, or 45. With 45, every test day from 10-15 on has its window start at or after 08-31, so local runs use exactly the bot's tapes and the trial take count can be checked; 60 needs the 08-21..08-30 tapes (3.2 GB) to reproduce the bot before 10-30. Tested range locally: up to 41 days.
+
+## 4ch. 10-15 refresh; 10-13 scored; tapes re-issued again (2026-10-15)
+
+- Refresh (Kaggle 12:07 UTC) pulled 12:20 UTC: window 09-14..10-13, test 10-14 (572 tokens). **13 more tapes re-issued (09-27..10-07)**, re-fetched. Every file on Kaggle carries the refresh timestamp, so only the size shows a change. Disk 5.1 GB.
+- 10-13 with labels to 22:00 (saved picks, made on the 10-14 refresh tapes): v9 13 takes (12 labelled), 2 wins (CTt9 tp 7 +5.70; AXXU held at 4.2x +2.92), **-1.38**; v10 2 takes, 0 hits, **-2.00**.
+- **Bot v9 on 10-13: -7.49**, which the saved picks cannot produce (one unlabelled pick costs at most -1). Rebuilding v9 on 10-13 with today's tapes: 12 takes on the labelled tokens, **CTt9 and HVRk dropped, 6x5f (tp 7) and Fh8m (tp 4) added, -8.08**; one late pick of about +0.6 among the 53 unlabelled tokens would give the bot's -7.49. So the bot ran on tape versions we received only today. Same take count, different picks. Lesson: a matching take count does not prove matching picks while Kaggle keeps re-issuing tapes; score versions on rebuilds with the latest tapes, not on saved picks.
+- 4cf/4cg ran on tapes since re-issued for 09-27..10-07; both arms alike, conclusion unaffected.
+- Prediction for the bot on 10-14 (v9 still ranked): **4 takes** (tp 4: 1, tp 5: 2, tp 7: 1); v10 on the same day 1 (tp 5).
 
 ## 5. What this means
 
