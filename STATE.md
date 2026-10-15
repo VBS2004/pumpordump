@@ -12,7 +12,7 @@ Last updated: 2026-10-15 (~08:20 UTC, 13:50 IST). Read this first after a contex
 
 ## 2. Bot status (as of 10-15)
 
-- **Ranked: v9** (`/use v9`, pinned), first ranked day 10-09. **v10 registered 10-14: trial on 10-12 -1.00 with 1 take (local 2: stale local tapes, 4cc).** Next for the user: `/use v10` (counts from test day 10-15).
+- **Ranked: v10** (`/use v10` sent 10-15; first ranked test day 10-15; v9 ranked through 10-14). v10 trial on 10-12: -1.00, 1 take (local now 1 too, 4cd).
 - **Local tapes were stale** (4cc); fixed: `pull_day.sh` re-fetches any window tape whose size differs. After the re-fetch, v10 on 10-12 gives 1 take, as the bot (4cd). Re-issues keep happening (10-07, 10-08 again on 10-14), so always pull with `pull_day.sh`.
 - Bot daily record (test day: version, takes, score, place):
   10-03 v2 7 -7.00 (30/34) · 10-04 v6 2 -2.00 (33/42) · 10-05 v6 2 +0.65 (14/47) · 10-06 v7 5 +1.40 (21) · 10-07 v7 not captured · 10-08 v7 5 +1.70 (13/56) · 10-09 v9 8 -8.00 (60) · 10-10, 10-11 v9 not captured (local: +5.10, -3.00) · 10-12 v9 2 -2.00 (54) · 10-13 v9 13 -7.49 (50/82; predicted 13; v10 would take 2).
@@ -62,7 +62,7 @@ Joint monotone model + Platt; recency weighting; pessimistic bootstrap / per-lev
 
 ## 9. Next steps
 
-1. Confirm `/use v10` was sent on the bot (counts from test day 10-15).
+1. Ideas from the public review (4ce) await the user's pick: `train_archive.csv` for longer training, ensemble-disagreement penalty, P3 gate, new tape columns.
 2. Daily (`ROUTINE.md`): pull, standings, predictions, `confirm_fresh.py`; log bot rows in `research.md` bot table and here.
 3. Around 10-18/19 (5+ fresh days): read the v9 vs v10 confirmation; the version ranked at the freeze follows it.
 4. New ideas need a new information source or a decision-layer change; register before running (research.md), evaluate on days not used for the idea.
