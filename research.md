@@ -1273,6 +1273,21 @@ Rules (signal metric = mean per-day AUC gain over levels 3/4/5/7, 90% day-bootst
 3. Otherwise the idea is rejected for now; it may be re-tested only on fresh days (10-12 onward), where the extension is 12+ days.
 4. A qualifying C3 is scored on fresh days 10-12 onward against v10 with the 4bs rule (>= 5 fresh days, 90% interval of the pnl difference above 0, or the signal metric above 0); only that decides an upload. Before any upload: check that the notebook only uses archive days whose tapes are mounted (the bot may lack tapes before the window; the trial take count tells).
 
+## 4cg. Result of 4cf (`scratch31.py`): longer training helps; C3 qualifies for the fresh confirmation
+
+55 folds, ~80 min, re-fetched tapes, cache `cache/window/`.
+
+| comparison | days | mean per-day AUC gain, 90% | days with gain | pnl (v10 rule) | pnl difference, 90% |
+|---|---|---|---|---|---|
+| Rule 1: W30 vs W20 | 22 (09-20..10-11) | **+0.0030 [+0.0003, +0.0056]** | 15/22 | W20 +59.1 (359 trades), W30 +90.0 (348) | +30.9 [+7.0, +53.8] |
+| Rule 2: WL vs W30 | 11 (10-01..10-11) | **+0.0047 [+0.0018, +0.0078]** | 9/11 | W30 +5.3 (39), WL +9.2 (25) | +3.9 [-12.3, +18.1] |
+
+- Per level, WL vs W30: tp 3 0.6549 -> 0.6573, tp 4 0.6871 -> 0.6908, tp 5 0.7100 -> 0.7174, tp 7 0.7350 -> 0.7404. The gain grows with the level, as expected where positives are scarce. Rule 1 per level: tp 7 +0.0135, tp 3 -0.0021.
+- Note: on 09-20 W20 and W30 are the same window (both clipped to 08-31), so one of the 22 days adds an exact 0; the registered result stands and is slightly conservative.
+- WL has only 3%-37% more rows than W30 here (20,608 vs 17,632 on average); the bot would have up to 60 days.
+- **Verdict:** rule 2(a) holds (interval above 0, pnl not worse), and rule 1 holds too. **C3 (v10 + archive labels) goes to the fresh confirmation** (4cf rule 4). Not adopted yet.
+- Open choice for C3's cap: up to 60 days as registered, or 45. With 45, every test day from 10-15 on has its window start at or after 08-31, so local runs use exactly the bot's tapes and the trial take count can be checked; 60 needs the 08-21..08-30 tapes (3.2 GB) to reproduce the bot before 10-30. Tested range locally: up to 41 days.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
