@@ -1258,6 +1258,21 @@ Sources: all 33 public notebooks (24 new or updated since 4z, in `public_nbs/*.n
 
 Organisers' notes on the Description page agree with our findings: "exclusion beats selection", "flow beats price", "depth is the enemy" (few trades a day), "do not believe a comparison smaller than the seed spread".
 
+## 4cf. Longer training window via `train_archive.csv` (pre-registered 2026-10-15 ~09:15 UTC, before running)
+
+Idea (4ce): the bot mounts `train_archive.csv`, so the notebook may train on more than 30 days. Locally, labelled days with tapes start 08-31 (the 08-21..08-30 tapes were deleted; re-fetching them is 3.2 GB with 5.4 GB free, so not now). The direct test therefore has short extensions; a dose-response arm adds power.
+
+Script `scratch31.py`. Bot-like folds on test days 09-20..10-11 (22 days), re-fetched tapes. In every arm the labels, the wallet tapes and the track records cover the same window [lo, test day] (training rows up to start - 2 h), exactly as `solution.py` would with that window. Model and decision = v10 (shrink 0.7 for k >= 4, margin 0.2).
+- **W20:** lo = test day - 20 days.
+- **W30:** lo = test day - 30 days (= v10 on the bot).
+- **WL:** lo = max(08-31, test day - 60 days). Differs from W30 only on 10-01..10-11 (1 to 11 extra days, 3% to 37% more rows).
+
+Rules (signal metric = mean per-day AUC gain over levels 3/4/5/7, 90% day-bootstrap; pnl under the v10 rule):
+1. **Dose-response:** W30 vs W20 on all 22 days. "More data helps" if the interval is above 0.
+2. **Direct:** WL vs W30 on 10-01..10-11 (11 days). **C3 (= v10 + archive labels, window up to 60 days) qualifies for the fresh confirmation** if (a) the WL interval is above 0 and pnl is not worse by more than 10; or (b) rule 1 holds and the WL point gain is > 0 and pnl not worse by more than 10.
+3. Otherwise the idea is rejected for now; it may be re-tested only on fresh days (10-12 onward), where the extension is 12+ days.
+4. A qualifying C3 is scored on fresh days 10-12 onward against v10 with the 4bs rule (>= 5 fresh days, 90% interval of the pnl difference above 0, or the signal metric above 0); only that decides an upload. Before any upload: check that the notebook only uses archive days whose tapes are mounted (the bot may lack tapes before the window; the trial take count tells).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
