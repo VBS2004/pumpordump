@@ -1258,7 +1258,7 @@ Sources: all 33 public notebooks (24 new or updated since 4z, in `public_nbs/*.n
 
 Organisers' notes on the Description page agree with our findings: "exclusion beats selection", "flow beats price", "depth is the enemy" (few trades a day), "do not believe a comparison smaller than the seed spread".
 
-## 4cf. Longer training window via `train_archive.csv` (pre-registered 2026-10-15 ~09:15 UTC, before running)
+## 4cf. Longer training window via `train_archive.csv` (pre-registered 2026-10-15 09:40 UTC, before running)
 
 Idea (4ce): the bot mounts `train_archive.csv`, so the notebook may train on more than 30 days. Locally, labelled days with tapes start 08-31 (the 08-21..08-30 tapes were deleted; re-fetching them is 3.2 GB with 5.4 GB free, so not now). The direct test therefore has short extensions; a dose-response arm adds power.
 
