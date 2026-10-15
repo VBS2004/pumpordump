@@ -19,3 +19,4 @@ __pycache__/
 .ipynb_checkpoints/
 public_nbs/
 catboost_info
+public_disc/

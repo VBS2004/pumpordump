@@ -1242,6 +1242,22 @@ Scale P_k by the realised/predicted hit ratio of v9's chosen trades at level k o
 - **10-13 standings: dataarthur (v9) -7.49, 13 takes (matches the prediction exactly), 50th of 82.** Day top +9.01, median about -5.4.
 - 10-13 is the first day where v9 and v10 differ a lot (11 tp 4-7 picks dropped by the shrink); scored after the 10-15 refresh (labels to 22:00), complete after the 10-16 refresh. No fresh day complete yet for `confirm_fresh.py`.
 
+## 4ce. Public notebooks, discussions and competition pages, second review (2026-10-15)
+
+Sources: all 33 public notebooks (24 new or updated since 4z, in `public_nbs/*.new`), the 4 forum threads and every competition page (`public_disc/`, not committed). Forum: nothing technical (download bug, prize payout in SOL/USDC, prizes ranked by the organisers' 14-day table, final notebooks published after 30 Nov). User confirmed `/use v10` sent on 10-15.
+
+**New information source (most important):** `train_archive.csv` (changelog 2026-10-14): `mint, mt, max_x, final_x` for every token from 08-21 to the window start, growing daily. Data page: "The daily rotation does not read it; **if your notebook wants it in training, it has to load it explicitly.** The 30-day window and two-hour gap are unchanged." So a bot run may train on 45-55 days instead of 30. Open question: whether the bot mounts the day tapes before the window (needed to build features for archive tokens). The tape "starts on 08-21 and only grows" and Kaggle lists all 108 tape files; the 4z mismatch that suggested otherwise may have come from stale local tapes (4cc).
+
+**Decision-layer ideas seen (not yet tested by us):**
+- kozykappa: per-token **ensemble-disagreement penalty** `EV - u * std(P) * (k - 1.3)`; a **P3 gate** (no buy at any level if P(3x) < p3_min); a **log-tp penalty** `- c * log(k/3)`; one logistic calibrator over (logit p, log t, product) giving P for any tp (fine grid); also a per-day top-k cap (test-day ranking: not allowed for us).
+- chaitanyajamble (most-voted after Avik): **shrink P toward the base rate with weight 0.15-0.25**, the same as v10 (independent support for the direction).
+- grit77: per-level EV bias = mean(realised payoff - predicted EV) on 9 inner walk-forward days, shrunk n/(n+500), capped at 0; levels 3, 5, 7.5, 10, 15, 20, margin 0.25 (close to our rejected adaptive shrink 4ca).
+- Artem / grit77: direct payoff regression (CatBoost MultiRMSE, targets clipped to [-1, 30]) blended with structural EV (direct alone was rejected by us).
+
+**Features seen that we do not have:** failed curve attempts by timing and gas (`failed_recent60`, `failed_gas`, `failed_buyshare`), `pfamm_migrations` fields (`sol_amount`, fee, tx index; `depth_vs_migration`), the new tape columns `signers` / `num_signatures` (multi-signer share) and `is_post_trade`. Everything else overlaps ours or was rejected (launch metadata 4bv, creator history, calendar, market temperature).
+
+Organisers' notes on the Description page agree with our findings: "exclusion beats selection", "flow beats price", "depth is the enemy" (few trades a day), "do not believe a comparison smaller than the seed spread".
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
