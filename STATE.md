@@ -1,6 +1,6 @@
 # Current state (handoff)
 
-Last updated: 2026-10-14 (IST night; 2026-10-13 ~22:00 UTC). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4cb, in order; the newest work is at 4am onward).
+Last updated: 2026-10-15 (~08:20 UTC, 13:50 IST). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4cb, in order; the newest work is at 4am onward).
 
 ## 1. Competition and scoring
 
@@ -10,12 +10,12 @@ Last updated: 2026-10-14 (IST night; 2026-10-13 ~22:00 UTC). Read this first aft
 - Standings page = one test day's PnL, rewritten once a day after the rotation (usually 10:40-15:20 UTC). The page shows only the latest day: save it daily with `fetch_standings.py` (tables in `standings/`). Standings name **dataarthur** (Kaggle user VBS2004); linked, prize-eligible.
 - The user uploads notebooks from their phone; Claude sends `solution.ipynb` with SendUserFile and predicts the bot's trial take count before each upload.
 
-## 2. Bot status (as of 10-14)
+## 2. Bot status (as of 10-15)
 
 - **Ranked: v9** (`/use v9`, pinned), first ranked day 10-09. **v10 registered 10-14: trial on 10-12 -1.00 with 1 take (local 2: stale local tapes, 4cc).** Next for the user: `/use v10` (counts from test day 10-15).
-- **Local tapes were stale:** Kaggle re-issued the tapes with new rows on some days (4cc). `pull_day.sh` now re-fetches any window tape whose size differs; a full re-fetch was started 10-14 (`runs/pull_reissue.log`). After it finishes: re-run v10 on 10-12 (expect 1 take) and delete `cache/fresh_components.parquet` if it was built from stale tapes.
+- **Local tapes were stale** (4cc); fixed: `pull_day.sh` re-fetches any window tape whose size differs. After the re-fetch, v10 on 10-12 gives 1 take, as the bot (4cd). Re-issues keep happening (10-07, 10-08 again on 10-14), so always pull with `pull_day.sh`.
 - Bot daily record (test day: version, takes, score, place):
-  10-03 v2 7 -7.00 (30/34) · 10-04 v6 2 -2.00 (33/42) · 10-05 v6 2 +0.65 (14/47) · 10-06 v7 5 +1.40 (21) · 10-07 v7 not captured · 10-08 v7 5 +1.70 (13/56) · 10-09 v9 8 -8.00 (60) · 10-10, 10-11 v9 not captured (local: +5.10, -3.00) · 10-12 v9 2 -2.00 (54).
+  10-03 v2 7 -7.00 (30/34) · 10-04 v6 2 -2.00 (33/42) · 10-05 v6 2 +0.65 (14/47) · 10-06 v7 5 +1.40 (21) · 10-07 v7 not captured · 10-08 v7 5 +1.70 (13/56) · 10-09 v9 8 -8.00 (60) · 10-10, 10-11 v9 not captured (local: +5.10, -3.00) · 10-12 v9 2 -2.00 (54) · 10-13 v9 13 -7.49 (50/82; predicted 13; v10 would take 2).
 - Bot vs local: take counts usually match exactly; they can differ when a decision sits within numeric noise of a tie (buy threshold 0.2, or two tp levels with nearly equal EV). Verified twice by reconstructing the bot's score from labels (4bk). Not a logic difference.
 - The bot status line "Trial score on that test day: ..." shows the stored upload trial of the ranked version, not a daily score.
 
@@ -55,14 +55,14 @@ Joint monotone model + Platt; recency weighting; pessimistic bootstrap / per-lev
 ## 8. Data and environment
 
 - Root `/home/vbs2004/Downloads/pumpordump`. Env `.venv` (uv, Python 3.12; pandas 3.0.6, numpy 2.5.3, lightgbm 4.7.0, scikit-learn 1.9.1, catboost 1.2.10). `.venv_pd2` = older stack for compatibility checks.
-- `data/`: tapes 08-31..10-12; window train 09-12..10-11 (19,377 tokens), test 10-12 (658). `data_archive/`: one `train_window_*.csv` per refresh pulled (gaps on missed days are harmless; labels overlap). Disk **6.2 GB free** (each day ~0.4-0.6 GB). If space runs low: tapes before the bot's window start are only used by old backtests (user decides before deleting).
+- `data/`: tapes 08-31..10-13; window train 09-13..10-12 (19,708 tokens), test 10-13 (650). `data_archive/`: one `train_window_*.csv` per refresh pulled (gaps on missed days are harmless; labels overlap). Disk **6.0 GB free** (each day ~0.4-0.6 GB). If space runs low: tapes before the bot's window start are only used by old backtests (user decides before deleting).
 - Kaggle CLI token in `~/.kaggle/`; Kaggle storage returns 429 in bursts (`pull_day.sh` retries). Standings via the page API (`fetch_standings.py`).
 - Repo: private github.com/VBS2004/pumpordump, branch `main`; never commit data, caches, `runs/`, submissions, public notebooks (`.gitignore`).
 - Kaggle skill: `~/.claude/skills/tabular-timeseries-kaggle/` (`references/lessons.md`): append general lessons.
 
 ## 9. Next steps
 
-1. Check `runs/pull_reissue.log` finished (all window tapes re-fetched); re-run v10 on 10-12 (expect 1 take, as the bot). User: `/use v10`.
+1. Confirm `/use v10` was sent on the bot (counts from test day 10-15).
 2. Daily (`ROUTINE.md`): pull, standings, predictions, `confirm_fresh.py`; log bot rows in `research.md` bot table and here.
 3. Around 10-18/19 (5+ fresh days): read the v9 vs v10 confirmation; the version ranked at the freeze follows it.
 4. New ideas need a new information source or a decision-layer change; register before running (research.md), evaluate on days not used for the idea.

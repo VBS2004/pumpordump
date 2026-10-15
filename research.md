@@ -784,6 +784,7 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-10 | v9 | 4 (tp 3: 2, tp 4: 1, tp 5: 1) | ? | not captured | +5.10 (3 hits) |
 | 10-11 | v9 | not predicted | ? | not captured | -3.00 (rebuild, to 22:00) |
 | 10-12 | v9 | 3 (tp 3: 1, tp 4: 1, tp 7: 1) | **2** | **-2.00** (54th) | after 10-14 refresh (local tapes were stale, 4cc) |
+| 10-13 | v9 | 13 (tp 4: 1, tp 5: 2, tp 7: 10) | **13** | **-7.49** (50th of 82) | after 10-15 refresh; v10 would take 2 (tp 7: 2) |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1232,6 +1233,14 @@ Scale P_k by the realised/predicted hit ratio of v9's chosen trades at level k o
 - **Cause found: the tapes re-issued on Kaggle (4bm) also changed rows for some days.** 10-02 pool tape: 21 first-minute trades on 9 of 724 tokens exist only in the new file (consistent with the 10-01 changelog "several swaps in one transaction are all kept"). 10-05 curve tape: 46 new rows (wash trades on one token two weeks before migration) and a new column `is_post_trade` (all 0). The 09-20 pool tape checked in 4bm was identical, so the change is day-specific. The bot reads the new tapes; our local copies were stale, so local and bot features differ for a few tokens a day. (4bm's "existing columns identical" holds for 09-20 only.)
 - Fix: `pull_day.sh` now re-fetches every tape inside the window whose size differs from Kaggle's (replacing in place). Re-fetch started 10-14 (`runs/pull_reissue.log`). Then re-run v10 on 10-12 to check that the local take count becomes 1.
 - Experiments 4am-4ca used the stale tapes; the differences are a few tokens per day and affect both arms alike, so their conclusions stand, but exact numbers would shift slightly.
+
+## 4cd. Re-fetched tapes reproduce the bot; 10-14 refresh; 10-13 bot row (2026-10-15)
+
+- Re-fetch of re-issued tapes (4cc) finished. **v10 re-run on test day 10-12 with the new tapes: 1 take (tp 7), as the bot** (stale tapes gave 2). Stale-tape cause confirmed. `runs/sub_v10_2026-10-12.csv` replaced by the re-fetched run (old one kept as `_staletapes.csv`).
+- 10-14 refresh pulled 10-15 ~08:05 UTC (Kaggle file 10-14 09:14 UTC): window 09-13..10-12, test 10-13 (650 tokens). Tapes 10-07 and 10-08 (curve) re-issued again and re-fetched. Disk 6.0 GB free.
+- Predictions for 10-13: v9 13 takes (tp 4: 1, tp 5: 2, tp 7: 10); v10 2 takes (tp 7: 2, both also in v9).
+- **10-13 standings: dataarthur (v9) -7.49, 13 takes (matches the prediction exactly), 50th of 82.** Day top +9.01, median about -5.4.
+- 10-13 is the first day where v9 and v10 differ a lot (11 tp 4-7 picks dropped by the shrink); scored after the 10-15 refresh (labels to 22:00), complete after the 10-16 refresh. No fresh day complete yet for `confirm_fresh.py`.
 
 ## 5. What this means
 
