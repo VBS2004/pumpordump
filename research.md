@@ -1316,6 +1316,14 @@ Rules (signal metric = mean per-day AUC gain over levels 3/4/5/7, 90% day-bootst
   C1 vs v9 on the 2 complete fresh days: +7.08 [+4.00, +10.17], ahead on 2/2 (needs >= 5 days). v11 vs v10: same picks on 10-12/10-13, v11 skips v10's losing pick on 10-14; far too early. Locally v11 lacks 08-28..08-30 for 10-12..10-14 (the bot would have them).
 - v11 on the bot's current test day 10-15: **1 take** (tp 3, `3EC7gRDG`, EV 0.206, 0.006 above the margin: near-tie, so 0 is as likely on the bot). v10 2 (near-ties), v9 5 (tp 4: 5).
 
+## 4cj. Exploration (not a test): disagreement penalty and P3 gate; standings in perspective (2026-10-16)
+
+- User: "we r down to 30th place". The 10-15 place (31st) was a 0-take day. Over the 5 saved standings days (10-08, 10-09, 10-12, 10-13, 10-15), among the 53 entrants present on all of them, we are **40th, -15.79** (median -6.03, best +13.03); -15.49 of it comes from v9's 10-09 and 10-13. Top entrants take 2-24 trades a day and lose little on bad days (10-13: best ones -0.4 to -3.7 vs our -7.49). Three top entries have identical results (same public notebook).
+- `scratch32.py`, cached v9 components 09-20..10-11, on top of v10's rule. v10: 350 trades, +85.0 (tp 3 +29.0, tp 4 +3.0, tp 5 +16.2, tp 7 +36.8).
+  - A, disagreement penalty `EV - u * std(lgb, et, cb) * (k - 1.3)`: u 0.5 +45.5, u 1 +27.3, u 2 +27.2. It removes the tp 7 trades, which carry the profit. Rejected.
+  - B, P3 gate (no buy if P3 < g): g 0.25 +86.0, 0.30 +88.0, 0.35 +74.6, 0.40 +71.0. Noise. Rejected.
+- v10 earned +82.1 on 09-20..10-03 and only +2.9 on 10-04..10-11. Reach rates by week: 09-21 week was hot (3x 19.3%, 7x 5.2%, mean held outcome -0.41); October is normal (3x 15-18%, 7x 3.1-3.5%). v9's AUC by week holds (10-05 week: tp 3 0.650, tp 5 0.702, tp 7 0.718), lower at tp 3. Much of the September profit was a hot week, not lost skill.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
