@@ -1335,7 +1335,7 @@ Idea (4ce): information in columns we have never used. 13 features ("N"), all fr
 Script `scratch33.py`: bot-like folds 09-20..10-11 (22 days), 30-day window, latest tapes; both arms recomputed in the same script (v10 features vs v10 + N), v10 model and decision.
 Rule (as 4bt): N qualifies for the fresh confirmation if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3/4/5/7 is above 0 **and** pnl (v10 rule) is not worse by more than 20. Otherwise rejected.
 
-## 4cl. H2O AutoML as a fourth model family (pre-registered 2026-10-16 19:10 UTC, before running)
+## 4cl. H2O AutoML as a fourth model family (pre-registered 2026-10-16 19:02 UTC, before running)
 
 User request ("try h2o automl"). H2O is in the Kaggle image (the user's past Kaggle notebooks import it without installing), so the bot can run it; locally `h2o` 3.46.0.12 with Java 17.
 - Per level k in 3/4/5/7, per fold: `H2OAutoML(max_models=8, nfolds=3, seed=1, exclude_algos=['DeepLearning'], sort_metric='AUC')`, no time limit (H2O is reproducible only with `max_models` and without DeepLearning); binary target `max_x >= k` on v10's 79 features; P from the leader model.
