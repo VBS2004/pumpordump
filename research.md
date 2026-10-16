@@ -1324,7 +1324,7 @@ Rules (signal metric = mean per-day AUC gain over levels 3/4/5/7, 90% day-bootst
   - B, P3 gate (no buy if P3 < g): g 0.25 +86.0, 0.30 +88.0, 0.35 +74.6, 0.40 +71.0. Noise. Rejected.
 - v10 earned +82.1 on 09-20..10-03 and only +2.9 on 10-04..10-11. Reach rates by week: 09-21 week was hot (3x 19.3%, 7x 5.2%, mean held outcome -0.41); October is normal (3x 15-18%, 7x 3.1-3.5%). v9's AUC by week holds (10-05 week: tp 3 0.650, tp 5 0.702, tp 7 0.718), lower at tp 3. Much of the September profit was a hot week, not lost skill.
 
-## 4ck. New tape columns: multi-signer, tips, priority fees, failed-attempt timing, migration amount (pre-registered 2026-10-16 18:25 UTC, before running)
+## 4ck. New tape columns: multi-signer, tips, priority fees, failed-attempt timing, migration amount (pre-registered 2026-10-16 18:11 UTC, before running)
 
 Idea (4ce): information in columns we have never used. 13 features ("N"), all from rows at or before migration + 60 s of the token itself (no cross-token statistics):
 - Pool, first 60 s: `n_p_multisig` = share of trades with `num_signatures >= 2`; `n_p_gas_buy` = log1p median `provided_gas_fee` of buys.
