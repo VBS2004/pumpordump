@@ -1342,6 +1342,20 @@ User request ("try h2o automl"). H2O is in the Kaggle image (the user's past Kag
 - Arms on the same folds as 4ck (`scratch33.py` cache `cache/newcols/base_*`, 09-20..10-11, 30-day window, latest tapes): **v10** (P = mean of LightGBM, ExtraTrees, CatBoost) vs **v10 + H2O** (P = mean of the four, i.e. (3 P_v10 + P_h2o) / 4). H2O alone is reported but not a candidate. Miss model H and the decision rule are v10's.
 - Script `scratch34.py`. Rule (as 4bi for CatBoost): v10 + H2O qualifies for the fresh confirmation if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3/4/5/7 is above 0 **and** pnl (v10 rule) is not worse by more than 20. Run-time cost on the bot is recorded.
 
+## 4cm. Result of 4ck (`scratch33.py`): new tape columns not adopted (near miss)
+
+- First run crashed: local pool tapes 08-31..09-11 were old copies without `num_signatures` (`pull_day.sh` only refreshes window days). All 24 tapes 08-31..09-11 (pool and curve) re-fetched from Kaggle in place (disk unchanged); the feature cache from the stale tapes deleted. v11's 10-15 prediction re-run on the fresh tapes: identical EVs (1 take, EV 0.206).
+- Result (22 days, both arms in one script, latest tapes):
+
+| | tp 3 | tp 4 | tp 5 | tp 7 |
+|---|---|---|---|---|
+| v10 mean per-day AUC | 0.6713 | 0.6857 | 0.7011 | 0.7236 |
+| v10 + N | 0.6740 | 0.6867 | 0.7013 | 0.7237 |
+
+  Mean per-day AUC gain **+0.0010 [-0.0007, +0.0026]**, 12/22 days. Pnl (v10 rule): v10 +93.2 (341 trades), v10 + N +106.9 (355); difference +13.7 [-10.5, +41.2].
+- **Verdict: rejected** (interval includes 0; pnl alone does not count). Near miss, mostly at tp 3; may be re-tested only on fresh days (10-12 onward). `n_m_fee` is constant (0.015) and `n_m_sol` nearly so (median 84.99): no information there.
+- Baseline note: v10 on these 22 days with the latest tapes gives +93.2 (earlier cached +85.0 on older tapes).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
