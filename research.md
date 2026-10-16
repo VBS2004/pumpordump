@@ -785,7 +785,8 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-11 | v9 | not predicted | ? | not captured | -3.00 (rebuild, to 22:00) |
 | 10-12 | v9 | 3 (tp 3: 1, tp 4: 1, tp 7: 1) | **2** | **-2.00** (54th) | after 10-14 refresh (local tapes were stale, 4cc) |
 | 10-13 | v9 | 13 (tp 4: 1, tp 5: 2, tp 7: 10) | **13** | **-7.49** (50th of 82) | saved picks -1.38 on 12 labelled; rebuild with re-issued tapes -8.08 (4ch); v10 -2.00 (2 takes) |
-| 10-14 | v9 | 4 (tp 4: 1, tp 5: 2, tp 7: 1); v10 would take 1 (tp 5) | | | |
+| 10-14 | v9 | 4 (tp 4: 1, tp 5: 2, tp 7: 1); v10 would take 1 (tp 5) | ? | not captured (page moved on) | v9 -4.00 to 22:00 (4 takes, 0 hits); v10 -1.00 |
+| 10-15 | **v10** (first ranked day) | 2 (tp 3: 2; EVs 0.217 / 0.216, near-ties) | **0** | **+0.00** (31st of 89) | after 10-17 refresh |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1296,6 +1297,24 @@ Rules (signal metric = mean per-day AUC gain over levels 3/4/5/7, 90% day-bootst
 - **Bot v9 on 10-13: -7.49**, which the saved picks cannot produce (one unlabelled pick costs at most -1). Rebuilding v9 on 10-13 with today's tapes: 12 takes on the labelled tokens, **CTt9 and HVRk dropped, 6x5f (tp 7) and Fh8m (tp 4) added, -8.08**; one late pick of about +0.6 among the 53 unlabelled tokens would give the bot's -7.49. So the bot ran on tape versions we received only today. Same take count, different picks. Lesson: a matching take count does not prove matching picks while Kaggle keeps re-issuing tapes; score versions on rebuilds with the latest tapes, not on saved picks.
 - 4cf/4cg ran on tapes since re-issued for 09-27..10-07; both arms alike, conclusion unaffected.
 - Prediction for the bot on 10-14 (v9 still ranked): **4 takes** (tp 4: 1, tp 5: 2, tp 7: 1); v10 on the same day 1 (tp 5).
+
+## 4ci. Routine 10-16; C3 built as v11 (45 days); first fresh-day numbers (2026-10-16)
+
+- User decision: cap C3 at **45 days** (from test day 10-15 on, the window starts at or after 08-31, so local runs use the same tapes as the bot).
+- Refresh 10-16 (Kaggle 09:46 UTC) pulled 17:10 UTC: window 09-15..10-14, test 10-15 (504 tokens); no re-issued tapes. `pull_day.sh` now also fetches `train_archive.csv` (13,281 tokens, 08-21..09-14; labels identical to our archived ones where they overlap). Disk 4.2 GB.
+- **Standings 10-15 (v10's first ranked day): +0.00, 0 takes, 31st of 89** (top +18.20). Local v10 takes 2 at tp 3 with EV 0.217 and 0.216, both within 0.02 of the 0.2 margin: near-ties (4bk), consistent with the bot's 0. The 10-14 table was replaced before it was saved.
+- 10-14 with labels to 22:00: v9 4 takes, 0 hits, -4.00; v10 1 take, -1.00.
+- **v11 = v10 + `train_archive.csv`, `WINDOW_DAYS = 45`** (`solution_v11.py` / `solution_v11.ipynb`, sha256 `5bc8f4e7a2eb58b8...`): `load()` appends archive labels, keeps days >= test day - 45 whose two tapes are mounted; wallet tapes and records follow the training window. Notebook executed (220 s), equals the script run, static scan clean. `build_nb.py` now takes a source and output name. `rebuild_day.py` now writes a `train_archive.csv` (labels before the window), so any version can be rebuilt on a past day.
+- **Fresh days, rebuilt with the latest tapes:**
+
+| day | v9 (confirm_fresh) | v10 / C1 | v11 |
+|---|---|---|---|
+| 10-12 | -3.00 | -1.00 (1 take) | -1.00 (1 take, 42 training days locally) |
+| 10-13 | -6.08 | -1.00 (C1 on v9 components) / -2.00 (v10 rebuild) | -2.00 (2 takes, 43 days) |
+| 10-14 (to 22:00) | | -1.00 (1 take) | +0.00 (0 takes, 44 days) |
+
+  C1 vs v9 on the 2 complete fresh days: +7.08 [+4.00, +10.17], ahead on 2/2 (needs >= 5 days). v11 vs v10: same picks on 10-12/10-13, v11 skips v10's losing pick on 10-14; far too early. Locally v11 lacks 08-28..08-30 for 10-12..10-14 (the bot would have them).
+- v11 on the bot's current test day 10-15: **1 take** (tp 3, `3EC7gRDG`, EV 0.206, 0.006 above the margin: near-tie, so 0 is as likely on the bot). v10 2 (near-ties), v9 5 (tp 4: 5).
 
 ## 5. What this means
 

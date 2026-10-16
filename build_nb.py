@@ -1,8 +1,10 @@
-"""solution.py (cells marked with '# %%') -> solution.ipynb"""
-import re, nbformat
+"""solution.py (cells marked with '# %%') -> solution.ipynb.  Usage: build_nb.py [source.py [out.ipynb]]"""
+import re, sys, nbformat
 from nbformat import v4
 
-src = open('solution.py').read().replace("if __name__ == '__main__':\n    main()", "submission, TE, ev, P = main()")
+SRC = sys.argv[1] if len(sys.argv) > 1 else 'solution.py'
+OUT = sys.argv[2] if len(sys.argv) > 2 else SRC.replace('.py', '.ipynb')
+src = open(SRC).read().replace("if __name__ == '__main__':\n    main()", "submission, TE, ev, P = main()")
 cells, kind, buf = [], None, []
 def flush():
     if kind is None: return
@@ -22,5 +24,5 @@ for line in src.split('\n'):
 flush()
 nb = v4.new_notebook(cells=cells, metadata={'kernelspec': {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'},
                                             'language_info': {'name': 'python'}})
-nbformat.validate(nb); nbformat.write(nb, 'solution.ipynb')
+nbformat.validate(nb); nbformat.write(nb, OUT)
 print(len(cells), 'cells:', [c.cell_type[0] for c in cells])

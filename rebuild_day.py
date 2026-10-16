@@ -22,6 +22,8 @@ else:
     lo = (pd.Timestamp(day) - pd.Timedelta(days=30)).strftime('%Y-%m-%d')
     tr, src = L[(L.day >= lo) & (L.mt <= start - 7200)][['mint', 'mt', 'max_x', 'final_x']], 'rebuilt from labels'
 tr.to_csv(f'{SPD}/train.csv', index=False)
+# train_archive.csv as Kaggle ships it: every labelled token before the window (local labels start 08-31)
+L[L.mt < tr.mt.min()][['mint', 'mt', 'max_x', 'final_x']].to_csv(f'{SPD}/train_archive.csv', index=False)
 te = L[L.day == day][['mint', 'mt']].sort_values('mt', kind='stable')
 te.to_csv(f'{SPD}/test.csv', index=False)
 te[['mint']].assign(tp=0.0).to_csv(f'{SPD}/sample_submission.csv', index=False)
