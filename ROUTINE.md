@@ -23,12 +23,13 @@ The page shows only the latest test day; a day not saved is lost.
 ## 3. Score and predict
 
 ```bash
-.venv/bin/python daily_compare.py v9 v10    # scores saved runs/sub_<v>_<day>.csv on labels; predicts the current test day
+.venv/bin/python daily_compare.py v9 v10 v11   # scores saved runs/sub_<v>_<day>.csv on labels; predicts the current test day
 .venv/bin/python confirm_fresh.py           # fresh-day scoreboard (10-12+): v9 vs registered candidates (C1 = v10's rule)
 ```
 
 - The prediction for the ranked version is the take count to compare with the bot's row for that test day.
 - The newest labelled day stops at 22:00 UTC (2-hour embargo); it is complete one refresh later.
+- Saved picks go stale when Kaggle re-issues tapes after they were made (4ch): if the pull re-fetched tapes, score fresh days with rebuilds (v10 vs v11 on each fresh day: `rebuild_day.py solution.py <day>` and `solution_v11.py`).
 - To score a version on a past day without saved picks: `.venv/bin/python rebuild_day.py <version .py> <YYYY-MM-DD> <scratch dir>`.
 
 ## 4. Log
