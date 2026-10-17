@@ -45,7 +45,7 @@ def fold(day):
     return trn, val
 
 
-h2o.init(nthreads=8, max_mem_size='6G')
+h2o.init(nthreads=8, max_mem_size='4G')
 h2o.no_progress()
 days = sorted(d for d in A.day.unique() if d >= FIRST)
 for day in days:
@@ -57,9 +57,10 @@ for day in days:
     o = pd.DataFrame({'day': day, 'mint': val.mint.values})
     Xt, Xv = trn[COLS].astype(float), val[COLS].astype(float)
     for k in LEVELS:
-        ht = h2o.H2OFrame(Xt.assign(y=(trn.max_x.values >= k).astype(int)))
-        ht['y'] = ht['y'].asfactor()
-        hv = h2o.H2OFrame(Xv)
+        num = {c: 'numeric' for c in COLS}                                   # never let H2O guess a feature is categorical
+        ht = h2o.H2OFrame(Xt.assign(y=(trn.max_x.values >= k).astype(int)), column_types={**num, 'y': 'numeric'})
+        ht['y'] = ht['y'].asfactor()                                         # levels '0'/'1' -> probability column 'p1'
+        hv = h2o.H2OFrame(Xv, column_types=num)
         aml = H2OAutoML(max_models=8, nfolds=3, seed=1, exclude_algos=['DeepLearning'], sort_metric='AUC', verbosity=None)
         aml.train(x=COLS, y='y', training_frame=ht)
         o[f'h{k}'] = aml.leader.predict(hv).as_data_frame()['p1'].values

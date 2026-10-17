@@ -31,6 +31,8 @@ spec = importlib.util.spec_from_file_location('ver', ver_path)
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 m.DATA = SPD
+if os.environ.get("NOCB"):
+    m.CatBoostClassifier = None                           # simulate an image without catboost (bot check)
 sub, TE, ev, P = m.main(out=f'{SPD}/sub.csv')
 b = sub[sub.tp > 0].merge(L, on='mint')
 pnl = np.where(b.max_x >= b.tp, b.tp - 1.3, np.maximum(b.final_x - 1.3, -1.0))

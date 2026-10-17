@@ -12,7 +12,7 @@ dl() { for w in 0 20 60 120; do sleep $w; $K competitions download -c $C -f "$1"
 remote_ts=$($K competitions files $C --page-size 200 | awk '$1=="train.csv"{print $3" "$4}')
 echo "Kaggle train.csv created: $remote_ts"
 
-for f in train.csv test.csv train_archive.csv sample_submission.csv pumpfun_token_creation.csv pfamm_migrations.csv; do
+for f in train.csv test.csv train_archive.csv sample_submission.csv pumpfun_token_creation.csv pfamm_migrations.csv ranking_history.csv; do
   dl "$f"
 done
 for z in data/*.zip; do [ -f "$z" ] && unzip -o -q "$z" -d data && rm "$z"; done

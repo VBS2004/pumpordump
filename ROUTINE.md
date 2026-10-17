@@ -18,7 +18,7 @@ If a day was missed, just pull today's: the window covers the gap. The archive t
 .venv/bin/python fetch_standings.py     # writes standings/<test day>.md, prints our row
 ```
 
-The page shows only the latest test day; a day not saved is lost.
+The page shows only the latest test day. Missed days are in `data/ranking_history.csv` (pulled with the data, one day behind). To see the exact submission the bot scored, the user sends `/takes YYYY-MM-DD`; compare with `bot_vs_local.py` (files in `data/bot_takes/`).
 
 ## 3. Score and predict
 

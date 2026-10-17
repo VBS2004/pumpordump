@@ -1,6 +1,6 @@
 # Current state (handoff)
 
-Last updated: 2026-10-16 (~17:45 UTC, 23:15 IST). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4cb, in order; the newest work is at 4am onward).
+Last updated: 2026-10-17 (~21:30 UTC, 03:00 IST 10-18). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4cb, in order; the newest work is at 4am onward).
 
 ## 1. Competition and scoring
 
@@ -10,13 +10,14 @@ Last updated: 2026-10-16 (~17:45 UTC, 23:15 IST). Read this first after a contex
 - Standings page = one test day's PnL, rewritten once a day after the rotation (usually 10:40-15:20 UTC). The page shows only the latest day: save it daily with `fetch_standings.py` (tables in `standings/`). Standings name **dataarthur** (Kaggle user VBS2004); linked, prize-eligible.
 - The user uploads notebooks from their phone; Claude sends `solution.ipynb` with SendUserFile and predicts the bot's trial take count before each upload.
 
-## 2. Bot status (as of 10-15)
+## 2. Bot status (as of 10-16)
 
 - **Ranked: v10** (`/use v10` sent 10-15; first ranked test day 10-15; v9 ranked through 10-14). v10 trial on 10-12: -1.00, 1 take (local now 1 too, 4cd).
 - **Local tapes were stale** (4cc); fixed: `pull_day.sh` re-fetches any window tape whose size differs. After the re-fetch, v10 on 10-12 gives 1 take, as the bot (4cd). Re-issues keep happening (10-07, 10-08 again on 10-14), so always pull with `pull_day.sh`.
 - Bot daily record (test day: version, takes, score, place):
-  10-03 v2 7 -7.00 (30/34) · 10-04 v6 2 -2.00 (33/42) · 10-05 v6 2 +0.65 (14/47) · 10-06 v7 5 +1.40 (21) · 10-07 v7 not captured · 10-08 v7 5 +1.70 (13/56) · 10-09 v9 8 -8.00 (60) · 10-10, 10-11 v9 not captured (local: +5.10, -3.00) · 10-12 v9 2 -2.00 (54) · 10-13 v9 13 -7.49 (50/82; predicted 13 but picks differed: the bot had newer tapes, 4ch; v10 local -2.00) · 10-14 v9 not captured (local -4.00 to 22:00) · 10-15 **v10** 0 +0.00 (31/89; local 2 near-ties).
-- Bot vs local: take counts usually match exactly; they can differ when a decision sits within numeric noise of a tie (buy threshold 0.2, or two tp levels with nearly equal EV). Verified twice by reconstructing the bot's score from labels (4bk). Not a logic difference.
+  10-03 v2 7 -7.00 (30/34) · 10-04 v6 2 -2.00 (33/42) · 10-05 v6 2 +0.65 (14/47) · 10-06 v7 5 +1.40 (21) · 10-07 v7 6 -6.00 (47/55) · 10-08 v7 5 +1.70 (13/56) · 10-09 v9 8 -8.00 (60) · 10-10 v9 4 +6.10 (10/65) · 10-11 v9 2 +2.70 (24/66) · 10-12 v9 2 -2.00 (54) · 10-13 v9 13 -7.49 (50/82) · 10-14 v9 4 -4.00 (69/83) · 10-15 **v10** 0 +0.00 (31/89; local 2 near-ties) · 10-16 v10 0 +0.00 (37/92; local 1, EV 0.228).
+- **`ranking_history.csv`** (in the Kaggle data, one day behind the page) has every day's table: days are no longer lost. **`/takes YYYY-MM-DD`** in the bot returns the exact scored submission; token-level check (4cn): the bot runs the same model incl. CatBoost; differences are edge tokens. Every version placed in the real standings 10-04..10-15 (4cn): v10 +3.60 / v11 +3.20 (12th of 42), v9 -25.25 (35th), actual record -16.94 (30th); leader +101.61.
+- Bot vs local: take counts usually match; they can differ when a decision sits within numeric noise of a tie (buy threshold 0.2, or two tp levels with nearly equal EV). Verified twice by reconstructing the bot's score from labels (4bk). Not a logic difference.
 - The bot status line "Trial score on that test day: ..." shows the stored upload trial of the ranked version, not a daily score.
 
 ## 3. Version history (short; details in research.md)

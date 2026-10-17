@@ -778,15 +778,16 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-04 (v7 trial) | trial only | 2 (tp 5: 1, tp 7: 1) | 2 | +2.70 (trial) | after 10-06 refresh |
 | 10-05 | v6 | 2 (tp 7: 2) | **2** | **+0.65** (14th) | after 10-07 refresh |
 | 10-06 | v7 (pinned) | 5 (tp 3: 1, tp 4: 1, tp 7: 3) | **5** | **+1.40** (21st) | +4.40 (tp near-tie flip, 4bk) |
-| 10-07 | v7 | not predicted (session down) | ? | not captured | |
+| 10-07 | v7 | not predicted (session down) | **6** | **-6.00** (47th of 55; from `ranking_history.csv`) | rebuild v7 -3.30 (8 takes) |
 | 10-08 | v7 | 5 (tp 5: 1, tp 7: 4) | **5** | **+1.70** (13th of 56) | |
 | 10-09 | **v9** (`/use v9`) | not predicted (session down); rebuild to 22:00: 5 | **8** | **-8.00** (60th) | -5.00 to 22:00 |
-| 10-10 | v9 | 4 (tp 3: 2, tp 4: 1, tp 5: 1) | ? | not captured | +5.10 (3 hits) |
-| 10-11 | v9 | not predicted | ? | not captured | -3.00 (rebuild, to 22:00) |
+| 10-10 | v9 | 4 (tp 3: 2, tp 4: 1, tp 5: 1) | **4** | **+6.10** (10th of 65; history) | +5.10 (3 hits); rebuild +2.40 (3 takes, 1 shared with the bot) |
+| 10-11 | v9 | not predicted | **2** | **+2.70** (24th of 66; history) | rebuild +1.70 (3 takes; both bot picks shared, same tp) |
 | 10-12 | v9 | 3 (tp 3: 1, tp 4: 1, tp 7: 1) | **2** | **-2.00** (54th) | after 10-14 refresh (local tapes were stale, 4cc) |
 | 10-13 | v9 | 13 (tp 4: 1, tp 5: 2, tp 7: 10) | **13** | **-7.49** (50th of 82) | saved picks -1.38 on 12 labelled; rebuild with re-issued tapes -8.08 (4ch); v10 -2.00 (2 takes) |
-| 10-14 | v9 | 4 (tp 4: 1, tp 5: 2, tp 7: 1); v10 would take 1 (tp 5) | ? | not captured (page moved on) | v9 -4.00 to 22:00 (4 takes, 0 hits); v10 -1.00 |
-| 10-15 | **v10** (first ranked day) | 2 (tp 3: 2; EVs 0.217 / 0.216, near-ties) | **0** | **+0.00** (31st of 89) | after 10-17 refresh |
+| 10-14 | v9 | 4 (tp 4: 1, tp 5: 2, tp 7: 1); v10 would take 1 (tp 5) | **4** | **-4.00** (69th of 83; history) | v9 -4.00 (4 takes, 0 hits; all 4 bot picks shared); v10 -1.00 |
+| 10-15 | **v10** (first ranked day) | 2 (tp 3: 2; EVs 0.217 / 0.216, near-ties) | **0** | **+0.00** (31st of 89) | saved picks +0.70 (2 takes, 1 hit, to 22:00); v11 +1.70 |
+| 10-16 | v10 | 1 (tp 3; EV 0.228) | **0** | **+0.00** (37th of 92) | after 10-18 refresh |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1355,6 +1356,28 @@ User request ("try h2o automl"). H2O is in the Kaggle image (the user's past Kag
   Mean per-day AUC gain **+0.0010 [-0.0007, +0.0026]**, 12/22 days. Pnl (v10 rule): v10 +93.2 (341 trades), v10 + N +106.9 (355); difference +13.7 [-10.5, +41.2].
 - **Verdict: rejected** (interval includes 0; pnl alone does not count). Near miss, mostly at tp 3; may be re-tested only on fresh days (10-12 onward). `n_m_fee` is constant (0.015) and `n_m_sol` nearly so (median 84.99): no information there.
 - Baseline note: v10 on these 22 days with the latest tapes gives +93.2 (earlier cached +85.0 on older tapes).
+
+## 4cn. Routine 10-17; `ranking_history.csv` and `/takes`; bot vs local check; every version placed in the real standings (2026-10-17/18)
+
+- Refresh 10-17 (Kaggle 15:56 UTC) pulled 18:55 UTC: window 09-16..10-15, test 10-16 (527 tokens); no re-issued tapes. Disk 2.8 GB.
+- **Standings 10-16: v10 +0.00, 0 takes, 37th of 92** (34 positive, 14 zero, 44 negative). Local v10 on the same input takes 1 (tp 3, `edWxH37c`, EV 0.228).
+- 10-15 with labels to 22:00: v9 5 takes -1.57; v10 saved picks 2 takes +0.70; v11 1 take +1.70. `confirm_fresh.py` (10-12..10-14 complete): C1 vs v9 **+10.08 [+7.00, +13.17]**, ahead 3/3 (needs >= 5).
+- Predictions for test day 10-16: v9 3 takes (tp 4/5/7), v10 1 (tp 3), v11 1 (same token).
+- **New on the competition pages (added ~10-15):** (1) `ranking_history.csv` in the data = the standings table for every test day, one day behind the page (fills the days we missed: 10-07 v7 -6.00, 10-10 v9 +6.10, 10-11 v9 +2.70, 10-14 v9 -4.00); (2) bot command `/takes YYYY-MM-DD` returns the exact `submission.csv` scored that day (`/chart` draws it). Bot environment per the pages: Kaggle CPU image pinned at `v170` (4 CPUs, 31 GB, 1 h); its requirements include catboost (and h2o).
+- **Bot vs local, token level** (`bot_vs_local.py`; `/takes` in `data/bot_takes/`, not committed). Hypothesis "CatBoost not running on the bot" (no-CatBoost rebuilds matched 10-15/10-16 with 0 takes and 10-11's two tokens): **rejected**. With CatBoost, local matches the bot on the v9 days: 10-09 5 of the bot's 8, 10-11 2/2, 10-13 11/13 (10 same tp), 10-14 4/4 (3 same tp); without CatBoost local takes 0-3 per day (10-10: 0 vs the bot's 4; 10-13: 3 vs 13). Dropping a family just lowers EVs, so it "matched" on the 0-take days. The remaining differences are edge tokens (EV within ~0.03 of 0.2, or close tp levels) plus tapes re-issued after the bot's run; they go both ways (10-09 the bot took 3 more, 10-15/16 fewer). `rebuild_day.py` gained `NOCB=1` for this check.
+- **Every kept version rebuilt on every standings day 10-04..10-15** (`allver.sh`, `place_versions.py`; latest tapes, archived training window when we have it), placed among the real entrants of that day:
+
+| version | 12-day pnl | place among the 41 entrants present on all 12 days (+ us) |
+|---|---|---|
+| v6 | -12.28 | 28th |
+| v7 | -7.99 | 25th |
+| v8 | -4.26 | 18th |
+| v9 | -25.25 | 35th |
+| v10 | +3.60 | 12th |
+| v11 | +3.20 | 12th |
+| actual bot record (v6/v7/v9/v10) | -16.94 | 30th |
+
+  Best of the 41: +101.61, median -6.62. Over all days in the history the leader `quantative` has +132.88 in 17 days. Per day v10 places 8th-52nd; v9's losses on 10-07..10-14 (13-take days) explain most of our deficit. v10 and v11 are close (same picks most days); neither is near the top.
 
 ## 5. What this means
 
