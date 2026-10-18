@@ -1386,6 +1386,21 @@ User request ("try h2o automl"). H2O is in the Kaggle image (the user's past Kag
 - **v10 + H2O vs v10: AUC gain -0.0002, 90% [-0.0012, +0.0007]**, 10/22 days. Pnl (v10 rule) +92.4 vs +93.2, difference -0.8 [-20.7, +19.5].
 - **Rule failed: not adopted.** H2O alone is weaker than v10 at every level; as a fourth member it adds nothing. Cost would also be large: 94-316 s per fold for four AutoML runs (vs ~160 s for all of v10).
 
+## 4cp. Ensembling the existing model outputs: logit mean, all members, walk-forward stacking, bagged ridge-logistic (pre-registered 2026-10-18 03:30 UTC, before running)
+
+User request ("try some complex ensembling, bagging ridge ... or ensembling existing model results"). All arms change only P; the decision layer is v10's (shrink P_k for k >= 4 by 0.3 toward base_k, non-increasing in k, miss model H, EV > 0.2).
+- Inputs (per token, out-of-fold, 09-20..10-11, 22 bot-like folds): `cache/oof_components_0920_1011.parquet` (lgb = 10 LightGBM seeds, et = ExtraTrees, cb0/cb1/cb2 = CatBoost seeds 0/1/2, cbL = CatBoost 1500 it), `cache/oof_v9_PH_0920_1011.parquet` (H, base), `cache/h2o/` (H2O leader, 4co), and a new family **ridge** = bagged L2 logistic regression (25 bags: bootstrap rows, 70% of columns; signed-log inputs, training-median fill, standardized; C = 0.1) fitted per fold on the v10 features (`scratch33` folds, latest tapes), cached in `cache/ridge/`.
+- Arms:
+  - **B0** v10: P = mean(lgb, et, cb0).
+  - **E1** logit mean of (lgb, et, cb0).
+  - **E2** equal mean of all members: lgb, et, cb0, cb1, cb2, cbL, h2o.
+  - **E3** (lgb, et, cb0, ridge) equal mean (ridge as fourth family).
+  - **E4** walk-forward stacker per level: logistic regression (C = 1) on the logits of lgb, et, cb0, h2o, ridge, fitted on every earlier fold's out-of-fold tokens with mt <= test-day start - 7200.
+  - **E5** cross-level stacker: as E4 but each level's stacker sees all four levels' logits of the five members (20 inputs).
+- Evaluation days **09-27..10-11** (15 days; 09-20..09-26 only warm up the stackers); all arms scored on the same tokens.
+- Rule (as 4bi/4cl): an arm qualifies for the fresh-day confirmation (10-12 onward) if the 90% day-bootstrap interval of its mean per-day AUC gain over levels 3/4/5/7 vs B0 is above 0 **and** its pnl is not worse than B0's by more than 20. Six arms are tested, so at most one goes forward (largest AUC gain among those that qualify), and a qualifier is only a candidate until the fresh days confirm it.
+- Script `scratch35.py`.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
