@@ -1432,6 +1432,14 @@ User decision after 4cr. Two parts; models and features unchanged.
 - **Part 1, fresh-day candidates** (`confirm_fresh.py`, v9 components + v10 shrink, judged against C1 = v10 on fresh days **from 10-16 on**; 10-12..10-15 secondary only): **C5** margin 0.1, **C6** margin 0.15 (everything else v10). Rule: a margin candidate replaces v10 only if, over >= 5 fresh days from 10-16, its pnl beats C1 with the 90% day-bootstrap interval of the difference above 0. At most one of C5/C6 (the larger gain) goes forward.
 - **Part 2, level 10 under the shrink** (`scratch36.py`): per bot-like fold 09-20..10-11 (scratch33 folds, latest tapes), fit P10 with `solution.fit_level` (LightGBM 10 seeds + ExtraTrees + CatBoost), H10 with `fit_miss`, base10 = training share with max_x >= 10; levels 3/4/5/7 from the cached v10 run on the same folds (`cache/newcols/base_*`). Arms: **B0** v10 (levels 3/4/5/7) vs **L10** (levels 3/4/5/7/10; shrink 0.7 toward base for every k >= 4 including 10; P non-increasing; margin 0.2). Rule (as 4bq): L10 qualifies for the fresh confirmation if its pnl beats B0 on **both** 09-20..10-03 and 10-04..10-11 **and** the 90% day-bootstrap interval of the 22-day pnl difference is above 0. Reported too: AUC of P10, tp 10 trades, their hit rate vs predicted (the winner's-curse ratio that sank level 10 in v1, 0.62).
 
+## 4ct. Result of 4cs part 2 (`scratch36.py`): level 10 under the shrink does not qualify (2026-10-18)
+
+- 22 folds 09-20..10-11 (15,136 tokens; reach-10 rate 2.2%). P10 AUC: pooled 0.7264, mean per day 0.7396.
+- B0 v10: 341 trades (tp 3: 283, 4: 7, 5: 8, 7: 43), hit 0.370, pnl +85.9 / +7.3 / **+93.2**.
+- L10: 346 trades (tp 3: 283, 4: 7, 5: 8, 7: 12, **10: 36**), hit 0.358, pnl +87.5 / +5.3 / **+92.8**. tp 10 trades: 6 hits of 36, predicted (shrunk) P10 0.185, **realised/predicted 0.90** (v1 without the shrink: 0.62), pnl +31.1.
+- **L10 - B0: -0.4, 90% [-8.0, +9.8]**; old +1.6, fresh -2.0 (fails "beats B0 on both sets" and the interval). Not adopted.
+- Reading: the shrink fixes level 10's calibration, but level 10 only takes over trades that v10 already makes at tp 7 (31 of 43 tp 7 picks move to tp 10, same tokens); it finds no new tokens, so the pnl is a reshuffle of the same bets.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
