@@ -1438,7 +1438,7 @@ User decision after 4cr. Two parts; models and features unchanged.
 - B0 v10: 341 trades (tp 3: 283, 4: 7, 5: 8, 7: 43), hit 0.370, pnl +85.9 / +7.3 / **+93.2**.
 - L10: 346 trades (tp 3: 283, 4: 7, 5: 8, 7: 12, **10: 36**), hit 0.358, pnl +87.5 / +5.3 / **+92.8**. tp 10 trades: 6 hits of 36, predicted (shrunk) P10 0.185, **realised/predicted 0.90** (v1 without the shrink: 0.62), pnl +31.1.
 - **L10 - B0: -0.4, 90% [-8.0, +9.8]**; old +1.6, fresh -2.0 (fails "beats B0 on both sets" and the interval). Not adopted.
-- Reading: the shrink fixes level 10's calibration, but level 10 only takes over trades that v10 already makes at tp 7 (31 of 43 tp 7 picks move to tp 10, same tokens); it finds no new tokens, so the pnl is a reshuffle of the same bets.
+- Reading: the shrink fixes level 10's calibration, but level 10 mostly takes over trades v10 already makes at tp 7 (tp 7 picks fall from 43 to 12, tp 10 has 36, total trades rise by only 5); it finds almost no new tokens, so the pnl is a reshuffle of the same bets.
 
 ## 5. What this means
 
