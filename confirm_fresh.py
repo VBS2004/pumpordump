@@ -79,9 +79,9 @@ base = R[[f'base{k}' for k in LEVELS]].values
 v9P = np.column_stack([(R[f'lgb{k}'] + R[f'et{k}'] + R[f'cb0_{k}']) / 3 for k in LEVELS])
 
 
-def tp_of(Pk):
+def tp_of(Pk, margin=S.MARGIN):
     Pm = np.minimum.accumulate(Pk, axis=1)
-    return S.decide(Pm * (lv - 1 - COST) + (1 - Pm) * Hk)
+    return S.decide(Pm * (lv - 1 - COST) + (1 - Pm) * Hk, margin=margin)
 
 
 shr = v9P.copy()
@@ -90,7 +90,9 @@ lg = lambda p: np.log(np.clip(p, 1e-5, 1 - 1e-5) / (1 - np.clip(p, 1e-5, 1 - 1e-
 lm = np.column_stack([1 / (1 + np.exp(-(lg(R[f'lgb{k}']) + lg(R[f'et{k}']) + lg(R[f'cb0_{k}'])) / 3)) for k in LEVELS])
 lm[:, 1:] = 0.7 * lm[:, 1:] + 0.3 * base[:, 1:]
 CANDIDATES = {'C1 shrink k>=4 (4bs)': tp_of(shr),           # add only candidates registered in research.md before their days' labels
-              'C4 logit mean + shrink (4cq; counts from 10-16)': tp_of(lm)}
+              'C4 logit mean + shrink (4cq; counts from 10-16)': tp_of(lm),
+              'C5 margin 0.1 (4cs; counts from 10-16)': tp_of(shr, 0.1),
+              'C6 margin 0.15 (4cs; counts from 10-16)': tp_of(shr, 0.15)}
 days = R.day.values
 ud = sorted(set(days))
 v9_tp = tp_of(v9P)
