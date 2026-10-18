@@ -1401,6 +1401,23 @@ User request ("try some complex ensembling, bagging ridge ... or ensembling exis
 - Rule (as 4bi/4cl): an arm qualifies for the fresh-day confirmation (10-12 onward) if the 90% day-bootstrap interval of its mean per-day AUC gain over levels 3/4/5/7 vs B0 is above 0 **and** its pnl is not worse than B0's by more than 20. Six arms are tested, so at most one goes forward (largest AUC gain among those that qualify), and a qualifier is only a candidate until the fresh days confirm it.
 - Script `scratch35.py`.
 
+## 4cq. Result of 4cp (`scratch35.py`): only the logit mean qualifies, by a hair (2026-10-18)
+
+Member AUCs over 09-20..10-11 (pooled): lgb 0.668/0.677/0.690/0.708, et 0.663/0.673/0.689/0.708, cb0 0.665/0.679/0.692/0.721, cb1/cb2/cbL similar or lower, h2o 0.667/0.677/0.691/0.704, **ridge 0.649/0.659/0.672/0.686** (weakest). Evaluation 09-27..10-11 (15 days, 10,441 tokens), v10's decision layer:
+
+| arm | mean per-day AUC 3/4/5/7 | trades | pnl | AUC gain vs B0 [90%] | pnl diff [90%] |
+|---|---|---|---|---|---|
+| B0 v10 | 0.6609 / 0.6883 / 0.7139 / 0.7403 | 133 | +6.8 | | |
+| E1 logit mean | 0.6608 / 0.6888 / 0.7145 / 0.7413 | 125 | +2.7 | **+0.0005 [+0.0002, +0.0008]** (12/15) | -4.1 [-13.2, +4.3] |
+| E2 mean of 7 | 0.6608 / 0.6888 / 0.7133 / 0.7405 | 190 | -6.7 | +0.0000 [-0.0016, +0.0016] | -13.5 [-34.0, +5.8] |
+| E3 + ridge | 0.6621 / 0.6879 / 0.7120 / 0.7350 | 109 | +9.2 | -0.0016 [-0.0031, +0.0002] | +2.4 [-15.5, +19.5] |
+| E4 stack | 0.6568 / 0.6835 / 0.7094 / 0.7395 | 63 | +6.1 | -0.0035 [-0.0062, -0.0007] | -0.7 [-20.2, +15.8] |
+| E5 cross-level stack | 0.6578 / 0.6884 / 0.7127 / 0.7376 | 68 | +1.6 | -0.0017 [-0.0082, +0.0048] | -5.3 [-20.6, +10.2] |
+
+- **E1 passes the rule** (interval above 0, pnl within 20) and is the only qualifier, so it is the one candidate for the fresh confirmation. The gain is very small (+0.0005, a tenth of CatBoost's +0.0045) and its pnl here is lower; expectation: practically v10.
+- Stackers lose AUC: 7-21 days of out-of-fold tokens are too few to learn weights better than equal ones, and the members are highly correlated. More members (E2) add trades without signal. Ridge is too weak to help as an equal member.
+- Fresh days 10-12..10-15 were not used for E1, but their labels arrived before this registration; per 4bs, E1's confirmation counts days from **10-16** on (10-12..10-15 reported as secondary).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
