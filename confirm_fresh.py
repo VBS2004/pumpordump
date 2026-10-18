@@ -86,7 +86,11 @@ def tp_of(Pk):
 
 shr = v9P.copy()
 shr[:, 1:] = 0.7 * v9P[:, 1:] + 0.3 * base[:, 1:]
-CANDIDATES = {'C1 shrink k>=4 (4bs)': tp_of(shr)}          # add only candidates registered in research.md before their days' labels
+lg = lambda p: np.log(np.clip(p, 1e-5, 1 - 1e-5) / (1 - np.clip(p, 1e-5, 1 - 1e-5)))
+lm = np.column_stack([1 / (1 + np.exp(-(lg(R[f'lgb{k}']) + lg(R[f'et{k}']) + lg(R[f'cb0_{k}'])) / 3)) for k in LEVELS])
+lm[:, 1:] = 0.7 * lm[:, 1:] + 0.3 * base[:, 1:]
+CANDIDATES = {'C1 shrink k>=4 (4bs)': tp_of(shr),           # add only candidates registered in research.md before their days' labels
+              'C4 logit mean + shrink (4cq; counts from 10-16)': tp_of(lm)}
 days = R.day.values
 ud = sorted(set(days))
 v9_tp = tp_of(v9P)
@@ -99,4 +103,9 @@ for n, tp in CANDIDATES.items():
     boot = [diff[rng.integers(0, len(diff), len(diff))].sum() for _ in range(2000)]
     print(f'{n}: {int((tp > 0).sum())} trades, pnl {dd.sum():+.2f} | vs v9 {diff.sum():+.2f} [{np.percentile(boot, 5):+.2f}, {np.percentile(boot, 95):+.2f}] '
           f'| ahead on {(diff > 0).sum()} of {(diff != 0).sum()} differing days')
+    if not n.startswith('C1'):                                                # later candidates are judged against C1 (= v10)
+        c1 = pd.Series(S.pnl(CANDIDATES['C1 shrink k>=4 (4bs)'], R.max_x.values, R.final_x.values)).groupby(days).sum()
+        dc = (dd - c1)[dd.index >= '2026-10-16']
+        print(f'   vs C1 (v10) on days from 10-16: {dc.sum():+.2f} over {len(dc)} days, ahead on {(dc > 0).sum()} of {(dc != 0).sum()} differing'
+              f' | secondary 10-12..10-15: {(dd - c1)[dd.index < "2026-10-16"].sum():+.2f}')
 print(pd.DataFrame({'v9': v9_day, **{n: pd.Series(S.pnl(tp, R.max_x.values, R.final_x.values)).groupby(days).sum() for n, tp in CANDIDATES.items()}}).round(2).T.to_string())
