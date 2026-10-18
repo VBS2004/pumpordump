@@ -1418,6 +1418,14 @@ Member AUCs over 09-20..10-11 (pooled): lgb 0.668/0.677/0.690/0.708, et 0.663/0.
 - Stackers lose AUC: 7-21 days of out-of-fold tokens are too few to learn weights better than equal ones, and the members are highly correlated. More members (E2) add trades without signal. Ridge is too weak to help as an equal member.
 - Fresh days 10-12..10-15 were not used for E1, but their labels arrived before this registration; per 4bs, E1's confirmation counts days from **10-16** on (10-12..10-15 reported as secondary).
 
+## 4cr. Exploration (not a test): how the top entrants trade (`ranking_history.csv`), and v10's EV bands by period (2026-10-18)
+
+- 63 entrants with >= 7 scored days. Top by pnl per day: quantative +7.82/day (31.7 takes/day, +0.25 per take, worst -37.4, best +55.6), wukiwi +5.00 (10.2/day, +0.49/take), lukinalexey +4.25 (10.0, +0.42), zabojeb +4.04 (16.4, +0.25), anon-c4eb00 +3.62 (17.4, +0.21), emoslut +2.45 (9.9, +0.25). **Us: -1.84/day (4.6 takes/day, -0.40/take), 45th of 63.**
+- Volume alone does not win: across entrants, pnl/day vs takes/day correlation -0.40 (vs pnl/take +0.62); by takes quartile the median pnl/day is -0.71, -0.12, -0.68, -2.14 and the worst day deepens (-4.9 to -21.9). The winners trade 10-30 a day *and* earn +0.2-0.5 per take; big single-day scores come from a few high multiples (wukiwi 10-10 +8.7 on 1 take).
+- Day effects are shared: 10-13 was bad for everyone (median -5.72; top entrants -15 to -37); 10-15 was good for the top (+12.8 to +18.2) while v10 took nothing. Top entrants do not trade less on bad days (takes vs day median pnl: -0.18 to -0.73).
+- v10's best-level EV by period (out-of-fold, v10 rule), tokens/day with EV > 0.2: **23.4 in 09-20..10-03, 2.7 in 10-04..10-11, 0.6 in 10-12..10-14**: after the hot week the model stopped finding trades. Realized pnl per token in the bands just below the margin: 0.1-0.2: -0.11 (hot period), +0.25 (10-04..10-11), -0.26 (10-12..10-14, 4 tokens/day); 0.05-0.1: +0.18, +0.03, -0.10. Calibration is roughly right on average; lowering the margin adds trades with about zero mean over all periods (sum of the 0.1-0.2 band over all 25 days: -5.4).
+- Reading: the gap to the top is in ranking skill (they find ~10-30 positive-EV tokens a day; we find ~1), not in the threshold. A lower margin would match their volume but not their edge. Ideas that are consistent with this and still untested on fresh days: margin 0.1/0.15 (rejected earlier on September-era days, STATE section 7; never seen on 10-16+), and high multiples (level 10 was rejected earlier; winners' big days come from them).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
