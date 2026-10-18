@@ -1379,6 +1379,13 @@ User request ("try h2o automl"). H2O is in the Kaggle image (the user's past Kag
 
   Best of the 41: +101.61, median -6.62. Over all days in the history the leader `quantative` has +132.88 in 17 days. Per day v10 places 8th-52nd; v9's losses on 10-07..10-14 (13-take days) explain most of our deficit. v10 and v11 are close (same picks most days); neither is near the top.
 
+## 4co. Result of 4cl (`scratch34.py`): H2O AutoML rejected (2026-10-17)
+
+- 22 folds 09-20..10-11 (run stopped once by the host for low memory after 19 days; resumed from the per-day cache with `max_mem_size` 4G). Leader at every level and day: StackedEnsemble.
+- Mean per-day AUC (v10 / v10 + H2O / H2O alone): tp 3 0.6713 / 0.6721 / 0.6678; tp 4 0.6857 / 0.6859 / 0.6801; tp 5 0.7011 / 0.7014 / 0.6952; tp 7 0.7236 / 0.7214 / 0.7075.
+- **v10 + H2O vs v10: AUC gain -0.0002, 90% [-0.0012, +0.0007]**, 10/22 days. Pnl (v10 rule) +92.4 vs +93.2, difference -0.8 [-20.7, +19.5].
+- **Rule failed: not adopted.** H2O alone is weaker than v10 at every level; as a fourth member it adds nothing. Cost would also be large: 94-316 s per fold for four AutoML runs (vs ~160 s for all of v10).
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
