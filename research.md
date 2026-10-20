@@ -787,7 +787,9 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-13 | v9 | 13 (tp 4: 1, tp 5: 2, tp 7: 10) | **13** | **-7.49** (50th of 82) | saved picks -1.38 on 12 labelled; rebuild with re-issued tapes -8.08 (4ch); v10 -2.00 (2 takes) |
 | 10-14 | v9 | 4 (tp 4: 1, tp 5: 2, tp 7: 1); v10 would take 1 (tp 5) | **4** | **-4.00** (69th of 83; history) | v9 -4.00 (4 takes, 0 hits; all 4 bot picks shared); v10 -1.00 |
 | 10-15 | **v10** (first ranked day) | 2 (tp 3: 2; EVs 0.217 / 0.216, near-ties) | **0** | **+0.00** (31st of 89) | saved picks +0.70 (2 takes, 1 hit, to 22:00); v11 +1.70 |
-| 10-16 | v10 | 1 (tp 3; EV 0.228) | **0** | **+0.00** (37th of 92) | after 10-18 refresh |
+| 10-16 | v10 | 1 (tp 3; EV 0.228) | **0** | **+0.00** (37th of 92) | saved pick hit: +1.70 (the bot's run had it just under 0.2) |
+| 10-17 | v10 | not predicted (session down) | **1** | **-1.00** (50th of 98; history) | |
+| 10-18 | v10 | 0 | **0** | **+0.00** (26th of 101; 18 > 0, 31 = 0, 52 < 0) | after 10-20 refresh |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1439,6 +1441,14 @@ User decision after 4cr. Two parts; models and features unchanged.
 - L10: 346 trades (tp 3: 283, 4: 7, 5: 8, 7: 12, **10: 36**), hit 0.358, pnl +87.5 / +5.3 / **+92.8**. tp 10 trades: 6 hits of 36, predicted (shrunk) P10 0.185, **realised/predicted 0.90** (v1 without the shrink: 0.62), pnl +31.1.
 - **L10 - B0: -0.4, 90% [-8.0, +9.8]**; old +1.6, fresh -2.0 (fails "beats B0 on both sets" and the interval). Not adopted.
 - Reading: the shrink fixes level 10's calibration, but level 10 mostly takes over trades v10 already makes at tp 7 (tp 7 picks fall from 43 to 12, tp 10 has 36, total trades rise by only 5); it finds almost no new tokens, so the pnl is a reshuffle of the same bets.
+
+## 4cu. Routine 10-19 refresh (pulled 10-20); **v10 confirmed on 5 fresh days** (2026-10-20)
+
+- 10-18 refresh missed (session down); 10-19 refresh (Kaggle 12:26 UTC) pulled 10-20 11:35 UTC: window 09-18..10-17, test 10-18 (417 tokens). **Pool tapes 10-11..10-16 re-issued again**, re-fetched. Disk 2.3 GB.
+- Standings: 10-17 v10 1 take -1.00 (50th of 98, median -1.00; from `ranking_history.csv`); **10-18 v10 0 takes +0.00 (26th of 101**; 18 > 0, 31 at 0, 52 < 0). Local v10 on 10-18: 0 takes (= bot); v9 1 (tp 5), v11 0.
+- Saved picks with labels: 10-15 v10 +0.70 (2 takes), v11 +1.70; 10-16 v10 +1.70 (1 take, the EV 0.228 edge pick the bot skipped), v11 +1.70, v9 +3.10 (3 takes, 1 hit).
+- **`confirm_fresh.py`, fresh days 10-12..10-16 (5 complete): C1 (= v10's rule) vs v9 +13.93, 90% [+9.79, +18.85], ahead on 5 of 5 days. Rule 4bs met: v10 confirmed over v9.** v10 stays ranked.
+- Candidates counted from 10-16 (1 day so far): C4 logit mean +1.00 vs C1, C5 margin 0.1 +0.70, C6 margin 0.15 +1.70 (secondary 10-12..10-15: C4 0.00, C5 -3.66, C6 -1.20). Fresh components for 10-15/10-16 were computed on the re-issued tapes; on them C1's 10-16 pick differs from the saved v10 pick (C1 -1.00 vs saved +1.70).
 
 ## 5. What this means
 
