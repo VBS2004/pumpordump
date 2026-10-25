@@ -1465,6 +1465,14 @@ User decision after 4cr. Two parts; models and features unchanged.
 - **Candidates vs C1 on 10-16..10-21 (6 counting days):** C4 logit mean **-3.21** (2 of 4 differing days) -> rejected; C5 margin 0.1 **-0.01** (1 of 2) -> rejected; C6 margin 0.15 **+1.70** but only 1 differing day (10-16), interval not above 0 -> not met, keeps running.
 - Re-issued tapes move EVs: `edWxH37c` (10-16) had EV 0.228 on the tapes the bot used and 0.171 on the re-issued ones. The fresh rebuild's v10 picks on 10-19 (EV 0.246) and 10-20 (0.221) would have hit (+2.04, +3.17); the bot took neither. Since 10-15 every bot/local difference has gone against us (bot fewer takes on 10-15, 10-16, 10-19, 10-20); before that, both ways (10-09: bot more). Worth one `/takes` check of 10-19/10-20 EVs if the user wants; the bot's 0 takes are certain from the table.
 
+## 4cw. Public "wallet sniper" rule as a candidate and as an add-on to v10 (pre-registered 2026-10-25 17:55 UTC, before running)
+
+Source: public notebook `shafiquatalishah/memecoins-wallet-sniper` (run 10-21; read in full, causal: wallet credit only from earlier days, tokens of the last 2 h of a day not credited, cuts from training tokens only). Rule: per (mint, wallet), curve buys/sells before migration plus the first 60 s on the AMM; wallet rate r3 = (earlier tokens with max_x >= 3 + 5 base3) / (earlier tokens + 5); token score = equal-weight mean and SOL-weighted mean of its wallets' r3; **buy tp 4 if either score exceeds the 98.5th percentile of the training window's scores**, else skip. Its author reports +92.1 on the 30-day window (09-21..10-20) and +14.1 on the last 5 days; tp 4 and q 0.985 were chosen on those days, so **09-20..10-21 is in-sample for the rule**.
+- Implementation `scratch37.py`: the notebook's functions copied unchanged (`day_wallets`, `wallet_features`), run per test day on a bot-like rebuild (training window = archived `train.csv` of that rotation if we have it, else the 30-day rule; `train_archive.csv` = labels before it; tapes as now).
+- Arms per day: **SN** sniper alone; **V+S** v10's pick where v10 buys, else the sniper's tp 4; reference **v10** (fresh-day C1 components on 10-12..10-21, `cache/newcols` folds 09-20..10-11).
+- Sanity set 09-20..10-21: reported only (in-sample for the rule).
+- **Decision set: test days from 10-22 on** (unseen by the author and by us). Rule: V+S (or SN) replaces v10 if, over >= 5 decision days, its pnl beats v10 with the 90% day-bootstrap interval of the difference above 0. Then a v12 notebook is built and checked before any upload.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
