@@ -63,12 +63,9 @@ if todo:
                                              verbose=0).fit(X, y).predict_proba(Xv)[:, 1]
             o[f'H{k}'] = S.fit_miss(trn, val, COLS, k)
             o[f'base{k}'] = (trn.max_x >= k).mean()
-        rows.append(o)
+        new = pd.concat([pd.read_parquet(CACHE), o], ignore_index=True) if os.path.exists(CACHE) else o
+        new.to_parquet(CACHE)                                  # save each day: a crash or suspend keeps the finished days
         print(day, 'computed', flush=True)
-    new = pd.concat(rows, ignore_index=True)
-    if os.path.exists(CACHE):
-        new = pd.concat([pd.read_parquet(CACHE), new], ignore_index=True)
-    new.to_parquet(CACHE)
 
 if not os.path.exists(CACHE):
     raise SystemExit('no fresh day complete yet')

@@ -789,7 +789,12 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-15 | **v10** (first ranked day) | 2 (tp 3: 2; EVs 0.217 / 0.216, near-ties) | **0** | **+0.00** (31st of 89) | saved picks +0.70 (2 takes, 1 hit, to 22:00); v11 +1.70 |
 | 10-16 | v10 | 1 (tp 3; EV 0.228) | **0** | **+0.00** (37th of 92) | saved pick hit: +1.70 (the bot's run had it just under 0.2) |
 | 10-17 | v10 | not predicted (session down) | **1** | **-1.00** (50th of 98; history) | |
-| 10-18 | v10 | 0 | **0** | **+0.00** (26th of 101; 18 > 0, 31 = 0, 52 < 0) | after 10-20 refresh |
+| 10-18 | v10 | 0 | **0** | **+0.00** (26th of 101; 18 > 0, 31 = 0, 52 < 0) | 0.00 |
+| 10-19 | v10 | not predicted (session down) | **0** | **+0.00** (14th of 104; history) | fresh-day rebuild (re-issued tapes) takes 1: tp 7, EV 0.246, hit +2.04 |
+| 10-20 | v10 | not predicted | **0** | **+0.00** (41st of 108) | rebuild takes 1: tp 7, EV 0.221, hit +3.17 |
+| 10-21 | v10 | not predicted | **0** | **+0.00** (25th of 113) | rebuild 0 |
+| 10-22 | v10 | not predicted | **0** | **+0.00** (43rd of 116) | after 10-26 refresh |
+| 10-23 | v10 | 0 | **0** | **+0.00** (34th) | |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1449,6 +1454,16 @@ User decision after 4cr. Two parts; models and features unchanged.
 - Saved picks with labels: 10-15 v10 +0.70 (2 takes), v11 +1.70; 10-16 v10 +1.70 (1 take, the EV 0.228 edge pick the bot skipped), v11 +1.70, v9 +3.10 (3 takes, 1 hit).
 - **`confirm_fresh.py`, fresh days 10-12..10-16 (5 complete): C1 (= v10's rule) vs v9 +13.93, 90% [+9.79, +18.85], ahead on 5 of 5 days. Rule 4bs met: v10 confirmed over v9.** v10 stays ranked.
 - Candidates counted from 10-16 (1 day so far): C4 logit mean +1.00 vs C1, C5 margin 0.1 +0.70, C6 margin 0.15 +1.70 (secondary 10-12..10-15: C4 0.00, C5 -3.66, C6 -1.20). Fresh components for 10-15/10-16 were computed on the re-issued tapes; on them C1's 10-16 pick differs from the saved v10 pick (C1 -1.00 vs saved +1.70).
+
+## 4cv. Routine 10-24 refresh (pulled 10-25); fresh-day candidates decided (2026-10-25)
+
+- Refreshes 10-20..10-23 missed (user away). 10-24 refresh pulled 10-25 11:10 UTC after `uv cache clean` (user's yes; freed only ~0.8 GB net, uv hard-links into `.venv`): window 09-23..10-22, test 10-23 (480 tokens), new tapes 10-19..10-23, pool tape 10-18 re-issued. Disk 2.1 GB.
+- **Bot: v10 0 takes on every test day 10-18..10-23** (14th-43rd). League 10-16..10-22 (90 entrants on all 7 days): us -1.00, 30th; only 19% positive, median -2.64; leader quantative +14.33 now at 4.6 takes/day (31 in early October); georgeglorio +8.70 on ~1 take.
+- Local 10-23: v10 0, v11 0, v9 1 (tp 7).
+- `confirm_fresh.py` crashed once (SIGABRT when the laptop suspended at 17:18 IST; Chrome died at the same second); it now saves each fresh day as it finishes, and long runs go under `systemd-inhibit`.
+- **Fresh days 10-12..10-21 (10 complete):** C1 (= v10) vs v9 **+7.24 [-9.30, +22.12]**, ahead on 7 of 9 differing days (v9 had good days 10-17 +3.70, 10-19 +5.74). The 5-day confirmation (4cu) stands, but the margin has narrowed.
+- **Candidates vs C1 on 10-16..10-21 (6 counting days):** C4 logit mean **-3.21** (2 of 4 differing days) -> rejected; C5 margin 0.1 **-0.01** (1 of 2) -> rejected; C6 margin 0.15 **+1.70** but only 1 differing day (10-16), interval not above 0 -> not met, keeps running.
+- Re-issued tapes move EVs: `edWxH37c` (10-16) had EV 0.228 on the tapes the bot used and 0.171 on the re-issued ones. The fresh rebuild's v10 picks on 10-19 (EV 0.246) and 10-20 (0.221) would have hit (+2.04, +3.17); the bot took neither. Since 10-15 every bot/local difference has gone against us (bot fewer takes on 10-15, 10-16, 10-19, 10-20); before that, both ways (10-09: bot more). Worth one `/takes` check of 10-19/10-20 EVs if the user wants; the bot's 0 takes are certain from the table.
 
 ## 5. What this means
 
