@@ -1,6 +1,6 @@
 # Current state (handoff)
 
-Last updated: 2026-10-25 (~12:30 UTC, 18:00 IST). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4cb, in order; the newest work is at 4am onward).
+Last updated: 2026-10-26 (~00:30 UTC). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4cb, in order; the newest work is at 4am onward).
 
 ## 1. Competition and scoring
 
@@ -63,6 +63,9 @@ Joint monotone model + Platt; recency weighting; pessimistic bootstrap / per-lev
 - Kaggle skill: `~/.claude/skills/tabular-timeseries-kaggle/` (`references/lessons.md`): append general lessons.
 
 ## 9. Next steps
+
+**Latest (10-26):** public notebooks checked: wallet-sniper rejected (4cx, claims do not reproduce), wallet-transformer no better than v10 and takes 0 in this market (4cy). v10 stays ranked; bot 0 takes on 10-18..10-24. Daily pull timer files are in `systemd/` + `daily_auto.sh`; **the user still has to install it** (one `systemctl --user` command; auto mode blocks Claude from creating persistence).
+
 
 1. **v11 = v10 + `train_archive.csv`, 45-day window** (4cf/4cg/4ci) built and checked (`solution_v11.ipynb`, sha `5bc8f4e7...`); predicted trial on 10-15: 1 take (near-tie). Upload is the user's call (practice). Score v11 vs v10 daily on fresh days with `rebuild_day.py` (latest tapes). Other 4ce ideas (disagreement penalty, P3 gate, new tape columns) untested.
 2. Daily (`ROUTINE.md`): pull, standings, predictions, `confirm_fresh.py`; log bot rows in `research.md` bot table and here.

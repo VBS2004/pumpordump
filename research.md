@@ -1482,6 +1482,14 @@ Source: public notebook `shafiquatalishah/memecoins-wallet-sniper` (run 10-21; r
 - Rejected. Lesson: public notebook claims in this competition need reproduction before any attention; check the saved outputs first.
 - Routine (10-25 refresh, Kaggle 13:58 UTC, pulled ~14:30): window 09-24..10-23, test 10-24 (387 tokens), 8 curve tapes 09-25..10-08 re-issued. Bot 10-24: v10 0 takes, +0.00, 23rd (7th zero day in a row); local v9/v10/v11 all 0. Fresh 10-22 complete: no candidate bought; C6 still +1.70 on 1 differing day.
 
+## 4cy. Public notebook `iwance/pump-or-dump-wallet-transformer`: run on our data; no better than v10, its gate closes too (2026-10-26)
+
+- Read in full (1,422 lines; no network, writes only into its run folder). Production path: LightGBM payoff model (`treepay15`), buy tp 3 for the top 1% of calibration scores (5 calibration days), then an admission gate (>= 20 calibration analogues, positive realised pnl and positive shrunk EV), with a conservative fallback (top 0.5%). New inputs vs ours: PPMI/SVD co-buy wallet graph with a learned wallet "student", 7-day half-life wallet records, creator history, 5-s trade intervals.
+- Run by the user (auto mode blocks running downloaded code) in `runs/wt_run/` on the 10-25 data: code unchanged except a 3-line `torch` stub (its LightGBM path never uses torch) and an archive trimmed to tokens with first-minute AMM rows in our tapes from 08-31 (12,073 of 12,254; our old out-of-window tapes lack ~180). Runtime 1,352 s.
+- **Its own walk-forward 10-17..10-23: 0 takes every day** (primary and conservative). Gate reasons: calibration pnl <= 0 or shrunk EV <= 0 on all 7 days (raw candidates 1-5 a day). Test day 10-24: 0 takes (insufficient calibration).
+- Its development check 09-24..10-16 (23 days): 31 takes, +10.03 (+3.83 without its best day 09-24), not eligible by its own rule. On comparable days v10 did better: 10-04..10-16 notebook -0.76 vs v10 rebuilds about +3.6; 09-24..09-30 notebook +10.79 vs v10 (bot-like folds) far more in the hot week.
+- Reading: a more elaborate pipeline with new wallet-graph inputs lands in the same place as v10 in this market (no trades), and was not better before. No test inside v10 warranted on this evidence. Public notebooks reviewed so far: none beats v10.
+
 ## 5. What this means
 
 - **Selection decides the score.** Higher `tp` pays more per hit, but the model must be far more selective.
