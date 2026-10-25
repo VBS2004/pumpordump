@@ -795,6 +795,7 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-21 | v10 | not predicted | **0** | **+0.00** (25th of 113) | rebuild 0 |
 | 10-22 | v10 | not predicted | **0** | **+0.00** (43rd of 116) | after 10-26 refresh |
 | 10-23 | v10 | 0 | **0** | **+0.00** (34th) | |
+| 10-24 | v10 | 0 | **0** | **+0.00** (23rd) | |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1472,6 +1473,14 @@ Source: public notebook `shafiquatalishah/memecoins-wallet-sniper` (run 10-21; r
 - Arms per day: **SN** sniper alone; **V+S** v10's pick where v10 buys, else the sniper's tp 4; reference **v10** (fresh-day C1 components on 10-12..10-21, `cache/newcols` folds 09-20..10-11).
 - Sanity set 09-20..10-21: reported only (in-sample for the rule).
 - **Decision set: test days from 10-22 on** (unseen by the author and by us). Rule: V+S (or SN) replaces v10 if, over >= 5 decision days, its pnl beats v10 with the 90% day-bootstrap interval of the difference above 0. Then a v12 notebook is built and checked before any upload.
+
+## 4cx. Result of 4cw (`scratch37.py`, `scratch37_check.py`): the public wallet-sniper rule fails badly; rejected (2026-10-25)
+
+- Walk-forward, bot-like, 09-20..10-21 (sanity, in-sample for the rule): **SN -311.67 on 499 buys**, V+S -238.58, v10 +69.49 (349 buys); SN - v10 -381.16 [-461.8, -300.5], ahead on 2 of 32 days. First decision day 10-22: SN -14.60 (22 buys), v10 0.00.
+- The notebook's own in-window backtest, run with its functions on today's `data/` (window 09-24..10-23): union 492 buys, **-312.4**, tp 4 hit rate 6.9% vs 8.7% for all tokens. Its markdown claims +92.1 / 446 buys on 09-21..10-20; the published notebook has no saved outputs and the claim does not reproduce on the competition files.
+- The score has almost no signal: AUC (reach 3x / 4x) 0.525 / 0.530 for the equal-weight mean, 0.507 / 0.506 SOL-weighted. Most tokens sit at the smoothed prior (0.128); the top ventiles reach 4x 7-8% of the time (below base): the high scores come from wallets with long histories (bots touching many tokens), not skill. Our own wallet features (records with the one-hour rule, pool and curve buyers separately) are what carries the signal in v10.
+- Rejected. Lesson: public notebook claims in this competition need reproduction before any attention; check the saved outputs first.
+- Routine (10-25 refresh, Kaggle 13:58 UTC, pulled ~14:30): window 09-24..10-23, test 10-24 (387 tokens), 8 curve tapes 09-25..10-08 re-issued. Bot 10-24: v10 0 takes, +0.00, 23rd (7th zero day in a row); local v9/v10/v11 all 0. Fresh 10-22 complete: no candidate bought; C6 still +1.70 on 1 differing day.
 
 ## 5. What this means
 
