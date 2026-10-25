@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily Pump or Dump pull at 13:00 UTC (catches up after boot)
+
+[Timer]
+OnCalendar=*-*-* 13:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

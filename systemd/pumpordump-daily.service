@@ -1,0 +1,7 @@
+[Unit]
+Description=Pump or Dump daily Kaggle pull and standings
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemd-inhibit --what=sleep:idle --why=pumpordump-pull /home/vbs2004/Downloads/pumpordump/daily_auto.sh
+TimeoutStartSec=12h
