@@ -1637,3 +1637,14 @@ The user picked families A+B+C from the 4cz draft as one combined test. D and E 
 - Pnl (v10 rule): v10 +41.5 (254 trades), v10 + q +52.7 (264); difference +11.1 [-16.1, +39.0]. By period, 09-20..10-03: +50.1 vs +58.2; 10-04..10-11: -8.6 vs -5.5.
 - **Verdict: not adopted at stage 1** (interval includes 0). Under the rules, a near miss may be re-tested only on days not used for the idea: fresh days 10-12 onward. That re-test needs its own registration.
 - **Baseline drift (note):** the same v10 arm on the same 22 days gave +93.2 in 4ck (10-16 tapes, 341 trades) and +41.5 here (current tapes, 254 trades). Feature table and code are identical; only the tapes (re-issued since) and the wallet participation built from them differ. Within-script arm comparisons stay valid. Absolute backtest pnl across dates is not comparable.
+
+## 4dc. Fresh-day re-test of two near misses: A+B+C (4db) and N (4cm) (pre-registered 2026-10-26 15:20 UTC, before running; user: "yes do both")
+
+- **Days:** 10-12..10-23, the 12 days labelled in the latest window. These days were never used to choose either feature set; 4cv used them only for decision-layer candidates. Bot-like folds, 30-day window (earliest fold start 09-12), current tapes.
+- **Rebuilt inputs:** v10 features, `q_*` (4da definitions, programs frozen as in 4db) and N (4ck definitions, all 13 columns as registered).
+- **Script `scratch39.py`:** three arms refitted on identical folds: v10, v10 + q, v10 + N. v10 model, miss model and decision rule.
+- **Rule, each arm separately vs v10:**
+  - **adopt as v12 candidate** if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3/4/5/7 is above 0 **and** pnl (v10 rule) is not worse by more than 10;
+  - otherwise rejected for good;
+  - if both pass, the larger mean AUC gain is the candidate (q + N together is not tested here).
+- Bot runtime is checked before any upload, which stays the user's decision. Twelve days is a small sample, and the interval is reported as computed.
