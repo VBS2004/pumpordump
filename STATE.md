@@ -52,7 +52,7 @@ Kept runnable: `versions/solution_v6.py` ... `solution_v9.py` (+ `.ipynb`); `sol
 
 ## 7. Rejected (do not retry without a new reason)
 
-Joint monotone model + Platt; recency weighting; pessimistic bootstrap / per-level isotonic; creator history; richer wallet stats; direct payoff regression; margins 0/0.1/0.15/0.25/0.3; level 10; archive tapes outside the window; calendar features; market temperature; LightGBM capacity 15/600 (fresh-day re-test 4bp); launch metadata (4bv); CatBoost blends K1-K3 (4bx); seller track records (4bz); adaptive per-level shrink (4ca); tp 3 only and margin 0.4 for k >= 4 (4br); disagreement penalty, P3 gate (4cj); new tape columns (4cm, near miss); H2O AutoML as fourth family (4co); stacking / bagged ridge / mean of 7 members (4cq; logit mean = candidate C4); level 10 under the shrink (4ct); A+B+C routing/urgency/fee spend (4db, near miss +0.0022 [-0.0008, +0.0049], fresh-day re-test possible).
+Joint monotone model + Platt; recency weighting; pessimistic bootstrap / per-level isotonic; creator history; richer wallet stats; direct payoff regression; margins 0/0.1/0.15/0.25/0.3; level 10; archive tapes outside the window; calendar features; market temperature; LightGBM capacity 15/600 (fresh-day re-test 4bp); launch metadata (4bv); CatBoost blends K1-K3 (4bx); seller track records (4bz); adaptive per-level shrink (4ca); tp 3 only and margin 0.4 for k >= 4 (4br); disagreement penalty, P3 gate (4cj); new tape columns (4cm, near miss); H2O AutoML as fourth family (4co); stacking / bagged ridge / mean of 7 members (4cq; logit mean = candidate C4); level 10 under the shrink (4ct); A+B+C routing/urgency/fee spend (4db near miss; fresh-day re-test 4dd rejected, as was N from 4ck).
 
 ## 8. Data and environment
 

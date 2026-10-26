@@ -1648,3 +1648,18 @@ The user picked families A+B+C from the 4cz draft as one combined test. D and E 
   - otherwise rejected for good;
   - if both pass, the larger mean AUC gain is the candidate (q + N together is not tested here).
 - Bot runtime is checked before any upload, which stays the user's decision. Twelve days is a small sample, and the interval is reported as computed.
+
+## 4dd. Result of 4dc (`scratch39.py`): q and N both rejected on fresh days (2026-10-27)
+
+12 fresh days 10-12..10-23, 25,417 tokens labelled 09-12..10-23. The tapes are the ones re-fetched by the 10-26 auto-pull (window 09-25..10-25); the features were built after it.
+
+| arm | AUC tp3 | tp4 | tp5 | tp7 | trades | pnl | days > 0 |
+|---|---|---|---|---|---|---|---|
+| v10 | 0.6385 | 0.6816 | 0.7018 | 0.7367 | 4 | +2.70 | 1/12 |
+| v10 + q (A+B+C) | 0.6431 | 0.6847 | 0.7064 | 0.7338 | 6 | -3.30 | 1/12 |
+| v10 + N (4ck) | 0.6420 | 0.6856 | 0.7014 | 0.7389 | 4 | -4.00 | 0/12 |
+
+- q: AUC gain **+0.0024 [-0.0031, +0.0081]**, 6/12 days; pnl -6.00 [-19.10, +3.70].
+- N: AUC gain **+0.0023 [-0.0006, +0.0058]**, 6/12 days; pnl -6.70 [-17.10, +0.00].
+- **Verdict: both rejected for good** (registered rule: interval above 0 required). The point gains repeat at about the size seen on the dev days (q +0.0022, N +0.0010 → +0.0023), but on 12 days of a cold market the interval cannot separate them from 0. v10 itself took 4 trades in 12 days, so pnl carries almost no information here.
+- Note for later: across 34 days, both families show a small positive AUC gain. With the current day counts that is not enough to adopt, under our own rule.
