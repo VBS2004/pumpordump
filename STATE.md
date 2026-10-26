@@ -64,7 +64,7 @@ Joint monotone model + Platt; recency weighting; pessimistic bootstrap / per-lev
 
 ## 9. Next steps
 
-**Latest (10-26):** public notebooks checked: wallet-sniper rejected (4cx, claims do not reproduce), wallet-transformer no better than v10 and takes 0 in this market (4cy). v10 stays ranked; bot 0 takes on 10-18..10-24. Daily pull timer files are in `systemd/` + `daily_auto.sh`; **the user still has to install it** (one `systemctl --user` command; auto mode blocks Claude from creating persistence).
+**Latest (10-26):** public notebooks checked: wallet-sniper rejected (4cx, claims do not reproduce), wallet-transformer no better than v10 and takes 0 in this market (4cy). v10 stays ranked; bot 0 takes on 10-18..10-24. Daily pull timer installed 10-26 (`systemctl --user list-timers pumpordump-daily.timer`): 13:00 UTC = 18:30 IST, runs `daily_auto.sh` (pull + standings, log `runs/auto_<date>.log`). Linger is off, so it runs only while the user is logged in; `Persistent=true` catches up a missed run at next login. Models/confirm_fresh are not automated.
 
 
 1. **v11 = v10 + `train_archive.csv`, 45-day window** (4cf/4cg/4ci) built and checked (`solution_v11.ipynb`, sha `5bc8f4e7...`); predicted trial on 10-15: 1 take (near-tie). Upload is the user's call (practice). Score v11 vs v10 daily on fresh days with `rebuild_day.py` (latest tapes). Other 4ce ideas (disagreement penalty, P3 gate, new tape columns) untested.
