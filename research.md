@@ -1622,3 +1622,18 @@ The user picked families A+B+C from the 4cz draft as one combined test. D and E 
 - **Adopt as v12 candidate** if the AUC-gain interval is above 0 again **and** pnl is not worse by more than 10.
 - Also required: bot runtime stays under 30 minutes.
 - Upload stays the user's decision.
+
+## 4db. Result of 4da stage 1 (`scratch38.py`): A+B+C not adopted (near miss) (2026-10-26)
+
+- Frozen programs, from 08-31..09-19 counts: FLASHX8..., 6Vo3245..., DF1ow4..., term9YP..., JUP6Lk... (Jupiter), GMgnVF... (GMGN). Features ranged sensibly on the 09-25 check; 24,960 tokens, 79 → 112 features.
+- Run time: about 4.5 min per fold for both arms. Total about 95 min.
+
+| | tp 3 | tp 4 | tp 5 | tp 7 |
+|---|---|---|---|---|
+| v10 mean per-day AUC | 0.6745 | 0.6877 | 0.7104 | 0.7215 |
+| v10 + q | 0.6781 | 0.6891 | 0.7122 | 0.7236 |
+
+- Mean per-day AUC gain **+0.0022 [-0.0008, +0.0049]**, 15/22 days. This is the largest point gain of any feature family since CatBoost (+0.0044); 4ck's N was +0.0010.
+- Pnl (v10 rule): v10 +41.5 (254 trades), v10 + q +52.7 (264); difference +11.1 [-16.1, +39.0]. By period, 09-20..10-03: +50.1 vs +58.2; 10-04..10-11: -8.6 vs -5.5.
+- **Verdict: not adopted at stage 1** (interval includes 0). Under the rules, a near miss may be re-tested only on days not used for the idea: fresh days 10-12 onward. That re-test needs its own registration.
+- **Baseline drift (note):** the same v10 arm on the same 22 days gave +93.2 in 4ck (10-16 tapes, 341 trades) and +41.5 here (current tapes, 254 trades). Feature table and code are identical; only the tapes (re-issued since) and the wallet participation built from them differ. Within-script arm comparisons stay valid. Absolute backtest pnl across dates is not comparable.
