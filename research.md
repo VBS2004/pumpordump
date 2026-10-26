@@ -1578,3 +1578,47 @@ Draft protocol (same for each family; recommended single combined test A+B+C to 
 1. Stage 1: 22 dev days 09-20..10-11, folds and arms as 4ck (`scratch33.py` cache), v10 model and decision. Advance if the 90% day-bootstrap interval of the mean per-day AUC gain (levels 3/4/5/7) is above 0 and pnl is not worse by more than 20. E skips stage 1.
 2. Stage 2 (decides): fresh days 10-12 onward (13 days with labels by 10-26), never used for feature choice. Adopt as v12 candidate if the AUC-gain interval is above 0 again and pnl is not worse by more than 10. A v12 candidate then goes to the user for the upload decision.
 3. Runtime on the bot must stay under 30 min (v10 about 3 min).
+
+## 4da. A+B+C "who is buying and how urgently" (pre-registered 2026-10-26, before running; user: "register abc and run it")
+
+The user picked families A+B+C from the 4cz draft as one combined test. D and E come later. 33 features `q_*`, from the token's own rows only:
+- pool: first 60 s (`0 <= ts_rel <= 60`); "buys" means buys of the memecoin, with WSOL-base inversion as in `pool_features`;
+- curve: executed rows in the last 10 minutes (`failed == 0`, `-600 <= ts_rel <= 0`).
+
+- **A. Routing (18):**
+  - Program list: the 6 most frequent non-null `parent_program` values, frozen from pool + curve rows of 08-31..09-19 in the windows above (printed by the script).
+  - For pool and curve separately:
+    - `q_{p,c}_direct`: share of buy SOL with a null parent;
+    - `q_{p,c}_prog1..6`: share of buy SOL via each listed program;
+    - `q_{p,c}_nprog`: number of distinct non-null programs over all trades;
+    - `q_{p,c}_hhi`: HHI of buy SOL over programs, with null as its own category.
+- **B. Order type and urgency (9):**
+  - Pool:
+    - `q_p_exact`: `is_exact_quote` share among buys.
+    - Tolerance per trade on the raw quote leg: raw buy `limit / quote_amount - 1`; raw sell `1 - limit / quote_amount`; clipped to [0, 10].
+    - `q_p_tol_buy`: median tolerance of buys.
+    - `q_p_tol_big`: share of buys with tolerance > 0.10.
+    - `q_p_tol_sell`: median tolerance of sells.
+  - Curve:
+    - `q_c_unset`: share of buys with `max_amount_in` 0 or missing.
+    - `q_c_tol_buy`: median `max_amount_in / quote_coin_amount - 1` over buys where it is set.
+    - `q_c_legacy`: share of trades with `transaction_version == -1`.
+    - `q_c_lut`: share with non-empty `lookup_tables`.
+  - Token: `q_rewards` = 1 if any curve row has `holder_rewards_bps > 0`.
+- **C. Fee spend (6):**
+  - Fee SOL of a trade = sum of `top_level_transfers_json` lamports over the transfers that are each below 0.5 x the trade's SOL. Larger ones are the swap leg or a SOL wrap; on 09-25, 39-42% of rows have one.
+  - `q_{p,c}_fee_med`: median fee share (fee SOL / trade SOL) over buys.
+  - `q_{p,c}_fee_big`: share of buys with fee share > 1%.
+  - `q_{p,c}_fee_sum`: log1p total fee SOL over buys.
+
+**Stage 1 (`scratch38.py`):**
+- Days: bot-like folds 09-20..10-11 (22 days), 30-day window, the same fold code as 4ck.
+- Data: the cached v10 feature table `feat_0831_1011_1016tapes`; current tapes for `q_*` and wallet participation.
+- Both arms are refitted in this script on identical folds: v10 (79 features) vs v10 + q (112 features), with the v10 model, miss model and decision.
+- **Advance to stage 2** if the 90% day-bootstrap interval of the mean per-day AUC gain over levels 3/4/5/7 is above 0 **and** pnl (v10 rule) is not worse by more than 20. Otherwise rejected. A+B+C are not split after seeing the result.
+
+**Stage 2 (decides):**
+- Days: fresh 10-12..10-23 (12 labelled days, never used for feature choice), same protocol with the newest tapes.
+- **Adopt as v12 candidate** if the AUC-gain interval is above 0 again **and** pnl is not worse by more than 10.
+- Also required: bot runtime stays under 30 minutes.
+- Upload stays the user's decision.
