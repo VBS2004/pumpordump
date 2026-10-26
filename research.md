@@ -1537,3 +1537,44 @@ Parked until A at `tp = 3` has a walk-forward result above zero.
 - Never use `groupby` over the whole file for cross-token stats. A feature for token X must not change if other tokens are deleted.
 - The last 2 hours before the test day are excluded from `train.csv` (documented embargo), so the newest labelled day covers 00:00 to 22:00 UTC until the next refresh. A post-mortem of "yesterday" sees 22 hours.
 - A bot version counts only for test days that start after its upload; the standings row for a test day can belong to an older version.
+
+## 4cz. New information sources: draft list (2026-10-26, NOT yet registered; the user picks, then each picked test is registered before running)
+
+The user chose "new information" over robustness for the 5 weeks to the freeze. The model side is saturated (STATE section 7), so only information v10 does not see can raise its ranking skill (4cr: the gap to the top is ranking, not threshold). Checked on the 10-24 tapes: tapes hold only migrated tokens and end at migration + 60 s, so all new information must come from columns or cross-token links not yet used. Unused columns with real variation:
+
+| column (tape) | 10-24 variation |
+|---|---|
+| `parent_program` (curve, pool) | null 26% curve / 60% pool; top programs FLASHX..., 6Vo32..., GMgn..., DF1ow..., JUP6..., term9...; per-token share via the top program: p10 0, p50 0.03, p90 0.36 |
+| `is_exact_quote` (pool) | 51% / 49% |
+| `quote_token_amount_limit` vs executed (pool) | buys: p50 1.00, p90 1.15; sells: p50 0.73, p90 0.95 (slippage tolerance) |
+| `max_amount_in`, `min_amount_out` (curve) | half unset (0), others 1.01-1.06 |
+| `transaction_version`, `lookup_tables` (curve) | 1 / 0 / -1 = 55% / 31% / 14%; lookup tables 13% |
+| `top_level_transfers_json` (curve, pool) | SOL sent to terminal fee and tip accounts per trade (amount; only tip presence and gas were used in 4ck) |
+| `holder_rewards_bps` (curve) | 0 or 30 (token type) |
+
+Constant or unusable: `is_post_trade` (all 0), `can_boost` (all 1), `cash_back_fees` (all 0), `buy_back_fees` (almost always > 0), migration amounts (4cm).
+
+Draft families. All use only the token's own rows at or before migration + 60 s, curve rows in the last 10 min before migration, and no cross-token statistics except where stated:
+- **A. Routing / trading-terminal mix:** for first-minute pool trades and last-10-min curve trades, separately:
+  - share of buy volume with no parent program;
+  - share via each of the K = 6 most common programs. The ID list is frozen from counts on 08-31..09-19 only;
+  - number of distinct programs;
+  - program HHI.
+  Retail terminals versus direct bots measure who is buying.
+- **B. Order type and urgency:**
+  - pool buys: `is_exact_quote` share; median slippage tolerance (limit / executed - 1); share of buys with tolerance > 10%;
+  - pool sells: median tolerance;
+  - curve: share of buys with an unset `max_amount_in`; share of transaction version -1 (legacy); share using lookup tables;
+  - `holder_rewards_bps > 0`.
+- **C. Fee spend:** from `top_level_transfers_json`, SOL sent to accounts other than the pool and curve, as a share of the trade's SOL:
+  - median per first-minute buy;
+  - share of buys paying over 1%;
+  - total in SOL.
+  4ck used only tip presence and gas.
+- **D. Narrative outcome (cross-token, one-hour rule):** among tokens migrated in the 24 h before mt - 3600 whose labels are known, those sharing a lowercase symbol or name word: count, max of their `max_x`, and share reaching 3x. 4bv tested only copycat counts, not outcomes.
+- **E. Re-test of 4ck N (near miss: tp 3 gain, CI [-0.0007, +0.0026]):** allowed only on fresh days, as stated in 4cm.
+
+Draft protocol (same for each family; recommended single combined test A+B+C to limit multiple testing, D and E separate):
+1. Stage 1: 22 dev days 09-20..10-11, folds and arms as 4ck (`scratch33.py` cache), v10 model and decision. Advance if the 90% day-bootstrap interval of the mean per-day AUC gain (levels 3/4/5/7) is above 0 and pnl is not worse by more than 20. E skips stage 1.
+2. Stage 2 (decides): fresh days 10-12 onward (13 days with labels by 10-26), never used for feature choice. Adopt as v12 candidate if the AUC-gain interval is above 0 again and pnl is not worse by more than 10. A v12 candidate then goes to the user for the upload decision.
+3. Runtime on the bot must stay under 30 min (v10 about 3 min).
