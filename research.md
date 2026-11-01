@@ -1709,3 +1709,14 @@ The last three are NaN when there is no match.
   - C6 (margin 0.15) vs C1 from 10-16: +5.10 over 14 days, ahead on **2 of 2** differing days. Still open: 2 differing days cannot give an interval.
   - C4 and C5 stay rejected (-4.91, -1.61).
 - **Correction to 4de:** every competition token has a row in `pumpfun_token_creation.csv` (100% of the labelled tokens). The ~50% gap is only among migrations outside the competition set. The registered rule is unchanged.
+
+## 4dg. Result of 4de stage 1 (`scratch40.py dev`): D narrative outcome rejected (2026-11-02)
+
+| arm | AUC tp3 | tp4 | tp5 | tp7 | trades | hit | pnl | days > 0 |
+|---|---|---|---|---|---|---|---|---|
+| v10 | 0.6756 | 0.6869 | 0.7057 | 0.7131 | 162 | 0.327 | +41.72 | 7/22 |
+| v10 + D | 0.6741 | 0.6862 | 0.7038 | 0.7098 | 166 | 0.380 | +36.61 | 8/22 |
+
+- AUC gain **-0.0018 [-0.0028, -0.0008]**, 6/22 days: a significant loss. Pnl -5.12 [-48.37, +32.15].
+- **Verdict: rejected; stage 2 not run.** A likely reason: training tokens see same-name outcomes up to 1 h before them, while test-day tokens see only labels up to the window end (a 2-26 h gap). The features therefore mean different things in training and at test time. A narrative signal that would survive the bot's label cut would need label-free inputs (counts, already rejected in 4bv).
+- Baseline note: v10 on these 22 days gives +41.72 here (162 trades) vs +41.5 (254 trades) in 4db. The tapes were re-issued again between the runs; the comparison inside each script stays valid.
