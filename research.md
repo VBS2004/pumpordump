@@ -1663,3 +1663,31 @@ The user picked families A+B+C from the 4cz draft as one combined test. D and E 
 - N: AUC gain **+0.0023 [-0.0006, +0.0058]**, 6/12 days; pnl -6.70 [-17.10, +0.00].
 - **Verdict: both rejected for good** (registered rule: interval above 0 required). The point gains repeat at about the size seen on the dev days (q +0.0022, N +0.0010 → +0.0023), but on 12 days of a cold market the interval cannot separate them from 0. v10 itself took 4 trades in 12 days, so pnl carries almost no information here.
 - Note for later: across 34 days, both families show a small positive AUC gain. With the current day counts that is not enough to adopt, under our own rule.
+
+## 4de. D "narrative outcome" (pre-registered 2026-11-01 17:20 UTC, before running; the user asked for overnight work to improve scores)
+
+Idea (4cz, family D): memecoin narratives come in waves (tickers, celebrities, themes). Did tokens sharing this token's ticker or a name word reach high multiples in the last day? 4bv tested only copycat *counts* (rejected); this tests their labelled *outcomes*.
+
+**Keys** (from `pumpfun_token_creation.csv`):
+- `s:` + lowercase symbol;
+- `w:` + each lowercase name word of 3 or more letters, except the, coin, token, official, and, for, sol, solana, pump, fun, meme, inu.
+- About 40-60% of migrated tokens have a name or symbol row; the rest get NaN.
+
+**Matches for a token t:** tokens j of the fold's *training labels* that share at least one key with t, with `mt_t - 86400 <= mt_j <= mt_t - 3600` (one-hour rule, migration time). Training tokens use the same lookup within the training set. Test-day tokens therefore see only labels up to the window end, as in the bot.
+
+**Four features:**
+- `d_n`: log1p number of matches;
+- `d_max`: log of the matches' maximum `max_x`;
+- `d_hit3`: share of matches with `max_x >= 3`;
+- `d_fin`: mean log `final_x`.
+The last three are NaN when there is no match.
+
+**Stage 1 (`scratch40.py`):**
+- Days: folds 09-20..10-11 (22 days), the same fold code and cached v10 feature table as 4da.
+- Both arms refitted on current tapes: v10 vs v10 + D.
+- **Advance** if the 90% day-bootstrap AUC-gain interval (levels 3/4/5/7) is above 0 **and** pnl is not worse by more than 20.
+
+**Stage 2 (decides, only if stage 1 passes):**
+- Days: fresh 10-12..10-29 (18 labelled days).
+- **v12 candidate** if the interval is above 0 again **and** pnl is not worse by more than 10.
+- Upload stays the user's decision.
