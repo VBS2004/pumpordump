@@ -796,6 +796,13 @@ Pages fetched through Kaggle's page API (the site itself needs JavaScript); copi
 | 10-22 | v10 | not predicted | **0** | **+0.00** (43rd of 116) | after 10-26 refresh |
 | 10-23 | v10 | 0 | **0** | **+0.00** (34th) | |
 | 10-24 | v10 | 0 | **0** | **+0.00** (23rd) | |
+| 10-25 | v10 | 0 | **0** | **+0.00** (36th of 128) | 0.00 |
+| 10-26 | v10 | 2 (tp 3: 2) | **0** | **+0.00** (39th of 129; the first `ranking_history` copy showed 1 take, -1.00, 88th, with about half of all rows different; later replaced by the page's run) | saved picks +0.70 (2 takes, 1 hit) |
+| 10-27 | v10 | not predicted (session down) | **0** | **+0.00** (36th of 134) | |
+| 10-28 | v10 | not predicted | **1** | **+1.70** (13th of 135) | |
+| 10-29 | v10 | not predicted | **0** | **+0.00** (30th of 138) | |
+| 10-30 | v10 | not predicted | **0** | **+0.00** (21st of 141) | |
+| 10-31 | v10 | 16 after the fact (tp 3: 12, tp 4: 3, tp 5: 1) | **8** | **+2.80** (63rd of 143; hot day: 71 > 0, top +30.5) | local takes twice the bot's: needs `/takes 2026-10-31` |
 
 v6 on 10-03 for reference only (not ranked that day): 8 takes; scored on the 10-05 refresh: **-5.85 on 6 labelled buys, 0 hits, 2 buys after 22:00 unlabelled** (so -5.85 to -7.85). Near misses that then crashed: 3.90x vs tp 4, 5.93x vs tp 7, 4.28x vs tp 5. 10-03 reach rates 3/5/7x: 17.6/8.4/4.3%, a normal day. v6 would not have rescued it.
 
@@ -1691,3 +1698,14 @@ The last three are NaN when there is no match.
 - Days: fresh 10-12..10-29 (18 labelled days).
 - **v12 candidate** if the interval is above 0 again **and** pnl is not worse by more than 10.
 - Upload stays the user's decision.
+
+## 4df. Routine 10-31 (pulls 10-28 and 11-01 by the timer); league position; fresh scoreboard over 18 days (2026-11-01)
+
+- **Pulls:** the timer pulled on 10-28 (window 09-27..10-26) and on 11-01 (window 10-01..10-30, test day 10-31). It ran nothing on 10-29..10-31: the laptop was off, and `Persistent` catches up only once. Disk is **1.3 GB free**, so the next pull will skip (threshold 2 GB).
+- **League (`ranking_history` + page, 10-16..10-31, 16 days, the 92 entrants present every day):** us **+3.50, 16th**. 23 positive, leader +16.78. v10 loses ground on hot days (10-31: 63rd despite +2.80) and gains it on cold ones (0 takes while the median is negative).
+- **10-31:** local v10 takes 16, the bot took 8. That is a much larger gap than the usual 1-2 edge tokens; the exact submission is needed (`/takes`).
+- **Fresh scoreboard, 10-12..10-29 (18 days):**
+  - C1 (v10) vs v9: +12.54 [-5.64, +29.44], ahead on 10 of 14 differing days.
+  - C6 (margin 0.15) vs C1 from 10-16: +5.10 over 14 days, ahead on **2 of 2** differing days. Still open: 2 differing days cannot give an interval.
+  - C4 and C5 stay rejected (-4.91, -1.61).
+- **Correction to 4de:** every competition token has a row in `pumpfun_token_creation.csv` (100% of the labelled tokens). The ~50% gap is only among migrations outside the competition set. The registered rule is unchanged.
