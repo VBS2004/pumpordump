@@ -1720,3 +1720,11 @@ The last three are NaN when there is no match.
 - AUC gain **-0.0018 [-0.0028, -0.0008]**, 6/22 days: a significant loss. Pnl -5.12 [-48.37, +32.15].
 - **Verdict: rejected; stage 2 not run.** A likely reason: training tokens see same-name outcomes up to 1 h before them, while test-day tokens see only labels up to the window end (a 2-26 h gap). The features therefore mean different things in training and at test time. A narrative signal that would survive the bot's label cut would need label-free inputs (counts, already rejected in 4bv).
 - Baseline note: v10 on these 22 days gives +41.72 here (162 trades) vs +41.5 (254 trades) in 4db. The tapes were re-issued again between the runs; the comparison inside each script stays valid.
+
+## 4dh. 10-31: local v10 takes 16, bot 8; not an edge-token effect (2026-11-02)
+
+- v10 run locally on the 11-01 data (test day 10-31, 422 tokens, the same count as the page) buys 16: tp 3 ×12, tp 4 ×3, tp 5 ×1. Best EVs: 0.200, 0.210, 0.221, 0.222, 0.227, then 0.263-0.390 for the other 11. Only 5 of 16 are within 0.03 of the 0.2 margin, so the edge-token explanation (4bk, 4cn) cannot account for 8 missing takes.
+- Candidate causes:
+  - (a) the bot ran on tapes that were re-issued afterwards (the 11-01 pull re-fetched window tapes 10-23..10-27);
+  - (b) the bot ran a different version or settings.
+  Both need the bot's exact submission (`/takes 2026-10-31`) to tell apart. Run in the scratchpad (`ev1031.py`); picks saved as `runs/sub_v10_2026-10-31.csv`.
