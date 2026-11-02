@@ -1757,3 +1757,18 @@ The last three are NaN when there is no match.
   | v11 | 14 | 7 |
 
   On these tapes no version comes near the bot's 8, which fits the bot having less data at rotation time.
+
+## 4dk. Pre-registration: more candidates in the forward test (2026-11-02)
+
+- The user asked for more models in the 4dj forward test. `predict_all.py` now writes 14 candidates per test day.
+  - **Full runs:** v10 (ranked), v9, v11, v8, v7, v6, and v10nw (v10 without the w_*/cw_* buyer track-record features; these may be the ones most affected by how complete the tapes are).
+  - **From v10's own run (no refit):** margins 0.10 / 0.15 / 0.25 / 0.30, and each model family alone (v10lgb, v10et, v10cb) with the same shrink, H and margin 0.2.
+- **Sanity check:** the hooked v10 must reproduce the earlier 10-31 v10 picks (16 takes).
+- **Selection rule, fixed now:**
+  - After ≥5 forward days that have both an immediate prediction and `/takes`, rank the candidates by pnl summed over labelled forward days.
+  - A candidate replaces v10 only if all three hold:
+    1. it beats v10 on more differing days than it loses;
+    2. its pnl lead is positive;
+    3. it is not worse than v10 on the 18-day fresh scoreboard, where one exists (v9 / v11 / C6).
+  - With 14 candidates, the top forward pnl is partly luck. A lead of under about 5 units over v10 counts as a tie, and a tie keeps v10.
+- Separately, the candidate whose takes best reproduce the bot's `/takes` (by shared and same_tp) answers the 4di tape question.
