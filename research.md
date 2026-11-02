@@ -1772,3 +1772,9 @@ The last three are NaN when there is no match.
     3. it is not worse than v10 on the 18-day fresh scoreboard, where one exists (v9 / v11 / C6).
   - With 14 candidates, the top forward pnl is partly luck. A lead of under about 5 units over v10 counts as a tie, and a tie keeps v10.
 - Separately, the candidate whose takes best reproduce the bot's `/takes` (by shared and same_tp) answers the 4di tape question.
+- **10-31 run (11-01 pull; not immediate):** the hooked v10 reproduces the earlier picks exactly (16 takes, EV difference under 1e-15).
+  - Take counts: v9 20, v10 16, v11 14, v8 2, v7 0, v6 0, v10nw 0.
+  - v10 by margin: 0.10 → 23, 0.15 → 18, 0.25 → 11, 0.30 → 7.
+  - v10 by family alone: lgb 3, et 0, cb 27.
+  - Of the bot's 8 takes, v10m025 shares 7 and v10m030 shares 6.
+  - **v10's take count is driven by CatBoost.** LightGBM and ExtraTrees alone sit almost entirely below the margin. Anything that lowers CatBoost's P (fewer tape rows, a different library build) cuts takes sharply.
