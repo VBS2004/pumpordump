@@ -1728,3 +1728,12 @@ The last three are NaN when there is no match.
   - (a) the bot ran on tapes that were re-issued afterwards (the 11-01 pull re-fetched window tapes 10-23..10-27);
   - (b) the bot ran a different version or settings.
   Both need the bot's exact submission (`/takes 2026-10-31`) to tell apart. Run in the scratchpad (`ev1031.py`); picks saved as `runs/sub_v10_2026-10-31.csv`.
+
+## 4di. `/takes 2026-10-31`: the bot's 8 are a subset of local v10's 16; not a missing-CatBoost image (2026-11-02)
+
+- All 8 bot takes are among the 16 local picks. 5 have the same tp; three differ (local / bot: 8sAS 3 / 4, GW4d 3 / 4, GY8p 4 / 3).
+- Local picks the bot skipped include high EVs: 4ARG 0.342, 5rj4 0.296, ERng 0.267, CEay 0.263, AFqw 0.222. This is not edge noise: the bot's P is lower across the board.
+- **No-CatBoost run of v10 on the same data: 0 takes.** The bot does run CatBoost (as in 4cn).
+- **Working hypothesis:** the bot scores with the tapes as published at rotation time. Re-issues later add rows (4cc: multi-swap transactions, late trades), so our later pulls give more wallet records and higher P. Since 10-15 every mismatch has gone the same way (the bot takes fewer).
+- **Test (from the next pull):** `daily_auto.sh` now predicts v10 right after its pull (`runs/auto_pred_v10_<test day>.csv`). Compare that with `/takes` for the same day. If the immediate prediction matches the bot and the later one does not, our backtests run on "completed" tapes and overstate the bot's takes.
+- Row counts of tapes 10-20..10-31 as of 11-02 are saved in `runs/tape_rows_2026-11-02.txt`, to see which days a later pull re-issues.
