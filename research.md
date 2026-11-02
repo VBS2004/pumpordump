@@ -1737,3 +1737,23 @@ The last three are NaN when there is no match.
 - **Working hypothesis:** the bot scores with the tapes as published at rotation time. Re-issues later add rows (4cc: multi-swap transactions, late trades), so our later pulls give more wallet records and higher P. Since 10-15 every mismatch has gone the same way (the bot takes fewer).
 - **Test (from the next pull):** `daily_auto.sh` now predicts v10 right after its pull (`runs/auto_pred_v10_<test day>.csv`). Compare that with `/takes` for the same day. If the immediate prediction matches the bot and the later one does not, our backtests run on "completed" tapes and overstate the bot's takes.
 - Row counts of tapes 10-20..10-31 as of 11-02 are saved in `runs/tape_rows_2026-11-02.txt`, to see which days a later pull re-issues.
+
+## 4dj. Every version predicted on the test day right after its pull; forward test of "tapes as the bot sees them" (2026-11-02)
+
+- **Why:** the user asked which version scores best on the tapes the bot actually sees. Old bot-time tapes cannot be rebuilt (`pull_day.sh` overwrites in place, no copies kept), so the only faithful comparison is forward. Note: in 4cd a re-fetch of newer tapes reproduced the bot, so the tape hypothesis (4di) is not settled.
+- **Setup:** `predict_all.py` runs v10, v10 at margin 0.15 (C6), v9 and v11 on the current test day and writes `runs/auto_pred/<day>_<tag>.csv` (mint, tp, best EV). `daily_auto.sh` calls it right after each pull. `score_auto_pred.py` scores these files once labels exist and compares them with `data/bot_takes/takes_<day>.csv`.
+- **Pre-registered use:** once there are ≥5 days that have both immediate predictions and `/takes`:
+  1. check which version's immediate prediction reproduces the bot's takes; this settles the 4di hypothesis;
+  2. compare versions on pnl over labelled forward days, reported together with the 18-day fresh scoreboard.
+  
+  No switch on fewer than 5 forward days, and none on pnl alone; this follows the C6 rules in 4cz.
+- **10-31 (run 11-02 on the 11-01 pull, so after re-issues; not a true immediate run):**
+
+  | version | takes | shared with the bot's 8 |
+  |---|---|---|
+  | v9 | 20 | 8 |
+  | v10 | 16 | 8 |
+  | v10m015 | 18 | 8 |
+  | v11 | 14 | 7 |
+
+  On these tapes no version comes near the bot's 8, which fits the bot having less data at rotation time.
