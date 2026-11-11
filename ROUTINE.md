@@ -1,5 +1,7 @@
 # Daily routine
 
+**Automated (since 10-26, extended 11-02):** the user timer `pumpordump-daily` (13:00 UTC = 18:30 IST, needs a logged-in, awake laptop) runs `daily_auto.sh`: it waits for the refresh, checks disk ≥ 2 GB, runs `pull_day.sh`, `fetch_standings.py`, then `predict_all.py`. That last step predicts the new test day with 14 candidates **right after the pull**, i.e. on the tapes the bot sees (4dj/4dk); output in `runs/auto_pred/`. Steps 1-2 below are then already done. Check `runs/auto_<UTC date>.log` and go to step 3.
+
 Kaggle refreshes the data once a day, usually 08:15-11:50 UTC (13:45-17:20 IST). The bot's rotation and the standings follow, usually 10:40-15:20 UTC. All commands from the project root.
 
 ## 1. Pull the refresh
@@ -21,6 +23,12 @@ If a day was missed, just pull today's: the window covers the gap. The archive t
 The page shows only the latest test day. Missed days are in `data/ranking_history.csv` (pulled with the data, one day behind). To see the exact submission the bot scored, the user sends `/takes YYYY-MM-DD`; compare with `bot_vs_local.py` (files in `data/bot_takes/`).
 
 ## 3. Score and predict
+
+```bash
+.venv/bin/python score_auto_pred.py    # forward test: every candidate's immediate prediction scored on labels, vs /takes where present
+```
+
+Immediate predictions are the main evidence (the bot uses tapes as first published; later pulls see re-issued tapes with more rows and overstate takes, 4di/4dl). The older backtest scripts below run on today's tapes; use them only for comparisons inside one run.
 
 ```bash
 .venv/bin/python daily_compare.py v9 v10 v11   # scores saved runs/sub_<v>_<day>.csv on labels; predicts the current test day

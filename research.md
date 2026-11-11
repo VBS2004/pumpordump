@@ -1799,3 +1799,4 @@ The last three are NaN when there is no match.
   - v10 -2.69, v10cb -2.79, v9 -4.99, v10m010 -8.29.
   - One day; no decision (4dk needs ≥5).
 - **11-05 (immediate, not labelled yet):** v10 0, v10cb 6, v10m010/m015 4, v9 2, v11 1, v6 1.
+- **11-11 handoff:** the user deleted tapes 08-31..09-25 (disk 4.7 GB free). Today's refresh is out (train.csv dated 11-11), and the waiting daily job pulls at its next check, then predicts 11-10 with all 14 candidates. STATE.md, ROUTINE.md, the memory and the Kaggle-skill lessons are updated.

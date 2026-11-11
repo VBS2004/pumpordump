@@ -1,25 +1,41 @@
 # Current state (handoff)
 
-Last updated: 2026-10-26 (~00:30 UTC). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4cb, in order; the newest work is at 4am onward).
+Last updated: 2026-11-11 (~18:30 UTC / 00:00 IST). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4dl, in order; newest at the end).
+
+## 0. Where things stand (short)
+
+- **Ranked: v10.** No upload since 10-15. League 10-16..11-04 (20 days, the 92 entrants present every day): us **+8.04, 10th**; leader +21.92; 19 positive.
+- **Key finding (4di, 4dl).** The bot scores with the tapes **as first published at rotation**. Kaggle later re-issues tapes with more rows, and later pulls give higher P and more takes.
+  - 10-31, predicted on re-issued tapes: local 16 takes vs bot 8.
+  - 11-01, predicted right after the pull: local 15 for -2.69 vs bot 15 for -2.57.
+  - **So backtests on today's tapes overstate the bot's takes.** Only predictions made right after a pull reflect the bot.
+- **Open evaluation: the forward test (4dj/4dk).** After each pull, `daily_auto.sh` runs `predict_all.py`: 14 candidates on the new test day, written to `runs/auto_pred/`. `score_auto_pred.py` scores them on labels and compares with `/takes`.
+  - Selection rule pre-registered in 4dk: ≥5 immediate days; a lead of under about 5 units over v10 counts as a tie, and a tie keeps v10.
+  - So far there is **1 labelled immediate day (11-01)**, plus 11-05 (unlabelled) and 11-10 (pulling now).
+  - Target: decide around 11-20, well before the freeze.
+- **Needed from the user:** `/takes 2026-11-01` and `/takes 2026-11-05` (confirm the pick-by-pick match), and keep the laptop on and awake 04:00-19:30 UTC (09:30-01:00 IST) daily. Days 11-02..11-04 and 11-06..11-09 were lost because the laptop was off.
 
 ## 1. Competition and scoring
 
 - Kaggle "Memecoins: Pump or Dump?" (`memecoins-pump-or-dump`, competitionId 164112). For each pump.fun token, 60 s after migration, submit `tp` = 0 (skip) or a take-profit level in [3, 100]. Hit (`max_x >= tp`): `tp - 1.3`; miss: `max(final_x - 1.3, -1)`.
-- **Official scoring = the Telegram league bot** (@pumpfun_competition_bot): it retrains the notebook daily on the last 30 labelled days (minus the 2 hours before the test day) and scores one new test day. **Final result = sum of the 14 daily scores on 1-14 December 2026, using the version ranked at the freeze, 30 Nov 2026 23:59 UTC.** Everything before is practice and does not count.
+- **Official scoring = the Telegram league bot** (@pumpfun_competition_bot). It retrains the notebook daily on the last 30 labelled days (minus the 2 hours before the test day) and scores one new test day.
+  - **Final result = sum of the 14 daily scores on 1-14 December 2026**, using the version ranked at the freeze, 30 Nov 2026 23:59 UTC. Everything before is practice and does not count.
 - A version counts only for test days that start (00:00 UTC) after its upload. The ranked version is the latest eligible one unless pinned with `/use vN` (`/use latest` follows the newest upload).
-- Standings page = one test day's PnL, rewritten once a day after the rotation (usually 10:40-15:20 UTC). The page shows only the latest day: save it daily with `fetch_standings.py` (tables in `standings/`). Standings name **dataarthur** (Kaggle user VBS2004); linked, prize-eligible.
+- Standings page = one test day's PnL, rewritten once a day after the rotation. `data/ranking_history.csv` (in the Kaggle data, one day behind) has every day's full table. Standings name **dataarthur** (Kaggle user VBS2004); linked, prize-eligible.
 - The user uploads notebooks from their phone; Claude sends `solution.ipynb` with SendUserFile and predicts the bot's trial take count before each upload.
 
-## 2. Bot status (as of 10-23)
+## 2. Bot status
 
-- **Ranked: v10** (`/use v10` sent 10-15; first ranked test day 10-15; v9 ranked through 10-14). v10 trial on 10-12: -1.00, 1 take (local now 1 too, 4cd).
-- **Local tapes were stale** (4cc); fixed: `pull_day.sh` re-fetches any window tape whose size differs. After the re-fetch, v10 on 10-12 gives 1 take, as the bot (4cd). Re-issues keep happening (10-07, 10-08 again on 10-14), so always pull with `pull_day.sh`.
-- Bot daily record (test day: version, takes, score, place):
-  10-03 v2 7 -7.00 (30/34) · 10-04 v6 2 -2.00 (33/42) · 10-05 v6 2 +0.65 (14/47) · 10-06 v7 5 +1.40 (21) · 10-07 v7 6 -6.00 (47/55) · 10-08 v7 5 +1.70 (13/56) · 10-09 v9 8 -8.00 (60) · 10-10 v9 4 +6.10 (10/65) · 10-11 v9 2 +2.70 (24/66) · 10-12 v9 2 -2.00 (54) · 10-13 v9 13 -7.49 (50/82) · 10-14 v9 4 -4.00 (69/83) · 10-15 **v10** 0 +0.00 (31/89; local 2 near-ties) · 10-16 v10 0 +0.00 (37/92; local 1, EV 0.228, it hit) · 10-17 v10 1 -1.00 (50/98) · 10-18 v10 0 +0.00 (26/101) · 10-19..10-23 v10 0 takes every day (14th-43rd).
-- **v10 confirmed over v9 on 5 fresh days (4cu): +13.93 [+9.79, +18.85], 5/5 days.** Over 10 fresh days (10-12..10-21) v10 vs v9 +7.24 [-9.30, +22.12] (4cv). Candidates (4cv): C4 logit mean rejected (-3.21), C5 margin 0.1 rejected (-0.01), C6 margin 0.15 +1.70 on 1 differing day, still open.
-- **`ranking_history.csv`** (in the Kaggle data, one day behind the page) has every day's table: days are no longer lost. **`/takes YYYY-MM-DD`** in the bot returns the exact scored submission; token-level check (4cn): the bot runs the same model incl. CatBoost; differences are edge tokens. Every version placed in the real standings 10-04..10-15 (4cn): v10 +3.60 / v11 +3.20 (12th of 42), v9 -25.25 (35th), actual record -16.94 (30th); leader +101.61.
-- Bot vs local: take counts usually match; they can differ when a decision sits within numeric noise of a tie (buy threshold 0.2, or two tp levels with nearly equal EV). Verified twice by reconstructing the bot's score from labels (4bk). Not a logic difference.
-- The bot status line "Trial score on that test day: ..." shows the stored upload trial of the ranked version, not a daily score.
+- **Ranked: v10** since test day 10-15 (`/use v10`).
+- Bot daily record (test day: version, takes, score, place of entrants):
+  - 10-03..10-08: 10-03 v2 7 -7.00 (30/34) · 10-04 v6 2 -2.00 (33/42) · 10-05 v6 2 +0.65 (14/47) · 10-06 v7 5 +1.40 (21) · 10-07 v7 6 -6.00 (47/55) · 10-08 v7 5 +1.70 (13/56)
+  - 10-09..10-14, v9: 10-09 8 -8.00 (60) · 10-10 4 +6.10 (10/65) · 10-11 2 +2.70 (24/66) · 10-12 2 -2.00 (54) · 10-13 13 -7.49 (50/82) · 10-14 4 -4.00 (69/83)
+  - 10-15..10-23, **v10**: 10-15 0 +0.00 (31/89) · 10-16 0 (37/92) · 10-17 1 -1.00 (50/98) · 10-18..10-23 0 takes every day
+  - 10-24..10-30: 10-24 0 (23/121) · 10-25 0 (36/128) · 10-26 0 (39/129) · 10-27 0 (36/134) · 10-28 1 +1.70 (13/135) · 10-29 0 (30/138) · 10-30 0 (21/141)
+  - 10-31..11-04: 10-31 8 +2.80 (63/143) · 11-01 15 -2.57 (74/147) · 11-02 0 (63/148) · 11-03 5 +5.80 (28/153) · 11-04 1 +1.31 (19/157)
+- **v10's take count is driven by CatBoost** (4dk, 10-31: CatBoost alone 27 takes, LightGBM alone 3, ExtraTrees alone 0). A small drop in CatBoost's P (fewer tape rows) cuts takes sharply. v10 sits out cold days (0 takes while the median is negative) and loses ground on hot days.
+- `/takes YYYY-MM-DD` in the bot returns the exact scored submission; files land in `~/Downloads/Telegram Desktop/`, copy them to `data/bot_takes/`. Have: 10-09..10-16, 10-31.
+- Fresh scoreboard on today's tapes (10-12..10-29, 18 days, 4df): v10 vs v9 +12.54 [-5.64, +29.44]; C6 (margin 0.15) vs v10 +5.10 on 2 differing days. Because of the tape finding, these backtests overstate takes. Treat them as secondary to the forward test.
 
 ## 3. Version history (short; details in research.md)
 
@@ -29,45 +45,77 @@ Last updated: 2026-10-26 (~00:30 UTC). Read this first after a context reset, th
 | v7 | - calendar features (`dow`, `hour`); + curve-buyer track records; records from pool+curve buys combined | 4an-4ar |
 | v8 | 10 LightGBM seeds, 1000 ExtraTrees trees (run-to-run noise -56%) | 4av-4aw |
 | v9 | + CatBoost as third family, equal thirds | AUC +0.0044 [+0.0032, +0.0055] vs v8 (4bi) |
-| **v10** | v9 + shrink P_k for k >= 4 by 30% toward the training base rate before choosing the level | 22 days +85.0 vs +76.7; fresh 10-04..10-11 +2.9 vs -13.4; weight plateau 0.7-0.9 (4bq, 4bu, 4cb) |
+| **v10** | v9 + shrink P_k for k >= 4 by 30% toward the training base rate before choosing the level | 4bq, 4bu, 4cb; fresh 5 days vs v9 +13.93 (4cu) |
+| v11 (not uploaded) | v10 + `train_archive.csv`, 45-day window | 4cf/4cg/4ci |
 
-Kept runnable: `versions/solution_v6.py` ... `solution_v9.py` (+ `.ipynb`); `solution.py` / `solution.ipynb` = v10 (sha256 `22559d34e86006af...`).
+Kept runnable: `versions/solution_v6.py` ... `solution_v9.py` (+ `.ipynb`); `solution_v11.py` / `.ipynb`; `solution.py` / `solution.ipynb` = v10 (sha256 `22559d34e86006af...`).
 
 ## 4. Current solution (v10) in one paragraph
 
-`solution.py` (source of truth, `# %%` cells) → `build_nb.py` → `solution.ipynb`. 79 features: pool first 60 s (`p_*`), curve (`c_*`), cross-wallet (`x_*`), launch counts, holdings (`h_*`), first-minute pool buyers' track records (`w_*`) and curve buyers' track records (`cw_*`), records from each wallet's pool and curve buys combined (one-hour rule; test day as of start - 3600), wallet tapes only inside the window. Per level k in {3, 4, 5, 7}: P = equal average of LightGBM (10 seeds, 300 trees, 7 leaves, lr 0.03), ExtraTrees (1000 trees, signed-log inputs) and CatBoost (500 it, depth 6, lr 0.05; falls back to two families if missing). **v10:** P_k for k >= 4 → 0.7 P_k + 0.3 base_k, then non-increasing in k. Miss model H_k per token (LightGBM Huber + ExtraTrees). EV_k = P_k (k - 1.3) + (1 - P_k) H_k; tp = argmax level if EV > 0.2. ~160 s, 3.7 GB, CPU, offline, trains inside the run.
+`solution.py` (the source of truth, in `# %%` cells) → `build_nb.py` → `solution.ipynb`.
+- **Features (79):**
+  - pool first 60 s (`p_*`), curve (`c_*`), cross-wallet (`x_*`), launch counts, holdings (`h_*`);
+  - track records of the first-minute pool buyers (`w_*`) and curve buyers (`cw_*`), combining each wallet's pool and curve buys;
+  - the records follow the one-hour rule (test day as of start - 3600), and wallet tapes are used only inside the window.
+- **Model, per level k in {3, 4, 5, 7}:** P = equal average of LightGBM (10 seeds, 300 trees, 7 leaves, lr 0.03), ExtraTrees (1000 trees, signed-log inputs) and CatBoost (500 it, depth 6, lr 0.05).
+- **v10 shrink:** P_k for k >= 4 → 0.7 P_k + 0.3 base_k, then made non-increasing in k.
+- **Decision:** miss model H_k per token (LightGBM Huber + ExtraTrees). EV_k = P_k (k - 1.3) + (1 - P_k) H_k; tp = the argmax level if EV > 0.2.
+- **Run:** ~160 s, 3.7 GB, CPU, offline; trains inside the run.
 
-## 5. Open evaluation: fresh-day confirmation (4bs)
+## 5. Open evaluation: forward test on immediate predictions (4dj, 4dk)
 
-- Days 10-12 onward were never looked at when choosing anything. `confirm_fresh.py` computes v9's components on each fully labelled fresh day (cached in `cache/fresh_components.parquet`) and scores v9 vs C1 (= v10's rule). This decides which version is ranked at the 30 Nov freeze. Rule: v10 confirmed if it beats v9 over >= 5 fresh days with the 90% day-bootstrap interval of the difference above 0; "promising" if ahead on >= 4 differing days.
-- Add a candidate to `CANDIDATES` in `confirm_fresh.py` only after registering it in `research.md` before its days' labels arrive.
+- **Candidates (14).**
+  - Full runs: v10, v9, v11, v8, v7, v6, v10nw (v10 without `w_*`/`cw_*`).
+  - From v10's own run, no refit: margins 0.10/0.15/0.25/0.30 (`v10m010`...) and single families `v10lgb`, `v10et`, `v10cb`.
+- **Files:** `runs/auto_pred/<day>_<tag>.csv` (mint, tp, ev).
+  - 10-31 was predicted on re-issued tapes, so it doesn't count.
+  - 11-01 and 11-05 are immediate; 11-10 is in progress.
+- **Rule (4dk):** after ≥5 immediate days with labels (plus `/takes` where available), rank by summed pnl. A candidate replaces v10 only if all three hold:
+  1. it beats v10 on more differing days than it loses;
+  2. its lead is ≥ about 5 units;
+  3. it is not worse than v10 on the fresh scoreboard, where one exists.
+- **So far:** 11-01 (one day): v10nw +5.05 (1 take), v10m030 +2.31, v11 +0.77, v10 -2.69, v10cb -2.79, v9 -4.99, v10m010 -8.29. No decision yet.
+- **Hypothesis to confirm with `/takes 11-01`:** the immediate v10 picks equal the bot's picks token by token.
 
 ## 6. Key findings
 
 - Signal by strength: wallet track records (AUC +0.023) > first-minute pool microstructure > CatBoost as third family (+0.0045) > holdings (+0.005) > curve/launch.
-- The model side looks saturated: launch metadata, CatBoost weight/seeds/capacity, LightGBM capacity, seller records, market temperature all failed (4ba-4bz).
-- **Winner's curse in the level choice (4bp):** all-token calibration is fine, but v9's chosen trades at tp 4/5/7 hit ~60% of their predicted rate on 10-04..10-11; tp 3 picks are honest. v10's shrink targets this.
-- Model noise is large: column order or tie order of same-second tokens can move a day by several points; version gaps under ~10 points over 14 days are noise unless the signal metric agrees.
-- Labels exist only inside each `train.csv` window; archive every refresh (`pull_day.sh` does). Tapes were re-issued on Kaggle around 10-10 with two extra columns (`signers`, `num_signatures`); existing columns identical, local copies fine.
+- **The model side looks saturated.** All of these failed (4ba-4dg): launch metadata, CatBoost weight/seeds/capacity, LightGBM capacity, seller records, market temperature, routing/fee features, narrative features.
+- **Winner's curse in the level choice (4bp):** v9's tp 4/5/7 picks hit about 60% of their predicted rate, while tp 3 picks are honest. v10's shrink targets this.
+- **Model noise is large:** column order or the tie order of same-second tokens can move a day by several points. Version gaps under about 10 points over 14 days are noise unless the signal metric agrees.
+- **Tape re-issues (4cc, 4di, 4dl):** Kaggle re-fetches tapes up to about a week old with more rows. The absolute pnl of a backtest depends on the pull date (v10 on the same 22 days gave +93.2, +41.5 and +41.72 on different dates). Compare arms only inside one run.
+- Labels exist only inside each `train.csv` window; `pull_day.sh` archives every refresh to `data_archive/`.
 
 ## 7. Rejected (do not retry without a new reason)
 
-Joint monotone model + Platt; recency weighting; pessimistic bootstrap / per-level isotonic; creator history; richer wallet stats; direct payoff regression; margins 0/0.1/0.15/0.25/0.3; level 10; archive tapes outside the window; calendar features; market temperature; LightGBM capacity 15/600 (fresh-day re-test 4bp); launch metadata (4bv); CatBoost blends K1-K3 (4bx); seller track records (4bz); adaptive per-level shrink (4ca); tp 3 only and margin 0.4 for k >= 4 (4br); disagreement penalty, P3 gate (4cj); new tape columns (4cm, near miss); H2O AutoML as fourth family (4co); stacking / bagged ridge / mean of 7 members (4cq; logit mean = candidate C4); level 10 under the shrink (4ct); A+B+C routing/urgency/fee spend (4db near miss; fresh-day re-test 4dd rejected, as was N from 4ck); D narrative outcome (4dg, AUC -0.0018 [-0.0028, -0.0008]).
+- **Calibration and weighting:** joint monotone model + Platt; recency weighting; pessimistic bootstrap / per-level isotonic; adaptive per-level shrink (4ca).
+- **Features:** creator history; richer wallet stats; calendar features; market temperature; launch metadata (4bv); seller track records (4bz); new tape columns (4cm, near miss); archive tapes outside the window.
+- **Decision layer:** direct payoff regression; margins 0/0.1/0.15/0.25/0.3 (backtests; now being re-checked forward); level 10, also under the shrink (4ct); tp 3 only and margin 0.4 for k >= 4 (4br); disagreement penalty and P3 gate (4cj).
+- **Model capacity and ensembles:** LightGBM capacity 15/600 (fresh-day re-test 4bp); CatBoost blends K1-K3 (4bx); H2O AutoML as a fourth family (4co); stacking / bagged ridge / mean of 7 members (4cq).
+- **New information sources:**
+  - A+B+C routing/urgency/fee spend: near miss in 4db, rejected in the fresh-day re-test (4dd), as was N from 4ck;
+  - D narrative outcome (4dg, AUC -0.0018 [-0.0028, -0.0008]).
+- **Public notebooks:** wallet-sniper (4cx) and wallet-transformer (4cy).
 
 ## 8. Data and environment
 
-- Root `/home/vbs2004/Downloads/pumpordump`. Env `.venv` (uv, Python 3.12; pandas 3.0.6, numpy 2.5.3, lightgbm 4.7.0, scikit-learn 1.9.1, catboost 1.2.10). `.venv_pd2` = older stack for compatibility checks.
-- `data/`: tapes 08-31..10-15; window train 09-15..10-14 (20,093 tokens), test 10-15 (504); `train_archive.csv` (08-21..09-14). `data_archive/`: one `train_window_*.csv` per refresh pulled (gaps on missed days are harmless; labels overlap). Disk **4.2 GB free** (each day ~0.4-0.6 GB). If space runs low: tapes before the bot's window start are only used by old backtests (user decides before deleting).
-- Kaggle CLI token in `~/.kaggle/`; Kaggle storage returns 429 in bursts (`pull_day.sh` retries). Standings via the page API (`fetch_standings.py`).
-- Repo: private github.com/VBS2004/pumpordump, branch `main`; never commit data, caches, `runs/`, submissions, public notebooks (`.gitignore`).
+- Root `/home/vbs2004/Downloads/pumpordump`. Env `.venv` (uv, Python 3.12; pandas 3.0.6, numpy 2.5.3, lightgbm 4.7.0, scikit-learn 1.9.1, catboost 1.2.10). `.venv_pd2` deleted (10-26).
+- **`data/`:** tapes from 09-26 on. 08-31..09-25 were deleted by the user on 11-11; v11's 45-day window needs only 09-27+. Also `train_archive.csv` (08-21..09-14).
+- **`data_archive/`:** one `train_window_*.csv` per refresh pulled.
+- **Disk:** about 4.7 GB free on 11-11. Each day adds about 0.2 GB. `daily_auto.sh` skips the pull below 2 GB. Ask the user before deleting anything (the auto-mode classifier blocks `rm`; the user runs it with `!`).
+- **Daily timer:** `systemctl --user list-timers pumpordump-daily.timer`.
+  - Fires 13:00 UTC = 18:30 IST; `Persistent=true` catches up at the next login. Linger is off, so it needs a logged-in, awake laptop.
+  - `daily_auto.sh`: wait for train.csv dated today (20 checks, 30 min apart) → disk check → `pull_day.sh` → `fetch_standings.py` → `predict_all.py`.
+  - Log: `runs/auto_<UTC date>.log`. An empty timestamp in "refresh not out yet (train.csv )" means the Kaggle call failed (e.g. no network right after wake); the next check retries.
+- Kaggle CLI token in `~/.kaggle/`; Kaggle storage returns 429 in bursts (`pull_day.sh` retries).
+- Repo: private github.com/VBS2004/pumpordump, branch `main`; never commit data, caches, `runs/`, submissions or public notebooks (`.gitignore`).
 - Kaggle skill: `~/.claude/skills/tabular-timeseries-kaggle/` (`references/lessons.md`): append general lessons.
 
 ## 9. Next steps
 
-**Latest (10-26):** public notebooks checked: wallet-sniper rejected (4cx, claims do not reproduce), wallet-transformer no better than v10 and takes 0 in this market (4cy). v10 stays ranked; bot 0 takes on 10-18..10-24. Daily pull timer installed 10-26 (`systemctl --user list-timers pumpordump-daily.timer`): 13:00 UTC = 18:30 IST, runs `daily_auto.sh` (pull + standings, log `runs/auto_<date>.log`). Linger is off, so it runs only while the user is logged in; `Persistent=true` catches up a missed run at next login. Models/confirm_fresh are not automated.
-
-
-1. **v11 = v10 + `train_archive.csv`, 45-day window** (4cf/4cg/4ci) built and checked (`solution_v11.ipynb`, sha `5bc8f4e7...`); predicted trial on 10-15: 1 take (near-tie). Upload is the user's call (practice). Score v11 vs v10 daily on fresh days with `rebuild_day.py` (latest tapes). Other 4ce ideas (disagreement penalty, P3 gate, new tape columns) untested.
-2. Daily (`ROUTINE.md`): pull, standings, predictions, `confirm_fresh.py`; log bot rows in `research.md` bot table and here.
-3. Around 10-18/19 (5+ fresh days): read the v9 vs v10 confirmation; the version ranked at the freeze follows it.
-4. New ideas need a new information source or a decision-layer change; register before running (research.md), evaluate on days not used for the idea.
+1. **Daily, from the timer.** Check `runs/auto_<date>.log`, then run `score_auto_pred.py`. Log the bot rows from `ranking_history.csv` in `research.md`.
+2. **Copy `/takes` files** from `~/Downloads/Telegram Desktop/` to `data/bot_takes/`. Compare them with `runs/auto_pred/<day>_v10.csv` (`score_auto_pred.py` shows shared / same_tp).
+3. **Around 11-20** (≥5 immediate labelled days), apply the 4dk rule.
+   - If a candidate wins, build its notebook (ROUTINE §5), predict its trial take count, and send it with SendUserFile. The user uploads it and pins it with `/use`.
+   - Otherwise v10 stays. Either way it must be settled before 30 Nov 23:59 UTC.
+4. **New feature ideas** need a new information source and must be pre-registered. Evaluate them with immediate predictions or on days not used for the idea. Their backtests must not be compared across pull dates.
