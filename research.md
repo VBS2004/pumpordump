@@ -1778,3 +1778,24 @@ The last three are NaN when there is no match.
   - v10 by family alone: lgb 3, et 0, cb 27.
   - Of the bot's 8 takes, v10m025 shares 7 and v10m030 shares 6.
   - **v10's take count is driven by CatBoost.** LightGBM and ExtraTrees alone sit almost entirely below the margin. Anything that lowers CatBoost's P (fewer tape rows, a different library build) cuts takes sharply.
+
+## 4dl. Status 11-11: few forward days (laptop off, disk full); first immediate day matches the bot (2026-11-11)
+
+- **Daily job:** it ran on 11-02 (pulled test day 11-01), 11-03 (stopped after one check), 11-06 (pulled test day 11-05) and 11-11 (now waiting). No runs on the other days, because the laptop was off or asleep and the timer needs a logged-in session.
+- **Disk:** 388 MB free. The 11-02 delete (tapes 08-31..09-11) was not run, so every further pull will skip.
+- **Bot rows (`ranking_history`):**
+
+  | day | takes | pnl | rank |
+  |---|---|---|---|
+  | 11-01 | 15 | -2.57 | 74th |
+  | 11-02 | 0 | 0.00 | 63rd |
+  | 11-03 | 5 | +5.80 | 28th |
+  | 11-04 | 1 | +1.31 | 19th |
+
+  League 10-16..11-04 (20 days, the 92 entrants present every day): us **+8.04, 10th**; leader +21.92; 19 positive.
+- **11-01, the first immediate prediction (made at pull time):** v10 takes 15 for -2.69, against the bot's 15 for -2.57. The counts match; on 10-31, run on re-issued tapes, they were 16 vs 8. This supports 4di: the bot sees the tapes as first published, and our later pulls see more rows. `/takes 2026-11-01` is needed to confirm the picks one by one.
+- **Forward pnl, 11-01 only** (the only labelled immediate day):
+  - v10nw +5.05 (1 take), v10m030 +2.31, v11 +0.77;
+  - v10 -2.69, v10cb -2.79, v9 -4.99, v10m010 -8.29.
+  - One day; no decision (4dk needs ≥5).
+- **11-05 (immediate, not labelled yet):** v10 0, v10cb 6, v10m010/m015 4, v9 2, v11 1, v6 1.
