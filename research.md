@@ -1800,3 +1800,11 @@ The last three are NaN when there is no match.
   - One day; no decision (4dk needs ≥5).
 - **11-05 (immediate, not labelled yet):** v10 0, v10cb 6, v10m010/m015 4, v9 2, v11 1, v6 1.
 - **11-11 handoff:** the user deleted tapes 08-31..09-25 (disk 4.7 GB free). Today's refresh is out (train.csv dated 11-11), and the waiting daily job pulls at its next check, then predicts 11-10 with all 14 candidates. STATE.md, ROUTINE.md, the memory and the Kaggle-skill lessons are updated.
+
+## 4dm. `/takes` 11-01 and 11-05 vs the immediate predictions: counts close, picks not identical (2026-11-12)
+
+- **11-01:** bot 15 takes, immediate local v10 15. 12 are shared; 6 shared picks have a different tp. Local-only picks have high EVs: 6o8q 0.46, uvt8 0.44, 14rz 0.47. The bot's three extra picks are local non-buys (EV -0.05, 0.13, 0.17).
+- **11-05:** bot 1 take (FsTN tp 3), local v10 0. That token's local EV is 0.192, a near-tie under the 0.2 margin.
+- **Reading:** the immediate prediction fits much better than the later one (10-31: 16 vs 8), but it is not a copy of the bot. Several disagreements are far from the margin, so some other difference remains. Candidates: the library stack (4cn: same picks, different tp levels, the pattern seen here), or tapes differing between the bot's run (rotation 10:40-15:20 UTC) and our pull (11-02, after 13:00 UTC).
+- **Consequence for 4dk:** the forward comparison stays valid as a comparison between candidates (all see the same data), but an individual day's local pnl is an approximation of the bot's.
+- **11-01 shared counts with the bot's 15:** v10cb 14, v9 14, v10m010 14, v11 13, v10m015 13, v10 12, v10m030 7.

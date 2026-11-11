@@ -13,7 +13,7 @@ Last updated: 2026-11-11 (~18:30 UTC / 00:00 IST). Read this first after a conte
   - Selection rule pre-registered in 4dk: ≥5 immediate days; a lead of under about 5 units over v10 counts as a tie, and a tie keeps v10.
   - So far there is **1 labelled immediate day (11-01)**, plus 11-05 (unlabelled) and 11-10 (pulling now).
   - Target: decide around 11-20, well before the freeze.
-- **Needed from the user:** `/takes 2026-11-01` and `/takes 2026-11-05` (confirm the pick-by-pick match), and keep the laptop on and awake 04:00-19:30 UTC (09:30-01:00 IST) daily. Days 11-02..11-04 and 11-06..11-09 were lost because the laptop was off.
+- **Needed from the user:** the 3 released top-league notebooks (user brings them 11-12), `/takes` for each new immediate day, and keep the laptop on and awake 04:00-19:30 UTC (09:30-01:00 IST) daily. Days 11-02..11-04 and 11-06..11-09 were lost because the laptop was off.
 
 ## 1. Competition and scoring
 
@@ -75,7 +75,7 @@ Kept runnable: `versions/solution_v6.py` ... `solution_v9.py` (+ `.ipynb`); `sol
   2. its lead is ≥ about 5 units;
   3. it is not worse than v10 on the fresh scoreboard, where one exists.
 - **So far:** 11-01 (one day): v10nw +5.05 (1 take), v10m030 +2.31, v11 +0.77, v10 -2.69, v10cb -2.79, v9 -4.99, v10m010 -8.29. No decision yet.
-- **Hypothesis to confirm with `/takes 11-01`:** the immediate v10 picks equal the bot's picks token by token.
+- `/takes` 11-01: counts match (15/15) but only 12 picks are shared; 11-05 bot 1 vs local 0 (near-tie). Immediate predictions are close to the bot but not identical (4dm).
 
 ## 6. Key findings
 
@@ -112,6 +112,8 @@ Kept runnable: `versions/solution_v6.py` ... `solution_v9.py` (+ `.ipynb`); `sol
 - Kaggle skill: `~/.claude/skills/tabular-timeseries-kaggle/` (`references/lessons.md`): append general lessons.
 
 ## 9. Next steps
+
+0. **Remind the user (12 Nov):** the top 3 league notebooks have been released publicly. The user will provide them; review them like 4cx/4cy (reproduce the claims on bot-like folds before borrowing anything; pre-register any idea taken from them).
 
 1. **Daily, from the timer.** Check `runs/auto_<date>.log`, then run `score_auto_pred.py`. Log the bot rows from `ranking_history.csv` in `research.md`.
 2. **Copy `/takes` files** from `~/Downloads/Telegram Desktop/` to `data/bot_takes/`. Compare them with `runs/auto_pred/<day>_v10.csv` (`score_auto_pred.py` shows shared / same_tp).
