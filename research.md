@@ -1809,3 +1809,21 @@ The last three are NaN when there is no match.
 - **Consequence for 4dk:** the forward comparison stays valid as a comparison between candidates (all see the same data), but an individual day's local pnl is an approximation of the bot's.
 - **11-01 shared counts with the bot's 15:** v10cb 14, v9 14, v10m010 14, v11 13, v10m015 13, v10 12, v10m030 7.
 - **11-10 (immediate, 11-11 pull at 18:40 UTC):** v10 and all of its margin variants 0, v9/v11/v6-v8/v10nw 0, v10lgb 2, v10cb 2. A cold day for the model. Third immediate day (with 11-01 and 11-05); disk 4.2 GB after the pull.
+- **11-12 pull (test day 11-11, immediate):** v10 0; v10m010 3, v10m015 2, v10cb 9, v9 2; all others 0. Disk 3.6 GB.
+- **Bot rows:**
+
+  | day | takes | pnl | rank |
+  |---|---|---|---|
+  | 11-05 | 1 | +1.70 | 11th |
+  | 11-06 | 2 | -2.00 | 128th |
+  | 11-07 | 1 | -1.00 | 100th |
+  | 11-08 | 3 | -2.67 | 132nd |
+  | 11-09 | 0 | 0.00 | 25th |
+  | 11-10 | 0 | 0.00 | 36th |
+
+  - On 11-10 the immediate v10 also took 0, a match.
+  - League 10-16..11-10 (26 days, the 92 entrants present every day): us +4.07, still 10th; leader +17.31; 17 positive.
+- **Immediate labelled days so far: 11-01 and 11-05.** Summed pnl:
+  - v10nw +5.05, v11 +2.47, v10m030 +2.31;
+  - v10 -2.69, v10cb -5.06, v10m015 -5.26, v9 -6.99.
+  - Two days; no decision under 4dk.
