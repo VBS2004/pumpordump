@@ -1,19 +1,23 @@
 # Current state (handoff)
 
-Last updated: 2026-11-11 (~18:30 UTC / 00:00 IST). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4dl, in order; newest at the end).
+Last updated: 2026-11-15 (~14:10 UTC / 19:40 IST). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4ds, in order; newest at the end).
 
 ## 0. Where things stand (short)
 
-- **Ranked: v10.** No upload since 10-15. League 10-16..11-04 (20 days, the 92 entrants present every day): us **+8.04, 10th**; leader +21.92; 19 positive.
-- **Key finding (4di, 4dl).** The bot scores with the tapes **as first published at rotation**. Kaggle later re-issues tapes with more rows, and later pulls give higher P and more takes.
-  - 10-31, predicted on re-issued tapes: local 16 takes vs bot 8.
-  - 11-01, predicted right after the pull: local 15 for -2.69 vs bot 15 for -2.57.
-  - **So backtests on today's tapes overstate the bot's takes.** Only predictions made right after a pull reflect the bot.
-- **Open evaluation: the forward test (4dj/4dk).** After each pull, `daily_auto.sh` runs `predict_all.py`: 14 candidates on the new test day, written to `runs/auto_pred/`. `score_auto_pred.py` scores them on labels and compares with `/takes`.
-  - Selection rule pre-registered in 4dk: ≥5 immediate days; a lead of under about 5 units over v10 counts as a tie, and a tie keeps v10.
-  - So far there is **1 labelled immediate day (11-01)**, plus 11-05 (unlabelled) and 11-10 (pulling now).
-  - Target: decide around 11-20, well before the freeze.
-- **Needed from the user:** the 3 released top-league notebooks (user brings them 11-12), `/takes` for each new immediate day, and keep the laptop on and awake 04:00-19:30 UTC (09:30-01:00 IST) daily. Days 11-02..11-04 and 11-06..11-09 were lost because the laptop was off.
+- **Ranked: v10.** No upload since 10-15. League 10-16..11-13 (29 days, the 92 entrants present every day): us **+4.07, 10th**; leader +17.25. The freeze is 30 Nov 23:59 UTC.
+- **Review of 11-15 (research.md 4dn), the main facts:**
+  - A 14-day window is won with +20 to +40, usually on 100-250 trades; 10th place needs about +9. We make about 20 trades in 14 days at +0.11 per trade, the same per-trade edge as the high-volume leaders.
+  - v10 earns only in a hot market (backtest about +47 per 14 days in the hot period, optimistic) and about zero in the cold market since mid-October, at any margin.
+  - **The bot-vs-local mismatch is CatBoost seed noise, not tapes.** Tape row counts are identical across pulls (the 4di/4dl tape hypothesis is withdrawn). v10 has one CatBoost seed and CatBoost drives the takes; another seed changes about 30% of the picks.
+  - The organisers released three league notebooks on 11-08 (Petro S, emoslut, viktorparamonov); they and 15 other new public notebooks are in `public_nbs/new_1115/`.
+- **Tests registered and running on 11-15 (none read yet when this was written; see the end of research.md):**
+  - **4do** (`scratch41.py`, local, test days 10-30..11-12): S = 10 CatBoost seeds; F = wallet track records of training tokens cut at their day start, as test tokens get; U1/U2 = wallet and fingerprint features from viktorparamonov v11.
+  - **4dq** (`scratch41.py fitwl`): WL = window up to 60 days (34-47 locally).
+  - **4dr** (five private Kaggle kernels `dataarthur/pod-exp-window-a..e`, scorer `score_kexp.py`): windows 30 / 45 / 60 / all days with every tape since 08-21.
+- **Plan:** build the final version (v12) from what passes by about 11-22, upload for a bot trial, settle the margin by 11-25 with the forward test (4dk), pin by 11-28.
+- **Forward test (4dj/4dk):** 14 candidates predicted right after each pull (`runs/auto_pred/`). 4 immediate labelled days so far (11-01, 11-05, 11-10, 11-11); too noisy to decide.
+- **Working arrangements (11-15):** code writing goes to Sonnet subagents, reviewed here; heavy experiments may run as private Kaggle kernels (`build_kexp.py`); bot uploads remain the user's.
+- **Needed from the user:** keep the laptop on and awake around 18:30 IST daily; upload the final notebook when it is sent.
 
 ## 1. Competition and scoring
 
@@ -106,14 +110,15 @@ Kept runnable: `versions/solution_v6.py` ... `solution_v9.py` (+ `.ipynb`); `sol
 - **Daily timer:** `systemctl --user list-timers pumpordump-daily.timer`.
   - Fires 13:00 UTC = 18:30 IST; `Persistent=true` catches up at the next login. Linger is off, so it needs a logged-in, awake laptop.
   - `daily_auto.sh`: wait for train.csv dated today (20 checks, 30 min apart) → disk check → `pull_day.sh` → `fetch_standings.py` → `predict_all.py`.
-  - Log: `runs/auto_<UTC date>.log`. An empty timestamp in "refresh not out yet (train.csv )" means the Kaggle call failed (e.g. no network right after wake); the next check retries.
+  - Since 11-15 it pulls when Kaggle's train.csv creation time differs from `runs/last_pull_ts` (no dependence on the local clock, which is hours off right after wake-up); disk floor 1 GB.
+  - Log: `runs/auto_<UTC date>.log`.
 - Kaggle CLI token in `~/.kaggle/`; Kaggle storage returns 429 in bursts (`pull_day.sh` retries).
 - Repo: private github.com/VBS2004/pumpordump, branch `main`; never commit data, caches, `runs/`, submissions or public notebooks (`.gitignore`).
 - Kaggle skill: `~/.claude/skills/tabular-timeseries-kaggle/` (`references/lessons.md`): append general lessons.
 
 ## 9. Next steps
 
-0. **Remind the user (12 Nov):** the top 3 league notebooks have been released publicly. The user will provide them; review them like 4cx/4cy (reproduce the claims on bot-like folds before borrowing anything; pre-register any idea taken from them).
+0. **Read the results of 4do, 4dq and 4dr** (commands in research.md 4ds), log them, and recommend what goes into v12.
 
 1. **Daily, from the timer.** Check `runs/auto_<date>.log`, then run `score_auto_pred.py`. Log the bot rows from `ranking_history.csv` in `research.md`.
 2. **Copy `/takes` files** from `~/Downloads/Telegram Desktop/` to `data/bot_takes/`. Compare them with `runs/auto_pred/<day>_v10.csv` (`score_auto_pred.py` shows shared / same_tp).
