@@ -1827,3 +1827,56 @@ The last three are NaN when there is no match.
   - v10nw +5.05, v11 +2.47, v10m030 +2.31;
   - v10 -2.69, v10cb -5.06, v10m015 -5.26, v9 -6.99.
   - Two days; no decision under 4dk.
+
+## 4dn. Review for 1st place: league profile, mismatch cause, where the edge is (2026-11-15)
+
+The user asked for a full rethink aimed at 1st place. Everything below is analysis of data already on disk (`ranking_history.csv`, cached fold components), plus the released notebooks. No new model was run.
+
+**1. What wins a 14-day window (`ranking_history`, 46 test days, 179 entrants).**
+- Rolling 14-day windows since 10-04: the winner scores +20 to +40 (earlier, hotter windows up to +130). 5th is about +14, 10th about +9. 22-29 entrants finish positive in recent windows.
+- Winners usually take 100-250 trades in 14 days (zabojeb 114-158, lgmusic 174-221, g33k4n 150) or hit a few big multiples (fedorchupr 42 takes +31.0; muazhus 10-14 takes +18).
+- Last 26 days: us +4.07 on 38 takes (+0.11 per take), 10th of 88. zabojeb +15.97 on 274 takes (+0.06), gorizontniy +11.46 on 112 (+0.10), viktorparamonov +9.00 on 130 (+0.07). Per take we are level with them; they trade 3-7 times as often.
+- Volume without a model loses: correlation of takes/day with pnl is -0.83, and entrants with 400-800 takes sit at -90 to -245.
+- Persistence is weak (Spearman 0.34 between halves). zabojeb is the only high-volume entrant positive in all three 13-day blocks (+48.5/197 takes, +2.8/89, +13.2/185).
+- Prizes: ten places, $1,250 down to $150, positive scores only.
+
+**2. Bot vs local mismatch: CatBoost seed noise, not tapes. Correction to 4di and 4dl.**
+- Tape row counts for 10-20..10-31 recorded on 11-02 are identical today (24 files, row difference 0; file sizes differ by a few hundred bytes). "Re-issued" tapes are rewritten files with the same rows. The hypothesis that the bot sees tapes with fewer rows is withdrawn.
+- v10 uses one CatBoost seed, and CatBoost drives the takes (4dk). On the 18 fresh days (`cache/fresh_components.parquet`, v10 rule, margin 0.2), changing only the CatBoost seed gives 12 / 9 / 14 takes and +3.31 / +0.91 / -8.60. Seed pairs share 7-8 picks. That is the same size as the bot-vs-local gaps (11-01: 12 of 15 shared).
+- Among tokens with EV > 0.1, the EV differs between two seeds by 0.068 on average (90th percentile 0.16), against a margin of 0.2.
+- **3 seeds vs 1 seed, signal metric over 40 days: per-day AUC gain +0.00054, 90% [+0.00045, +0.00064], 37/40 days.** Small and certain. The run uses about 5 minutes of the 60 allowed, so more seeds are free.
+
+**3. Where v10's edge is (40 bot-like fold days: 22 dev 09-20..10-11, 18 fresh 10-12..10-29; 3-seed CatBoost mean).**
+
+| best EV | dev n | dev pnl/trade | fresh n | fresh pnl/trade |
+|---|---|---|---|---|
+| > 0.3 | 182 | +0.411 | 4 | -0.325 |
+| 0.2 to 0.3 | 151 | +0.009 | 6 | -0.278 |
+| 0.1 to 0.2 | 257 | +0.022 | 28 | +0.104 |
+| 0 to 0.1 | 379 | -0.041 | 70 | -0.229 |
+| -0.1 to 0 | 516 | +0.021 | 200 | -0.089 |
+| < -0.1 | 13598 | -0.517 | 7956 | -0.504 |
+
+- In the hot period the profit is all in EV > 0.3 (8.3 trades a day). Between -0.1 and 0.3 the trades break even. In the cold period almost no token clears 0.2, and nothing shows an edge.
+- Ranking by P alone (top 2-20 per day by P3 or P7, any fixed tp from 3 to 100) earns about zero or less in both periods. The edge comes from the EV rule with the miss model.
+- 14-day sums by bootstrap of days, v10 rule:
+
+  | margin | hot: mean | hot: P(>25) | cold: mean | cold: P(>9) | cold: P(>25) |
+  |---|---|---|---|---|---|
+  | 0.3 | +47.3 | 76% | -1.0 | 0% | 0% |
+  | 0.2 | +48.3 | 77% | -2.3 | 0% | 0% |
+  | 0.1 | +52.1 | 72% | +0.0 | 13% | 0% |
+  | 0.0 | +41.6 | 59% | -12.4 | 1% | 0% |
+
+  The dev days were used to build the model, so the hot numbers are optimistic. **Reading: v10 contends in a hot market and scores about zero in a cold one, at any margin.** The market has been cold since mid-October.
+
+**4. Released notebooks (downloaded to `public_nbs/new_1115/`, 19 notebooks).**
+- The organisers published three league solutions on 11-08: Petro S v1, emoslut (early v2, league v6), viktorparamonov v11.
+- Petro S: 130 features, LightGBM per level plus a stacked monotone survival model across levels 3-20, six seed groups; buys at 3/4/5/7/10/20 with margin 0.275 for 3-5x and 0.025 for 7x and above. Their own 24-day backtest gets most profit from 10x and 20x (20x: +94 from two days).
+- viktorparamonov v11: transaction-netted pool features, failed-transaction demand features, wallet reputation measured as excess over the trailing-24h base rate (regime-adjusted), 72-hour reputation, buy-fingerprint reputation (terminal / gas limit / priority / tip combos), good/bad wallet lists from the last 3 days; LightGBM + CatBoost, Platt calibration on 14 walk-forward days inside the run, levels 3-10, margin 0.1.
+- Rules re-read: "one token, one decision" forbids top-N per day, ranks or caps. Run budget is 4 cores, 31 GB, one hour.
+
+**5. Candidates for the next tests (to register separately before running).**
+- S: more CatBoost seeds (noise; evidence above).
+- U: union of the regime-adjusted and recent-window wallet features and the failed-transaction features from the released notebooks, on cold days never used for selection (10-30..11-13).
+- T: levels 10 and 20 with a survival-style model (tail payoffs are the cheapest variance in a cold market); level 10 alone was rejected in 4ct.
