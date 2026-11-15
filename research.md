@@ -1909,3 +1909,11 @@ Approved by the user on 11-15 ("start on it"). Code written by Sonnet agents to 
 
 **Leakage checks required in the code.** Features of a token must not change when later tokens are removed (asserted on one fold by recomputing with the test day's later half deleted). Label-based features use only labels with `mt_j <= day start - 7200`. The fingerprint and fail features use rows with `ts <= mt + 60` only.
 - **Change to 4do before any run (11-15):** the fresh-wallet flag and the fresh-wallet SOL share are dropped from U2. They need each wallet's first appearance over all mounted tapes, which differs between the bot (tapes from 08-21) and local (from 09-26). U2 is therefore U1 + 10 fingerprint features (8 components, concentration, number of combinations) + 7 failed-transaction features.
+
+## 4dp. Routine 11-15: bot rows, forward tally, daily job made clock-independent (2026-11-15)
+
+- **Bot rows (`ranking_history`):** 11-10 0 takes (36th of 179), 11-11 0 (55th of 186), 11-12 0 (22nd of 189), 11-13 0 (44th of 194). Standings page 11-14: -2.00 on 2 takes. League 10-16..11-13 (29 days, the 92 entrants present every day): us +4.07, 10th; leader +17.25.
+- **Immediate predictions for 11-14 (pull of 11-15):** v10 1 take, v9 1, v11 1, v10cb 3, v10m030 0; the bot took 2.
+- **Forward tally, immediate labelled days 11-01, 11-05, 11-10, 11-11 (4 days):** v10nw +5.05, v11 +2.47, v10m030 +2.31, v9 -0.59, v10m015 -2.56, v10 -2.69, v10cb -4.89, v10m010 -6.86. The differences come almost entirely from 11-01. No decision (4dk needs ≥5 days; by 4dn single-seed CatBoost noise alone moves these totals by several units).
+- **`daily_auto.sh`:** the job compared Kaggle's date with the local clock, which is hours off right after wake-up. It now pulls when train.csv's creation time differs from the last one pulled (`runs/last_pull_ts`), makes three quick checks before the 30-minute ones, exits without pulling if no new refresh appears, and its disk floor is 1 GB.
+- Days 11-13 and 11-14 had no pull (laptop off), so their test days 11-12 and 11-13 have no immediate predictions.
