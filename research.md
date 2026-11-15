@@ -1944,3 +1944,21 @@ Approved by the user on 11-15 ("start on it"). Code written by Sonnet agents to 
   - 4dq: `NT=6 .venv/bin/python scratch41.py fitwl` (one process, after the 4do workers end), then `score` again;
   - 4dr: for k in a b c d e: `.venv/bin/kaggle kernels output dataarthur/pod-exp-window-$k -p runs/kexp/dl_$k`, copy `W*.parquet` to `runs/kexp/out/`, then `.venv/bin/python score_kexp.py`. The five Kaggle kernels run on Kaggle and do not depend on the laptop.
 - No result has been read yet for 4do, 4dq or 4dr.
+
+## 4dt. Result of 4do: S passes, U1 passes, U2 fails the pnl guard, F rejected (2026-11-15)
+
+14 test days 10-30..11-12 (5,407 test tokens), `scratch41.py`, about 100 minutes with two workers. Leak check passed before the run.
+
+| comparison | mean per-day AUC gain, 90% | days > 0 | pnl (v10 rule) | pnl difference, 90% | rule |
+|---|---|---|---|---|---|
+| **S:** 10 CatBoost seeds vs 1 | **+0.0015 [+0.0002, +0.0026]** | 12/14 | +0.92 (40 trades) vs +0.92 (44) | -0.00 [-10.31, +9.70] | **pass** |
+| **F:** day-start record cut in training vs base | **-0.0060 [-0.0094, -0.0027]** | 4/14 | -4.03 (36) vs +1.92 (39) | -5.94 [-15.83, +1.70] | **fail** |
+| **U1:** + 12 wallet features vs base | **+0.0069 [+0.0012, +0.0129]** | 9/14 | +2.77 (40) vs +1.92 (39) | +0.86 [-10.52, +11.67] | **pass** |
+| **U2:** U1 + fingerprints + failed-tx vs base | +0.0086 [+0.0028, +0.0148] | 10/14 | -7.37 (37) vs +1.92 (39) | -9.29 [-24.29, +5.09] | **fail** (pnl guard) |
+
+- **S:** the gain is larger than on the cached 40 days (+0.0005 for 3 seeds). Adopted for the next version: 10 CatBoost seeds.
+- **U1:** gain per level tp 3 +0.0063, tp 4 +0.0040, tp 5 +0.0084, tp 7 +0.0091; present inside each family (LightGBM +0.0034, ExtraTrees +0.0072, CatBoost +0.0037). For scale, CatBoost as a third family gave +0.0044 and the longer window +0.0047. **By the registered rule U1 is taken.**
+- **U2:** the AUC interval is above 0 and its point gain is higher than U1's, but pnl is 9.29 below base, past the 5-unit guard. With 37-40 trades the pnl interval is wide ([-24.29, +5.09]). Not adopted; a near miss that may be re-tested on later days only.
+- **F:** clearly worse, most at the high levels (tp 7 -0.0148). Fresher records in training help more than matching the test-day cut. Rejected; Petro S reports the same for his model.
+- All arms earn about zero on these cold days (base +1.92 on 39 trades in 14 days), as 4dn found.
+- **Next:** the window results (4dq local, 4dr Kaggle), then one combined check of the planned v12 (v10 + U1 + 10 CatBoost seeds + the chosen window) on the same days before the notebook is built.
