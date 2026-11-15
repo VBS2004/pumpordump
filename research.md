@@ -1917,3 +1917,10 @@ Approved by the user on 11-15 ("start on it"). Code written by Sonnet agents to 
 - **Forward tally, immediate labelled days 11-01, 11-05, 11-10, 11-11 (4 days):** v10nw +5.05, v11 +2.47, v10m030 +2.31, v9 -0.59, v10m015 -2.56, v10 -2.69, v10cb -4.89, v10m010 -6.86. The differences come almost entirely from 11-01. No decision (4dk needs ≥5 days; by 4dn single-seed CatBoost noise alone moves these totals by several units).
 - **`daily_auto.sh`:** the job compared Kaggle's date with the local clock, which is hours off right after wake-up. It now pulls when train.csv's creation time differs from the last one pulled (`runs/last_pull_ts`), makes three quick checks before the 30-minute ones, exits without pulling if no new refresh appears, and its disk floor is 1 GB.
 - Days 11-13 and 11-14 had no pull (laptop off), so their test days 11-12 and 11-13 have no immediate predictions.
+
+## 4dq. Pre-registration: WL, a longer window re-tested on cold days (2026-11-15)
+
+- **Why:** 4cg found that more training days help (W30 vs W20 +0.0030 [+0.0003, +0.0056]; WL vs W30 +0.0047 [+0.0018, +0.0078] with only 1-11 extra days). `train_archive.csv` now holds every label from 08-21 to the window start (33,753 tokens), and the bot mounts every tape since 08-21. Locally tapes start on 09-26, so on the 4do test days the window can reach 34 to 47 days.
+- **Arm WL:** v10's 79 features and settings (3-seed CatBoost, as the 4do arms), with labels, wallet tapes and track records from `max(09-26, test day - 60 days)`. Compared with `base` (30 days) from 4do on the same test days (10-30..11-12).
+- **Rule:** the 4do rule (AUC interval above 0, pnl not more than 5 units worse). Because this repeats an earlier positive result on new days, a pass counts as confirmation of "longer window" and the window length for a version is then the user's choice among lengths the bot can supply (45 as v11, 60, or all days).
+- Run after the 4do fits finish (same harness, mode `fitwl`).

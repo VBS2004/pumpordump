@@ -70,11 +70,11 @@ def setup():
     return dict(A=A, P=P, C=C, PAIRS=PAIRS, FP=FP, FAIL=FAIL, BASE=BASE, U=U, LAST=LAST)
 
 
-def fold(day, D):
+def fold(day, D, win=30):
     """Bot-like fold: trn (base + U + FAIL columns), val, trnF (BASE columns, six wallet record columns as of the token's own day start - 3600)."""
     A, P, C, U, BASE = D['A'], D['P'], D['C'], D['U'], D['BASE']
     start = pd.Timestamp(day).timestamp()
-    lo = max((pd.Timestamp(day) - pd.Timedelta(days=30)).strftime('%Y-%m-%d'), EARLIEST)
+    lo = max((pd.Timestamp(day) - pd.Timedelta(days=win)).strftime('%Y-%m-%d'), EARLIEST)
     trn, val = A[(A.day >= lo) & (A.mt <= start - 7200)].copy(), A[A.day == day].copy()
     Pf, Cf = P[(P.day >= lo) & (P.day <= day)], C[(C.day >= lo) & (C.day <= day)]
     lf = S.wallet_label_free(Pf, pd.concat([trn.set_index('mint').day, val.set_index('mint').day]))
@@ -154,6 +154,26 @@ def fit_days(days, D):
         print(f'{day} all done {time.time() - t0:.0f}s', flush=True)
 
 
+def fit_wl(days, D):
+    """4dq: arm WL = base columns and settings, window up to 60 days (as far back as the local tapes go)."""
+    for day in days:
+        path = f'{FIT}/WL_{day}.parquet'
+        if os.path.exists(path):
+            continue
+        t0 = time.time()
+        trn, val, _ = fold(day, D, win=60)
+        o = pd.DataFrame({'day': day, 'mint': val.mint.values, 'max_x': val.max_x.values, 'final_x': val.final_x.values})
+        for k in LEVELS:
+            for name, v in components(trn, val, D['BASE'], k, 3).items():
+                o[name] = v
+            o[f'H{k}'] = S.fit_miss(trn, val, D['BASE'], k)
+            o[f'base{k}'] = (trn.max_x.values >= k).mean()
+        atomic(o, path)
+        print(f'{day} WL done {time.time() - t0:.0f}s, trn {len(trn)} rows from {trn.day.min()}', flush=True)
+        del trn, val
+        gc.collect()
+
+
 def leakcheck(day, D):
     """Fold built with and without the later half (by mt) of the test-day tokens: F and U2 columns of everything that remains must not change."""
     U = D['U']
@@ -204,6 +224,11 @@ def score():
     # variant name: (arm file, CatBoost seeds)
     VAR = {'base10': ('base', range(10)), 'base1': ('base', [0]), 'base3': ('base', range(3)),
            'F': ('F', range(3)), 'U1': ('U1', range(3)), 'U2': ('U2', range(3))}
+    COMP = [('S  (cb 10 seeds vs cb0)', 'base10', 'base1'), ('F  vs base', 'F', 'base3'), ('U1 vs base', 'U1', 'base3'), ('U2 vs base', 'U2', 'base3')]
+    if all(os.path.exists(f'{FIT}/WL_{d}.parquet') for d in days):          # 4dq
+        raw['WL'] = pd.concat([pd.read_parquet(f'{FIT}/WL_{d}.parquet') for d in days], ignore_index=True)
+        VAR['WL'] = ('WL', range(3))
+        COMP.append(('WL vs base', 'WL', 'base3'))
     R = {v: with_P(raw[a], cbs) for v, (a, cbs) in VAR.items()}
     dd = R['base3'].day.values
     ud = sorted(set(dd))
@@ -221,8 +246,7 @@ def score():
               f' | trades {buy.sum():3d} hit {(r.max_x.values[buy] >= tp[buy]).mean() if buy.any() else float("nan"):.3f} '
               f'pnl {p.sum():+6.2f} days>0 {(pp[v] > 0).sum()}/{len(ud)}')
     rng = np.random.default_rng(0)
-    for name, a, b in (('S  (cb 10 seeds vs cb0)', 'base10', 'base1'), ('F  vs base', 'F', 'base3'),
-                       ('U1 vs base', 'U1', 'base3'), ('U2 vs base', 'U2', 'base3')):
+    for name, a, b in COMP:
         g = (auc[a] - auc[b]).mean(axis=1)
         gb = [g[rng.integers(0, len(ud), len(ud))].mean() for _ in range(2000)]
         x = pp[a] - pp[b]
@@ -242,6 +266,8 @@ if __name__ == '__main__':
         if mode == 'fit':
             days = sys.argv[2:] or sorted(d for d in D['A'].day.unique() if FIRST <= d < D['LAST'])
             fit_days(days, D)
+        elif mode == 'fitwl':
+            fit_wl(sys.argv[2:] or sorted(d for d in D['A'].day.unique() if FIRST <= d < D['LAST']), D)
         elif mode == 'leakcheck':
             leakcheck(sys.argv[2], D)
         else:
