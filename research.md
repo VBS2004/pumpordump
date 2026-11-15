@@ -1924,3 +1924,15 @@ Approved by the user on 11-15 ("start on it"). Code written by Sonnet agents to 
 - **Arm WL:** v10's 79 features and settings (3-seed CatBoost, as the 4do arms), with labels, wallet tapes and track records from `max(09-26, test day - 60 days)`. Compared with `base` (30 days) from 4do on the same test days (10-30..11-12).
 - **Rule:** the 4do rule (AUC interval above 0, pnl not more than 5 units worse). Because this repeats an earlier positive result on new days, a pass counts as confirmation of "longer window" and the window length for a version is then the user's choice among lengths the bot can supply (45 as v11, 60, or all days).
 - Run after the 4do fits finish (same harness, mode `fitwl`).
+
+## 4dr. Pre-registration: window dose-response with the full history, run on Kaggle (2026-11-15)
+
+- **User permission (11-15):** heavy experiments may run as private notebooks on Kaggle ("yes I giving permission to do them"). Kernels are private scripts with internet off and the competition data attached; `build_kexp.py` builds them with `solution.py` embedded.
+- **Why on Kaggle:** every tape since 08-21 is mounted there, as on the bot. Locally tapes start on 09-26 (4dq reaches 34-47 days).
+- **Arms:** v10's features and settings with 3 CatBoost seeds; labels (`train_archive.csv` + `train.csv`), wallet tapes and track records from `test day - W` days: **W30** (reference), **W45** (= v11's window), **W60**, **WALL** (everything since 08-21: 70-83 days on these test days).
+- **Test days:** 10-30..11-12 (the 4do days), split over several kernels.
+- **Rule:**
+  - Each longer window is compared with W30 from the same kernel: per-day AUC gain over levels 3/4/5/7, 90% day-bootstrap; pass = interval above 0 and pnl not more than 5 units worse.
+  - Among passing windows the one with the highest mean gain is the candidate. If its gain over the next shorter passing window has an interval that includes 0, the shorter window is taken (less regime risk, less run time).
+  - Run time counts: the kernel prints the seconds per arm on 4 cores. The bot allows one hour and the archive grows by a day every day; a window whose fit could not finish with a wide safety factor is not eligible, whatever its AUC.
+- A smoke kernel (5 labelled days, one fold) runs first to check paths and library versions; it produces no result.
