@@ -2006,3 +2006,10 @@ Five private Kaggle kernels (`pod-exp-window-a..e`), 14 test days 10-30..11-12, 
 - Exploratory split (not a test): swapping only P, only the miss model or only the base rates between the short and long windows does not isolate the pnl difference (local: P long with the rest short +5.95 on 31 trades; H long with the rest short -2.78 on 39). With 30-40 trades the pnl difference is a handful of tokens.
 - **Decision by the rule: not adopted (pnl alone never decides).** v11 (45 days) stays a candidate in the forward test, where it is also ahead of v10 on pnl so far (+2.47 vs -2.69 on 4 immediate days).
 - `predict_all.py` now also predicts **v12** (`solution_v12.py`: 30-day window, U1 features, 10 CatBoost seeds) after each pull.
+
+## 4dy. v12 notebook built and verified; trial prediction (2026-11-15)
+
+- **v12 = v10 (30-day window, shrink 0.7, margin 0.2) + 12 U1 wallet features + CatBoost averaged over 10 seeds.** `solution_v12.py` → `build_nb.py` → `solution_v12.ipynb` (12 cells, sha256 `d0adfc9130640816...`). 91 features.
+- Check on the current data (window 10-15..11-13, test day 11-14, 259 tokens): script run 229 s, notebook executed with nbconvert 231 s, **submissions identical** (259 rows). Static scan clean (no network, shell, pickle or installs; no file written except the submission).
+- **Trial prediction for test day 11-14: 0 takes.** The best EV is 0.123 (next 0.022), far below the 0.2 margin, so no near-tie. v10 predicted 1 take on the same data and the bot's v10 took 2.
+- Not sent yet: the 4du check (U30 vs W30 on Kaggle) is still running.
