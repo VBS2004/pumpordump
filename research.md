@@ -1936,3 +1936,11 @@ Approved by the user on 11-15 ("start on it"). Code written by Sonnet agents to 
   - Among passing windows the one with the highest mean gain is the candidate. If its gain over the next shorter passing window has an interval that includes 0, the shorter window is taken (less regime risk, less run time).
   - Run time counts: the kernel prints the seconds per arm on 4 cores. The bot allows one hour and the archive grows by a day every day; a window whose fit could not finish with a wide safety factor is not eligible, whatever its AUC.
 - A smoke kernel (5 labelled days, one fold) runs first to check paths and library versions; it produces no result.
+
+## 4ds. Status at 13:55 UTC, 11-15: runs in progress, waiters stopped (2026-11-15)
+
+- **4do fits (local):** two workers still running, 10 of 14 days done (`cache/u/fit/`, logs `runs/scratch41_A.log`, `_B.log`). When they end: `.venv/bin/python scratch41.py score`.
+- **Low memory (14 of 15 GB):** Claude Code stopped the three background waiters. Not started, to be run by hand:
+  - 4dq: `NT=6 .venv/bin/python scratch41.py fitwl` (one process, after the 4do workers end), then `score` again;
+  - 4dr: for k in a b c d e: `.venv/bin/kaggle kernels output dataarthur/pod-exp-window-$k -p runs/kexp/dl_$k`, copy `W*.parquet` to `runs/kexp/out/`, then `.venv/bin/python score_kexp.py`. The five Kaggle kernels run on Kaggle and do not depend on the laptop.
+- No result has been read yet for 4do, 4dq or 4dr.
