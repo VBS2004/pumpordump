@@ -1908,3 +1908,4 @@ Approved by the user on 11-15 ("start on it"). Code written by Sonnet agents to 
 - 14 days is a short sample; an arm with the interval crossing 0 is not adopted, and a near miss is re-tested only on later days.
 
 **Leakage checks required in the code.** Features of a token must not change when later tokens are removed (asserted on one fold by recomputing with the test day's later half deleted). Label-based features use only labels with `mt_j <= day start - 7200`. The fingerprint and fail features use rows with `ts <= mt + 60` only.
+- **Change to 4do before any run (11-15):** the fresh-wallet flag and the fresh-wallet SOL share are dropped from U2. They need each wallet's first appearance over all mounted tapes, which differs between the bot (tapes from 08-21) and local (from 09-26). U2 is therefore U1 + 10 fingerprint features (8 components, concentration, number of combinations) + 7 failed-transaction features.
