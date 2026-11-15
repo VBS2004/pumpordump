@@ -32,7 +32,7 @@ OUT_DIR = '/kaggle/working' if os.path.isdir('/kaggle/working') else '.'
 COST = 0.3
 LEVELS = [3, 4, 5, 7]
 MARGIN = 0.2
-WINDOW_DAYS = 45            # v11: training labels from train.csv + train_archive.csv, last 45 days before the test day (4cf/4cg)
+WINDOW_DAYS = 30            # v12: 30 days (longer windows did not pass on cold days, 4dw); the archive loader is kept from v11
 SHRINK = 0.7                # v10: P_k for k >= 4 is pulled toward the training base rate (winner's curse across levels, 4bp/4bq)
 SEEDS = 10                  # LightGBM seeds per model (4av: 3 -> 10 halves the run-to-run noise)
 ET_TREES = 1000             # ExtraTrees trees per model (4av: 300 -> 1000)

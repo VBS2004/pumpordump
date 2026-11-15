@@ -26,7 +26,8 @@ def v10_tp(R):                                             # as in scratch40/41
     return S.decide(Pm * (lv - 1 - COST) + (1 - Pm) * R[[f'H{k}' for k in LEVELS]].values)
 
 
-R = {a: load(a) for a in ARMS}
+UARMS = [u for u in ('U30', 'U45', 'U60', 'UALL') if all(os.path.exists(f'{OUT}/{u}_{d}.parquet') for d in days)]   # 4du
+R = {a: load(a) for a in ARMS + UARMS}
 dd = R['W30'].day.values
 ud = sorted(set(dd))
 auc, pp = {}, {}
@@ -40,7 +41,9 @@ for a, r in R.items():
     print(f'{a:<5} AUC ' + ' '.join(f'tp{k} {auc[a][:, i].mean():.4f}' for i, k in enumerate(LEVELS)) +
           f' | trades {buy.sum():3d} hit {(r.max_x.values[buy] >= tp[buy]).mean() if buy.any() else float("nan"):.3f} pnl {p.sum():+6.2f} days>0 {(pp[a] > 0).sum()}/{len(ud)}')
 rng = np.random.default_rng(0)
-for a, b in (('W45', 'W30'), ('W60', 'W30'), ('WALL', 'W30'), ('W60', 'W45'), ('WALL', 'W60')):
+COMP = [('W45', 'W30'), ('W60', 'W30'), ('WALL', 'W30'), ('W60', 'W45'), ('WALL', 'W60')]
+COMP += [(u, 'W30') for u in UARMS] + [(u, 'W' + u[1:]) for u in UARMS if u != 'U30']
+for a, b in COMP:
     g = (auc[a] - auc[b]).mean(axis=1)
     gb = [g[rng.integers(0, len(ud), len(ud))].mean() for _ in range(2000)]
     x = pp[a] - pp[b]

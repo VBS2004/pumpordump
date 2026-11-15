@@ -1979,3 +1979,21 @@ Approved by the user on 11-15 ("start on it"). Code written by Sonnet agents to 
 - **Kaggle at 14:45 UTC:** `pod-exp-window-e` complete and downloaded (days 11-11, 11-12); `window-a..d` running; `windowu-a` running; `windowu-b..e` built in `runs/kexp/u{b..e}` but not pushed (limit of 5 batch CPU sessions).
 - **Kaggle timings (4 cores, 3 CatBoost seeds, fold + fits):** W30 269 s, W45 436 s, W60 600-613 s, WALL (83 days, 45,000 rows) 877-911 s; features for all 85 days 437 s.
 - To continue by hand: push `runs/kexp/ub..ue` when slots free (`.venv/bin/kaggle kernels push -p runs/kexp/ub`), fetch outputs as in 4ds, then `.venv/bin/python score_kexp.py`.
+
+## 4dw. Result of 4dr: no longer window passes on the cold days; the window stays at 30 days (2026-11-15)
+
+Five private Kaggle kernels (`pod-exp-window-a..e`), 14 test days 10-30..11-12, every tape since 08-21, Kaggle's library stack.
+
+| comparison | mean per-day AUC gain, 90% | days > 0 | per level (tp 3 / 4 / 5 / 7) | pnl difference, 90% | rule |
+|---|---|---|---|---|---|
+| W45 vs W30 | +0.0018 [-0.0025, +0.0058] | 8/14 | +0.0046 / +0.0025 / +0.0010 / -0.0010 | +4.86 [-1.78, +11.59] | fail |
+| W60 vs W30 | -0.0027 [-0.0075, +0.0017] | 6/14 | +0.0003 / +0.0001 / -0.0049 / -0.0064 | +4.01 [-5.48, +13.03] | fail |
+| WALL vs W30 | -0.0025 [-0.0097, +0.0042] | 6/14 | -0.0006 / -0.0039 / -0.0039 / -0.0017 | +9.81 [-3.60, +22.35] | fail |
+| W60 vs W45 | **-0.0045 [-0.0084, -0.0010]** | 5/14 | | -0.84 | |
+
+- Pnl under the v10 rule: W30 -3.48 (39 trades), W45 +1.37 (34), W60 +0.53 (25), WALL +6.33 (30). All within noise of each other.
+- **No window passes, so by the 4dr rule the window stays at 30 days.** v11 (45 days) is not adopted either.
+- Reading: in October (4cg) extra days came from the same hot regime and helped. Now the extra days are the hot September-October market and the test days are cold; beyond 45 days the old data hurts (W60 vs W45 is below 0). A longer window is a regime bet, not a free gain.
+- W30 on Kaggle gives -3.48 on 39 trades; the local base arm (3 seeds) gave +1.92 on 39. Same data and seeds, different library versions: one more measure of how much the pick set moves between software stacks.
+- 4dq (local WL, 34-47 days) was restarted on the user's word at 14:47 UTC with the U tables unloaded; its result is reported when it finishes, for the record.
+- **v12 = v10's 30-day window + U1 + 10 CatBoost seeds.** The 4du check for it is U30 vs W30 on Kaggle (kernels `pod-exp-windowu-a..e` running).

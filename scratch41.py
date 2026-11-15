@@ -49,7 +49,7 @@ def window(T, lo, hi):
     return T.iloc[d.searchsorted(lo, 'left'):d.searchsorted(hi, 'right')]
 
 
-def setup():
+def setup(load_u=True):
     import scratch41_feats as U
     L = pd.concat([pd.read_csv(f) for f in sorted(glob.glob('data_archive/*.csv'))]).drop_duplicates('mint', keep='last')
     L['day'] = pd.to_datetime(L.mt, unit='s').dt.strftime('%Y-%m-%d')
@@ -63,6 +63,9 @@ def setup():
     C = S.curve_participation(lo=EARLIEST, hi=LAST)
     codes = pd.factorize(pd.concat([P.w, C.w], ignore_index=True))[0].astype(np.int32)
     P['w'], C['w'] = codes[:len(P)], codes[len(P):]
+    if not load_u:                                         # fitwl: base columns only, so the big U tables stay unloaded (memory)
+        print(f'labels {A.day.min()}..{LAST}, {len(A)} tokens, base {len(BASE)}, no U tables', flush=True)
+        return dict(A=A, P=P, C=C, PAIRS=None, FP=None, FAIL=None, BASE=BASE, U=U, LAST=LAST)
     PAIRS, FP, FAIL = U.load_tables(EARLIEST, LAST)
     PAIRS, FP = by_day(PAIRS), by_day(FP)
     assert not set(U.A_COLS + U.C_COLS + U.B_COLS + U.FAIL_COLS) & set(A.columns), 'U column names clash with the base table'
@@ -97,6 +100,8 @@ def fold(day, D, win=30):
     for c, src in zip(S.CW_COLS, OUTC):
         trnF[c] = trnF.mint.map(oc[src]).values
     del H, UW, ou, oc, tk
+    if D['PAIRS'] is None:
+        return trn, val, trnF
     # U features: tapes inside the fold window only
     UF = U.u_features(pd.concat([trn, val])[['mint', 'mt']], trn[['mint', 'mt', 'max_x']], window(D['PAIRS'], lo, day), window(D['FP'], lo, day))
     for d in (trn, val):
@@ -262,7 +267,7 @@ if __name__ == '__main__':
     if mode == 'score':
         score()
     else:
-        D = setup()
+        D = setup(load_u=mode != 'fitwl')
         if mode == 'fit':
             days = sys.argv[2:] or sorted(d for d in D['A'].day.unique() if FIRST <= d < D['LAST'])
             fit_days(days, D)
