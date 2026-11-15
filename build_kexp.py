@@ -3,15 +3,16 @@ Usage: .venv/bin/python build_kexp.py <suffix> <day> [day ...]      (suffix 'smo
 The kernel folder goes to runs/kexp/<suffix>/ (not committed). solution.py is embedded so the kernel is one file."""
 import json, os, sys
 
-suffix, days = sys.argv[1], sys.argv[2:]
-out = f'runs/kexp/{suffix}'
+UARM = sys.argv[1] == '--u'                                # --u: arms with the 12 U1 wallet features (solution_v12.py embedded), 4du
+suffix, days = sys.argv[1 + UARM], sys.argv[2 + UARM:]
+out = f'runs/kexp/{"u" if UARM else ""}{suffix}'
 os.makedirs(out, exist_ok=True)
 
 KERNEL = r'''
 """4dr: window dose-response with every tape since 08-21. Bot-like folds; arms by window length; v10 settings, 3 CatBoost seeds."""
 import glob, gc, os, sys, time, numpy as np, pandas as pd
 T0 = time.time()
-SMOKE, DAYS = __SMOKE__, __DAYS__
+SMOKE, DAYS, UARM = __SMOKE__, __DAYS__, __UARM__
 cand = sorted({os.path.dirname(p) for p in glob.glob('/kaggle/input/**/train.csv', recursive=True)})
 print('data dirs', cand, 'cpus', os.cpu_count(), flush=True)
 SRC = __SRC__
@@ -28,6 +29,8 @@ print('versions', {m.__name__: m.__version__ for m in (pd, np, lgb, sklearn, cat
 LEVELS, NT = S.LEVELS, 4
 OUTC = ['w_rep_mean', 'w_smart_share', 'w_cold_share']
 WINS = {'W30': 30} if SMOKE else {'W30': 30, 'W45': 45, 'W60': 60, 'WALL': 999}
+if UARM:
+    WINS = {'U' + a[1:]: w for a, w in WINS.items()}
 rd = lambda f: pd.read_csv(f'{S.DATA}/{f}').rename(columns={'finalx': 'final_x'})[['mint', 'mt', 'max_x', 'final_x']]
 L = pd.concat([rd('train_archive.csv'), rd('train.csv')]).drop_duplicates('mint', keep='last')
 L['day'] = pd.to_datetime(L.mt, unit='s').dt.strftime('%Y-%m-%d')
@@ -43,7 +46,9 @@ _, _, cre = S.load()
 feat = S.build_features(L[['mint', 'mt', 'day']], cre.set_index('mint').creator)
 print(f'features {feat.shape} {time.time() - T0:.0f}s', flush=True)
 A = S.prep(L, cre, feat)
-BASE = S.feature_columns(A)
+UCOLS = (S.A_COLS + S.C_COLS) if UARM else []
+BASE = [c for c in S.feature_columns(A) if c not in UCOLS] + UCOLS     # same order as scratch41's U1 arm
+PAIRS = S.buy_pairs(EARLIEST, LAST) if UARM else None
 P, C = S.wallet_participation(lo=EARLIEST, hi=LAST), S.curve_participation(lo=EARLIEST, hi=LAST)
 codes = pd.factorize(pd.concat([P.w, C.w], ignore_index=True))[0].astype(np.int32)
 P['w'], C['w'] = codes[:len(P)], codes[len(P):]
@@ -66,6 +71,11 @@ def fold(day, win):                                        # as scratch41.fold (
             d[c] = d.mint.map(ou[c]).values
         for c, src in zip(S.CW_COLS, OUTC):
             d[c] = d.mint.map(oc[src]).values
+    if UARM:                                               # a token's pairs come from its own day's tape, so the mint filter inside is the window
+        UF = S.u1_features(pd.concat([trn, val])[['mint', 'mt']], trn[['mint', 'mt', 'max_x']], PAIRS)
+        for d in (trn, val):
+            for c in UCOLS:
+                d[c] = d.mint.map(UF[c]).values
     return trn, val
 
 
@@ -107,10 +117,11 @@ os.remove('solution.py')
 print('done', f'{time.time() - T0:.0f}s')
 '''
 
-code = (KERNEL.replace('__SMOKE__', str(suffix == 'smoke')).replace('__DAYS__', repr(days))
-        .replace('__SRC__', repr(open('solution.py').read())))
+code = (KERNEL.replace('__SMOKE__', str(suffix == 'smoke')).replace('__DAYS__', repr(days)).replace('__UARM__', str(UARM))
+        .replace('__SRC__', repr(open('solution_v12.py' if UARM else 'solution.py').read())))
 open(f'{out}/kexp_window.py', 'w').write(code)
-meta = {'id': f'dataarthur/pod-exp-window-{suffix}', 'title': f'pod exp window {suffix}', 'code_file': 'kexp_window.py',
+kid = f'pod-exp-window{"u" if UARM else ""}-{suffix}'
+meta = {'id': f'dataarthur/{kid}', 'title': kid.replace('-', ' '), 'code_file': 'kexp_window.py',
         'language': 'python', 'kernel_type': 'script', 'is_private': 'true', 'enable_gpu': 'false', 'enable_internet': 'false',
         'dataset_sources': [], 'competition_sources': ['memecoins-pump-or-dump'], 'kernel_sources': []}
 json.dump(meta, open(f'{out}/kernel-metadata.json', 'w'), indent=1)

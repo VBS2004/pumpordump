@@ -1962,3 +1962,12 @@ Approved by the user on 11-15 ("start on it"). Code written by Sonnet agents to 
 - **F:** clearly worse, most at the high levels (tp 7 -0.0148). Fresher records in training help more than matching the test-day cut. Rejected; Petro S reports the same for his model.
 - All arms earn about zero on these cold days (base +1.92 on 39 trades in 14 days), as 4dn found.
 - **Next:** the window results (4dq local, 4dr Kaggle), then one combined check of the planned v12 (v10 + U1 + 10 CatBoost seeds + the chosen window) on the same days before the notebook is built.
+
+## 4du. Pre-registration: combined check of the planned v12 on Kaggle (U1 features at each window) (2026-11-15)
+
+- **Purpose:** the check required by 4do/4dt before a version is built, and a replication of U1 on Kaggle's library stack (pandas 2.3.3, LightGBM 4.6.0, scikit-learn 1.6.1, CatBoost 1.2.10; local: 3.0.6, 4.7.0, 1.9.1, 1.2.10). Not a new selection.
+- **Arms:** U30, U45, U60, UALL = the 4dr arms with the 12 U1 columns appended (`solution_v12.py` embedded; `build_kexp.py --u`), same test days 10-30..11-12, same seeds and settings. They are compared with the 4dr W arms day by day.
+- **Reading, fixed now:**
+  - Replication: U30 vs W30. Reported with its interval; U1 stays adopted unless the interval lies entirely below 0.
+  - v12 check: with W* the window chosen by the 4dr rule, U(W*) vs W30 must have its AUC interval above 0, U(W*) vs W(W*) must have a point gain ≥ 0, and the pnl of U(W*) must not be more than 5 units below W30's. If the check fails, v12 falls back to the passing parts only (the window alone or U1 at 30 days), whichever has the higher gain over W30.
+- `solution_v12.py` (draft, `WINDOW_DAYS` not final) was written by a Sonnet agent; `check_v12.py` confirms its 12 columns equal `scratch41_feats.u_features` on the 11-12 fold (max difference 0) and that the full run works (91 features, 348 s locally with 10 CatBoost seeds at 30 days while another job was running).
