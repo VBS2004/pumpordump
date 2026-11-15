@@ -2013,3 +2013,20 @@ Five private Kaggle kernels (`pod-exp-window-a..e`), 14 test days 10-30..11-12, 
 - Check on the current data (window 10-15..11-13, test day 11-14, 259 tokens): script run 229 s, notebook executed with nbconvert 231 s, **submissions identical** (259 rows). Static scan clean (no network, shell, pickle or installs; no file written except the submission).
 - **Trial prediction for test day 11-14: 0 takes.** The best EV is 0.123 (next 0.022), far below the 0.2 margin, so no near-tie. v10 predicted 1 take on the same data and the bot's v10 took 2.
 - Not sent yet: the 4du check (U30 vs W30 on Kaggle) is still running.
+
+## 4dz. Result of 4du: U1 replicates on Kaggle; v12 check passes; notebook sent for upload (2026-11-15, 20:10 UTC)
+
+Five private kernels `pod-exp-windowu-a..e`, same 14 days, Kaggle's library stack.
+
+| comparison | mean per-day AUC gain, 90% | days > 0 | per level (tp 3 / 4 / 5 / 7) | pnl difference, 90% |
+|---|---|---|---|---|
+| **U30 vs W30** | **+0.0068 [+0.0018, +0.0120]** | 10/14 | +0.0045 / +0.0041 / +0.0079 / +0.0108 | +7.26 [+1.29, +13.76] |
+| U45 vs W45 | +0.0044 [-0.0010, +0.0104] | 7/14 | | -5.51 [-18.80, +5.25] |
+| U60 vs W60 | +0.0037 [-0.0026, +0.0101] | 8/14 | | +2.32 [-11.52, +14.90] |
+| UALL vs WALL | +0.0020 [-0.0041, +0.0080] | 6/14 | | -14.81 [-41.39, +4.75] |
+
+- **Replication:** U1 at 30 days gives +0.0068 on Kaggle's stack against +0.0069 locally (4dt), with the interval above 0 both times. Pnl U30 +3.77 (39 trades, hit 0.333) vs W30 -3.48 (39 trades, hit 0.205).
+- **v12 check (W\* = 30 days by 4dw):** U30 vs W30 interval above 0, point gain ≥ 0, pnl not worse. **Passed.**
+- U1's gain shrinks as the window grows (+0.0044, +0.0037, +0.0020), in line with 4dw: old hot-market labels dilute the records.
+- **`solution_v12.ipynb` (sha256 `d0adfc9130640816...`) sent to the user for upload at 20:10 UTC (01:40 IST 11-16).** Predicted trial: 0 takes if the bot's test day is 11-14 (4dy). The upload and `/use` are the user's.
+- Evidence summary for v12 over v10: S +0.0015 [+0.0002, +0.0026] (4dt) and U1 +0.0069 / +0.0068 (two stacks), all on 14 cold days never used for selection. On those days every arm earns about zero, so the expected effect on the league score in a cold market is small; the gain should show when the market offers picks.

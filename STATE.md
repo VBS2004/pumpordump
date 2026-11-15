@@ -1,6 +1,6 @@
 # Current state (handoff)
 
-Last updated: 2026-11-15 (~14:10 UTC / 19:40 IST). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4ds, in order; newest at the end).
+Last updated: 2026-11-15 (~20:10 UTC / 01:40 IST 11-16). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4dz, in order; newest at the end).
 
 ## 0. Where things stand (short)
 
@@ -10,11 +10,14 @@ Last updated: 2026-11-15 (~14:10 UTC / 19:40 IST). Read this first after a conte
   - v10 earns only in a hot market (backtest about +47 per 14 days in the hot period, optimistic) and about zero in the cold market since mid-October, at any margin.
   - **The bot-vs-local mismatch is CatBoost seed noise, not tapes.** Tape row counts are identical across pulls (the 4di/4dl tape hypothesis is withdrawn). v10 has one CatBoost seed and CatBoost drives the takes; another seed changes about 30% of the picks.
   - The organisers released three league notebooks on 11-08 (Petro S, emoslut, viktorparamonov); they and 15 other new public notebooks are in `public_nbs/new_1115/`.
-- **Tests registered and running on 11-15 (none read yet when this was written; see the end of research.md):**
-  - **4do** (`scratch41.py`, local, test days 10-30..11-12): S = 10 CatBoost seeds; F = wallet track records of training tokens cut at their day start, as test tokens get; U1/U2 = wallet and fingerprint features from viktorparamonov v11.
-  - **4dq** (`scratch41.py fitwl`): WL = window up to 60 days (34-47 locally).
-  - **4dr** (five private Kaggle kernels `dataarthur/pod-exp-window-a..e`, scorer `score_kexp.py`): windows 30 / 45 / 60 / all days with every tape since 08-21.
-- **Plan:** build the final version (v12) from what passes by about 11-22, upload for a bot trial, settle the margin by 11-25 with the forward test (4dk), pin by 11-28.
+- **Results of the 11-15 tests (4dt, 4dw, 4dx, 4dz), test days 10-30..11-12:**
+  - S (10 CatBoost seeds): **pass**, +0.0015 [+0.0002, +0.0026].
+  - U1 (12 wallet features adapted from viktorparamonov v11): **pass**, +0.0069 [+0.0012, +0.0129] locally and +0.0068 [+0.0018, +0.0120] on Kaggle's library stack.
+  - U2 (U1 + fingerprint and failed-transaction features): AUC +0.0086 but pnl 9.3 below base: fails the guard; may be re-tested on later days only.
+  - F (day-start record cut in training): rejected, -0.0060 [-0.0094, -0.0027].
+  - Longer windows (45 / 60 / all days on Kaggle, 34-47 days locally): none passes on cold days; old hot-market data stops helping. Window stays 30.
+- **v12 = v10 + U1 + 10 CatBoost seeds** (`solution_v12.py` / `.ipynb`, sha256 `d0adfc9130640816...`, 91 features, 229 s locally). Script = notebook on test day 11-14; **sent to the user for upload on 11-15 20:10 UTC; predicted trial 0 takes on 11-14.** Until the user confirms the upload and `/use`, v10 is the ranked version.
+- **Plan:** read v12's bot trial; keep v12 in the forward test (`predict_all.py`); settle anything else by 11-25; pin by 11-28. Margin stays 0.2 (on the cold days trades below 0.2 lose 0.11-0.19 each).
 - **Forward test (4dj/4dk):** 14 candidates predicted right after each pull (`runs/auto_pred/`). 4 immediate labelled days so far (11-01, 11-05, 11-10, 11-11); too noisy to decide.
 - **Working arrangements (11-15):** code writing goes to Sonnet subagents, reviewed here; heavy experiments may run as private Kaggle kernels (`build_kexp.py`); bot uploads remain the user's.
 - **Needed from the user:** keep the laptop on and awake around 18:30 IST daily; upload the final notebook when it is sent.
@@ -50,7 +53,8 @@ Last updated: 2026-11-15 (~14:10 UTC / 19:40 IST). Read this first after a conte
 | v8 | 10 LightGBM seeds, 1000 ExtraTrees trees (run-to-run noise -56%) | 4av-4aw |
 | v9 | + CatBoost as third family, equal thirds | AUC +0.0044 [+0.0032, +0.0055] vs v8 (4bi) |
 | **v10** | v9 + shrink P_k for k >= 4 by 30% toward the training base rate before choosing the level | 4bq, 4bu, 4cb; fresh 5 days vs v9 +13.93 (4cu) |
-| v11 (not uploaded) | v10 + `train_archive.csv`, 45-day window | 4cf/4cg/4ci |
+| v11 (not uploaded) | v10 + `train_archive.csv`, 45-day window | 4cf/4cg/4ci; not confirmed on cold days (4dw) |
+| **v12** (sent 11-15) | v10 + 12 wallet reputation features (U1) + CatBoost 10 seeds, 30-day window | 4dt, 4dz |
 
 Kept runnable: `versions/solution_v6.py` ... `solution_v9.py` (+ `.ipynb`); `solution_v11.py` / `.ipynb`; `solution.py` / `solution.ipynb` = v10 (sha256 `22559d34e86006af...`).
 
@@ -118,7 +122,7 @@ Kept runnable: `versions/solution_v6.py` ... `solution_v9.py` (+ `.ipynb`); `sol
 
 ## 9. Next steps
 
-0. **Read the results of 4do, 4dq and 4dr** (commands in research.md 4ds), log them, and recommend what goes into v12.
+0. **Ask whether v12 was uploaded and pinned**; read its trial take count (predicted 0 on test day 11-14) and log it.
 
 1. **Daily, from the timer.** Check `runs/auto_<date>.log`, then run `score_auto_pred.py`. Log the bot rows from `ranking_history.csv` in `research.md`.
 2. **Copy `/takes` files** from `~/Downloads/Telegram Desktop/` to `data/bot_takes/`. Compare them with `runs/auto_pred/<day>_v10.csv` (`score_auto_pred.py` shows shared / same_tp).
