@@ -1,6 +1,7 @@
 """Predict the current test day with every candidate right after a pull (4dj, 4dk): the tapes are then as the bot sees them.
 Writes runs/auto_pred/<test day>_<tag>.csv with mint, tp, best EV. Candidates:
-  full runs   v10 (ranked), v9, v11 (45-day window), v8, v7, v6, v10nw (v10 without wallet/curve-wallet features)
+  full runs   v10 (ranked), v9, v11 (45-day window), v8, v7, v6, v10nw (v10 without wallet/curve-wallet features),
+              v12 (v10 + 12 wallet features + 10 CatBoost seeds, 4dt)
   from v10's run, no refit:  v10m010/m015/m025/m030 (margin), v10lgb/v10et/v10cb (one model family alone, margin 0.2)
 Usage: .venv/bin/python predict_all.py"""
 import importlib.util, os, numpy as np, pandas as pd
@@ -63,7 +64,7 @@ def family_ev(m, Pf, base, H):
 
 
 RUNS = (('v10', 'solution.py'), ('v9', 'versions/solution_v9.py'), ('v11', 'solution_v11.py'), ('v8', 'versions/solution_v8.py'),
-        ('v7', 'versions/solution_v7.py'), ('v6', 'versions/solution_v6.py'), ('v10nw', 'solution.py'))
+        ('v7', 'versions/solution_v7.py'), ('v6', 'versions/solution_v6.py'), ('v10nw', 'solution.py'), ('v12', 'solution_v12.py'))
 for tag, path in RUNS:
     if os.path.exists(f'{OUT}/{td}_{tag}.csv'):
         continue

@@ -1997,3 +1997,12 @@ Five private Kaggle kernels (`pod-exp-window-a..e`), 14 test days 10-30..11-12, 
 - W30 on Kaggle gives -3.48 on 39 trades; the local base arm (3 seeds) gave +1.92 on 39. Same data and seeds, different library versions: one more measure of how much the pick set moves between software stacks.
 - 4dq (local WL, 34-47 days) was restarted on the user's word at 14:47 UTC with the U tables unloaded; its result is reported when it finishes, for the record.
 - **v12 = v10's 30-day window + U1 + 10 CatBoost seeds.** The 4du check for it is U30 vs W30 on Kaggle (kernels `pod-exp-windowu-a..e` running).
+
+## 4dx. Result of 4dq (local WL, 34-47 days): fails the signal rule; pnl better; not adopted (2026-11-15)
+
+- 14 days 10-30..11-12, restarted run with the U tables unloaded: **WL vs base: AUC gain -0.0006, 90% [-0.0048, +0.0035], 8/14 days: fail.** Per level: tp 3 0.6699 vs 0.6626, tp 4 0.6834 vs 0.6827, tp 5 0.7060 vs 0.7121, tp 7 0.7224 vs 0.7266.
+- Pnl: WL +11.65 (33 trades, hit 0.303) vs base +1.92 (39 trades, hit 0.256); difference +9.73, 90% [+1.90, +18.45].
+- The Kaggle arms show the same pattern (4dw): no AUC gain, pnl +4.0 to +9.8 with fewer trades. The four comparisons share the same 14 days, so they are one observation, not four.
+- Exploratory split (not a test): swapping only P, only the miss model or only the base rates between the short and long windows does not isolate the pnl difference (local: P long with the rest short +5.95 on 31 trades; H long with the rest short -2.78 on 39). With 30-40 trades the pnl difference is a handful of tokens.
+- **Decision by the rule: not adopted (pnl alone never decides).** v11 (45 days) stays a candidate in the forward test, where it is also ahead of v10 on pnl so far (+2.47 vs -2.69 on 4 immediate days).
+- `predict_all.py` now also predicts **v12** (`solution_v12.py`: 30-day window, U1 features, 10 CatBoost seeds) after each pull.
