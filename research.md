@@ -2030,3 +2030,10 @@ Five private kernels `pod-exp-windowu-a..e`, same 14 days, Kaggle's library stac
 - U1's gain shrinks as the window grows (+0.0044, +0.0037, +0.0020), in line with 4dw: old hot-market labels dilute the records.
 - **`solution_v12.ipynb` (sha256 `d0adfc9130640816...`) sent to the user for upload at 20:10 UTC (01:40 IST 11-16).** Predicted trial: 0 takes if the bot's test day is 11-14 (4dy). The upload and `/use` are the user's.
 - Evidence summary for v12 over v10: S +0.0015 [+0.0002, +0.0026] (4dt) and U1 +0.0069 / +0.0068 (two stacks), all on 14 cold days never used for selection. On those days every arm earns about zero, so the expected effect on the league score in a cold market is small; the gain should show when the market offers picks.
+
+## 4ea. v12 bot trial matches; the bot reports "Ranked version: v11" (2026-11-16, ~02:30 IST)
+
+- **Bot reply to the v12 upload:** "Registered: v12. Run: ok: 259 rows, 0 takes"; look-ahead check passed (answers unchanged when later tokens of the day are removed, 3 cuts); train 10-15..11-13; test day 11-14; **trial score +0.0000, 0 takes of 259** (buy-all at 5x: -146.4). **Prediction was 0 takes: match.** The run finished inside the bot's limit with 10 CatBoost seeds.
+- **Open point:** the same reply says "Ranked version: v11 (your choice via /use)". Our records have v10 pinned since 10-15 and v11 (45-day window) as "not uploaded". The bot numbers uploads in order, so an 11th file was uploaded and pinned at some time we did not log. Asked the user which file and when.
+  - If v11 = `solution_v11.ipynb`, the bot rows since that upload belong to v11, not v10. The saved takes cannot tell the two apart (10-31: bot 8, shared with local v10 8 and v11 7; 11-01: bot 15, shared 12 and 13; 11-05: bot 1, local v10 0 and v11 1 with the same token and tp).
+  - Until `/use v12` (or `/use latest`) is sent, v12 is registered but not ranked.
