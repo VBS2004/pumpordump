@@ -1880,3 +1880,31 @@ The user asked for a full rethink aimed at 1st place. Everything below is analys
 - S: more CatBoost seeds (noise; evidence above).
 - U: union of the regime-adjusted and recent-window wallet features and the failed-transaction features from the released notebooks, on cold days never used for selection (10-30..11-13).
 - T: levels 10 and 20 with a survival-style model (tail payoffs are the cheapest variance in a cold market); level 10 alone was rejected in 4ct.
+
+## 4do. Pre-registration: S (CatBoost seeds), F (same record cut in training and test), U1/U2 (features from the released notebooks) (2026-11-15)
+
+Approved by the user on 11-15 ("start on it"). Code written by Sonnet agents to the spec below, reviewed before running.
+
+**Folds.** Bot-like, as in scratch39/40: training = at most 30 labelled days before the test day minus the last 2 hours, tapes and records only inside that window, ties sorted by (`mt`, `mint`). Tapes exist from 09-26.
+
+**Test days.** Every fully labelled day from 2026-10-30 to the newest complete one (10-30..11-12 after today's pull: 14 days). None of these days was used to choose a feature, a model setting or a rule. Their bot results and the 10-31 / 11-01 pick comparisons have been seen.
+
+**Model.** v10's settings for every arm (LightGBM 10 seeds, ExtraTrees 1000 trees, CatBoost 500 iterations depth 6, miss model as v10, shrink 0.7, margin 0.2). CatBoost uses seeds 0-2 averaged in every arm, so that seed noise does not hide a feature effect. The base arm also fits seeds 3-9.
+
+**Arms.**
+- **base:** v10's 79 features.
+- **S (seeds):** base with CatBoost = mean of seeds 0-9, compared with base using seed 0 alone. No refit of anything else.
+- **F (same cut):** v10's wallet track-record features (`w_rep_mean`, `w_smart_share`, `w_cold_share` and the three `cw_*`) computed for every training token as of its own day's start minus 3600 s (labels with `mt_j <= day start - 7200`), the cut a test-day token gets. In v10 a training token sees records up to its own `mt - 3600`, so training rows have fresher records than test rows. Same 79 columns.
+- **U1:** base + 12 wallet features adapted from viktorparamonov v11, all with the day-start cut (`mt_j < day start - 7200`) and labels from the fold's training window only:
+  - excess reputation: for each labelled token, x = [max_x >= 3] minus the trailing-24h base rate of labelled tokens before it; per wallet the sum of x and the count over its earlier tokens (pool buys in the first 60 s plus successful curve buys); per token the SOL-weighted mean of sum-x, of sum-x / (n + 5) and of "known", plus the number of known wallets; over all history in the window and over the last 72 h (8 features);
+  - good / bad wallet lists from the last 3 days (bad: >= 2 non-3x tokens, no 3x, in at most 5% of the tokens; good: >= 2 3x tokens and more 3x than not): count and SOL share of each among the token's buyers (4 features).
+- **U2:** U1 + 12 buy-fingerprint reputation features (the same excess measure per terminal, gas limit, priority fee, signature count, tip flag, transaction version, lookup-table flag, fresh-wallet flag and their combination, over the last 7 days; concentration, number of combinations, fresh-wallet SOL share) + 7 failed-transaction features (failed buys, failed unique wallets, failed after completion, failed in the last 60 s and 300 s, failed share, failed wallets over wallets).
+
+**Metric and rules (fixed now).**
+- Signal: per-day AUC gain averaged over levels 3/4/5/7, 90% day-bootstrap interval (2000 draws, seed 0). An arm passes if the interval is above 0.
+- Pnl guard: the arm's pnl over the test days under the v10 rule must not be more than 5 units below the arm it is compared with.
+- S passes or fails on its own. F is compared with base. U1 and U2 are compared with base; if both pass, U2 is taken; if only U1 passes, U1.
+- If F and a U arm both pass, the combination is run once on the same days as a check (not a new selection) before it goes into a version.
+- 14 days is a short sample; an arm with the interval crossing 0 is not adopted, and a near miss is re-tested only on later days.
+
+**Leakage checks required in the code.** Features of a token must not change when later tokens are removed (asserted on one fold by recomputing with the test day's later half deleted). Label-based features use only labels with `mt_j <= day start - 7200`. The fingerprint and fail features use rows with `ts <= mt + 60` only.
