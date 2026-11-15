@@ -1971,3 +1971,11 @@ Approved by the user on 11-15 ("start on it"). Code written by Sonnet agents to 
   - Replication: U30 vs W30. Reported with its interval; U1 stays adopted unless the interval lies entirely below 0.
   - v12 check: with W* the window chosen by the 4dr rule, U(W*) vs W30 must have its AUC interval above 0, U(W*) vs W(W*) must have a point gain ≥ 0, and the pnl of U(W*) must not be more than 5 units below W30's. If the check fails, v12 falls back to the passing parts only (the window alone or U1 at 30 days), whichever has the higher gain over W30.
 - `solution_v12.py` (draft, `WINDOW_DAYS` not final) was written by a Sonnet agent; `check_v12.py` confirms its 12 columns equal `scratch41_feats.u_features` on the 11-12 fold (max difference 0) and that the full run works (91 features, 348 s locally with 10 CatBoost seeds at 30 days while another job was running).
+
+## 4dv. 14:43 UTC, 11-15: second low-memory stop; 4dq left unfinished (2026-11-15)
+
+- Claude Code stopped all three background commands again when the system ran critically low on memory: the local 4dq fit (`scratch41.py fitwl`, one process with 8 threads) and the two Kaggle watchers. The fit itself was the memory user: windows of up to 47 days with the fingerprint table loaded.
+- **4dq is unfinished: 5 of 14 days fitted (`cache/u/fit/WL_*.parquet`), no score read.** It is not restarted. 4dr on Kaggle covers the same question with more history (30 / 45 / 60 / all days) and does not use the laptop's memory; 4dq stays open and is reported as not completed.
+- **Kaggle at 14:45 UTC:** `pod-exp-window-e` complete and downloaded (days 11-11, 11-12); `window-a..d` running; `windowu-a` running; `windowu-b..e` built in `runs/kexp/u{b..e}` but not pushed (limit of 5 batch CPU sessions).
+- **Kaggle timings (4 cores, 3 CatBoost seeds, fold + fits):** W30 269 s, W45 436 s, W60 600-613 s, WALL (83 days, 45,000 rows) 877-911 s; features for all 85 days 437 s.
+- To continue by hand: push `runs/kexp/ub..ue` when slots free (`.venv/bin/kaggle kernels push -p runs/kexp/ub`), fetch outputs as in 4ds, then `.venv/bin/python score_kexp.py`.
