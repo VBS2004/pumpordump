@@ -63,8 +63,8 @@ def family_ev(m, Pf, base, H):
     return P * (np.array(m.LEVELS) - 1 - m.COST) + (1 - P) * H
 
 
-RUNS = (('v10', 'solution.py'), ('v9', 'versions/solution_v9.py'), ('v11', 'solution_v11.py'), ('v8', 'versions/solution_v8.py'),
-        ('v7', 'versions/solution_v7.py'), ('v6', 'versions/solution_v6.py'), ('v10nw', 'solution.py'), ('v12', 'solution_v12.py'))
+RUNS = (('v10', 'solution.py'), ('v12', 'solution_v12.py'), ('v11', 'solution_v11.py'), ('v9', 'versions/solution_v9.py'),   # v12 and v11 first: the job is sometimes cut short
+        ('v8', 'versions/solution_v8.py'), ('v7', 'versions/solution_v7.py'), ('v6', 'versions/solution_v6.py'), ('v10nw', 'solution.py'))
 for tag, path in RUNS:
     if os.path.exists(f'{OUT}/{td}_{tag}.csv'):
         continue

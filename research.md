@@ -2037,3 +2037,40 @@ Five private kernels `pod-exp-windowu-a..e`, same 14 days, Kaggle's library stac
 - **Open point:** the same reply says "Ranked version: v11 (your choice via /use)". Our records have v10 pinned since 10-15 and v11 (45-day window) as "not uploaded". The bot numbers uploads in order, so an 11th file was uploaded and pinned at some time we did not log. Asked the user which file and when.
   - If v11 = `solution_v11.ipynb`, the bot rows since that upload belong to v11, not v10. The saved takes cannot tell the two apart (10-31: bot 8, shared with local v10 8 and v11 7; 11-01: bot 15, shared 12 and 13; 11-05: bot 1, local v10 0 and v11 1 with the same token and tp).
   - Until `/use v12` (or `/use latest`) is sent, v12 is registered but not ranked.
+
+## 4eb. Routine 11-17; where the league gap comes from (exploration, not a test) (2026-11-17, 07:00 UTC / 12:30 IST)
+
+**Routine.**
+- No new refresh yet today (Kaggle's train.csv is still the 11-16 06:28 UTC one). Newest standings page: test day 11-15, **us +0.00 on 0 takes, shown 46th of 195**. That place is a tie: 114 entrants scored 0.00 (places 8 to 121); 7 were positive, 74 negative. 11-14 (`ranking_history`): -2.00 on 2 takes, 146th of 194.
+- The 11-16 daily job stopped before v12 (no end line in `runs/auto_2026-11-16.log`; the laptop most likely slept). v12 for 11-15 was run today on the same tapes (no pull in between): **0 takes**, best EV 0.039 (v10: 0 takes, best EV 0.021). `predict_all.py` now runs v12 and v11 right after v10.
+- Open points from 4ea are unchanged: the user has not yet said whether `/use v12` was sent, or when the bot's v11 was uploaded.
+
+**League position (`ranking_history` + the 11-15 page, entrants present on every day of the window).**
+
+| window | us | place | 1st | 5th | 10th |
+|---|---|---|---|---|---|
+| 11-02..11-15 (14 days) | +1.14 on 15 takes | 26th of 148 | +15.83 | +9.78 | +6.74 |
+| 10-16..11-15 (31 days) | +2.07 on 40 takes | 12th of 92 | +17.25 | +8.27 | +3.00 |
+| 11-09..11-15 (7 days) | -2.00 on 2 takes | 88th of 174 | +15.88 | +8.56 | +1.98 |
+
+**The 14-day table was decided on two days.**
+- The top 10 of 11-02..11-15 made on average **+12.8 on 11-02 and 11-03 together and -2.8 on the other twelve days**. Examples (two days / other twelve): andrewshivalin +19.1 / -3.3, viktorparamonov +15.6 / -3.3, nguyenchicuong +16.4 / -5.2, emoslut +16.5 / -8.3, quantative +25.7 / -16.0. Only gunratnaborkar and grit77 earned outside those days (+9.6, +10.6).
+- Us: +5.8 on the two days (42nd of 148; 0 takes on 11-02, 5 takes +5.8 on 11-03) and -4.66 on the other twelve (49th of 148).
+- League-wide, of the entrants who traded: 11-02 55% positive, 11-03 71% positive (median +0.28 per take); 11-04..11-14 23% positive, median -0.58 per take.
+- The window start matters: on 10-30, just outside it, andrewshivalin scored -30.3 on 35 takes and forneuroparadigm -17.8 on 35. viktorparamonov is the steady one: 10-30..11-03 = +5.8, +4.1, -4.6, +10.5, +5.1 (+20.9 on 47 takes); ours +6.0 on 28.
+
+**What our model did on those days (cached 4do fits, `cache/u/fit`, 14 days 10-30..11-12, 3-seed CatBoost; these days were already used as test days, so this is description only).**
+- 11-02, U1 arm (v12's features): the ten highest-EV tokens hit 3x 7 times, but the best EV was 0.13, so 0 takes at margin 0.2. At margin 0.1 it takes 5 for +8.5; 11-03: 9 takes for +7.2.
+- Over all 14 days margin 0.1 does not pay: U1 +1.93 on 102 takes against +2.77 on 40 at margin 0.2 (base arm -1.65 on 90 against +1.92 on 39). The two warm days give +15.7 and the other twelve give it back (-13.8). Margins 0.15 / 0.05 / 0 give -9.4 / -19.3 / -47.6. A lower fixed margin adds spread (sd of a 14-day sum 16.5 against 9.0), not mean.
+- The leaders differ from "our model at margin 0.1" on the cold days, not on the warm ones: andrewshivalin took 24 trades on 11-02/11-03 and 7 in the next twelve days; nguyenchicuong 38 and then 14. Their trade count follows the day; ours at a fixed lower margin does not.
+- Calibration at the top on these days (U1 arm): predicted P(3x) 0.35-0.40 → realised 0.26 (198 tokens); 0.40-0.50 → 0.37 (81 tokens). Break-even at tp 3 needs about 0.37. The top bin is at break-even; no bin has a clear edge.
+
+**Reading.**
+- The daily place on a zero-take day says nothing. Over 14 days we are 26th, over 31 days 12th.
+- The distance to the top 5 is two warm days on which several entrants traded 8-20 times at 50-70% hit rates while v10 sat out, and on which our own ranking was good but under the margin.
+- AUC gains of the size we have been testing (+0.002 to +0.007) do not address this. The open question is what makes the steady leaders' models open up on a warm day and stay shut on a cold one. viktorparamonov's v11 is public (`public_nbs/new_1115/`), which makes that question answerable: run it bot-like on 11-01..11-04 and compare its picks and probabilities with ours token by token.
+
+**Candidate next steps (nothing registered; the user picks).**
+- R: replicate the released viktorparamonov v11 (and emoslut league v6) on Kaggle for 10-30..11-04 plus cold days, check against their bot rows, compare picks with v12's. Exploration first; any change it suggests is then registered and tested on 11-13 onward only.
+- T: levels 10 and 20 (4dn item 5), not yet tested in survival form.
+- Margin 0.1 as a pure spread bet for the prize table (top 10, positive only): no gain in mean on these 14 days; a strategy choice, not an edge.
