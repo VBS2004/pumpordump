@@ -2074,3 +2074,22 @@ Five private kernels `pod-exp-windowu-a..e`, same 14 days, Kaggle's library stac
 - R: replicate the released viktorparamonov v11 (and emoslut league v6) on Kaggle for 10-30..11-04 plus cold days, check against their bot rows, compare picks with v12's. Exploration first; any change it suggests is then registered and tested on 11-13 onward only.
 - T: levels 10 and 20 (4dn item 5), not yet tested in survival form.
 - Margin 0.1 as a pure spread bet for the prize table (top 10, positive only): no gain in mean on these 14 days; a strategy choice, not an edge.
+
+## 4ec. Pre-registration: R, replay of the released league notebooks on Kaggle (exploration; no adoption rule) (2026-11-17, ~08:00 UTC, before running)
+
+The user confirmed on 11-17 that **v12 is in use on the bot** (`/use v12` sent) and chose step 2 of 4eb ("start with step 2").
+
+**What.** Run two released league notebooks unchanged, as the bot would have run them, on past test days, in private Kaggle kernels (`build_krep.py`, kernels `pod-rep-vp-*` and `pod-rep-emo-*`):
+- viktorparamonov v11 (`rl_run`: 69 transaction/curve/launch features + reputation, fingerprint, wallet-list and holder features; LightGBM 3 seeds + CatBoost per level 3/4/5/7/10; Platt calibration on out-of-fold predictions of the last 14 training days; constant miss payoff per level; buy when EV > 0.1);
+- emoslut league v6 (three LightGBM ensembles on tape, launch, creator/buyer reputation and 14-day wallet-profile features; levels 3/4/5/6/8; constant miss payoff; buy at tp 7 when the best EV > 0.35).
+
+**Folds.** For test day D: `train.csv` = labels (`train_archive.csv` + `train.csv`) with `D - 30 days <= mt <= D - 2 h`; `test.csv` = the tokens of D; tapes up to D (all earlier days for viktorparamonov, D-45 onward for emoslut, whose features do not reach further back). Tapes hold nothing after migration + 60 s on any day, so a replay sees what the bot saw. The notebook code is executed as released; the only edits are the data path and a wrapper that records viktorparamonov's uncalibrated probabilities.
+
+**Days.** 10-30..11-12, the 14 days of 4do, so the per-token outputs can be set against the cached base and U1 fits. These days are already used. **11-13 onward is not replayed** and stays reserved for whatever test comes out of this.
+
+**Reported (description only, nothing is adopted from this step).**
+1. Reproduction: takes and pnl per day against the entrants' own bot rows in `ranking_history` (their live version on those days may differ from the released one).
+2. Against our U1 arm on the same tokens: per-day AUC per level, hit rate and payoff of each model's top picks, overlap of picks, and the same for the average of the two models' probabilities.
+3. Where their trade count comes from on 11-02 / 11-03 against the cold days: uncalibrated against Platt-calibrated probabilities, the constant miss payoff against our per-token miss model, level 10, and the margin.
+
+**After it.** Any change this suggests (blend, calibration step, miss payoff, level set) is registered separately with a signal metric and a pnl guard, and tested on 11-13 onward only.

@@ -4,10 +4,10 @@ Last updated: 2026-11-17 (07:10 UTC / 12:40 IST). Read this first after a contex
 
 ## 0. Where things stand (short)
 
-- **Ranked on the bot: "v11" by the bot's own reply of 11-16** (our records said v10; which file the bot's v11 is and when it went up is an open question to the user, 4ea). **v12 is uploaded and registered** (trial 0 takes on 11-14, as predicted; look-ahead check passed) **but not ranked until the user sends `/use v12`.** The freeze is 30 Nov 23:59 UTC.
+- **Ranked on the bot: v12** (user confirmed on 11-17 that `/use v12` was sent; trial 0 takes on 11-14, as predicted; look-ahead check passed). It counts from the first test day that starts after its upload (11-16 or 11-17). The bot's reply of 11-16 named "v11" as the version ranked before it; which file that was is still unanswered (4ea). The freeze is 30 Nov 23:59 UTC.
 - **League (4eb, 11-17):** 11-02..11-15 (14 days) us +1.14 on 15 takes, 26th of 148 (1st +15.83, 10th +6.74); 10-16..11-15 (31 days) +2.07, 12th of 92. A daily place on a zero-take day is a tie among about 100 entrants.
 - **Where the gap is (4eb):** the 14-day top 10 made +12.8 on 11-02 and 11-03 together and -2.8 on the other twelve days. We took 0 on 11-02. In the backtest v12's features ranked 11-02 well (7 of the top 10 by EV hit 3x) but the best EV was 0.13, under the 0.2 margin. A fixed lower margin gives it back on cold days (+1.93 on 102 takes at 0.1 against +2.77 on 40 at 0.2).
-- **Open decision for the user (4eb):** next test = R (replicate the released viktorparamonov v11 / emoslut v6 on Kaggle, compare picks with v12), T (levels 10 and 20) or the margin as a spread bet. Nothing registered yet.
+- **In progress (4ec, registered 11-17):** R = replay of the released viktorparamonov v11 and emoslut v6 notebooks on Kaggle for 10-30..11-12 (`build_krep.py`, kernels `pod-rep-vp-*`, `pod-rep-emo-*`), exploration only. Anything it suggests is tested on 11-13 onward, which is not replayed.
 - **Review of 11-15 (research.md 4dn), the main facts:**
   - A 14-day window is won with +20 to +40, usually on 100-250 trades; 10th place needs about +9. We make about 20 trades in 14 days at +0.11 per trade, the same per-trade edge as the high-volume leaders.
   - v10 earns only in a hot market (backtest about +47 per 14 days in the hot period, optimistic) and about zero in the cold market since mid-October, at any margin.
@@ -125,7 +125,7 @@ Kept runnable: `versions/solution_v6.py` ... `solution_v9.py` (+ `.ipynb`); `sol
 
 ## 9. Next steps
 
-0. **v12 trial read (0 takes, match, 4ea).** Still to hear from the user: was `/use v12` sent, and what is the bot's v11? Then the user's choice among R / T / margin (4eb).
+0. **R (4ec):** fetch the `pod-rep-*` kernel outputs, score them against the bot rows and the U1 arm, write the result, then register the follow-up test on 11-13 onward.
 
 1. **Daily, from the timer.** Check `runs/auto_<date>.log`, then run `score_auto_pred.py`. Log the bot rows from `ranking_history.csv` in `research.md`.
 2. **Copy `/takes` files** from `~/Downloads/Telegram Desktop/` to `data/bot_takes/`. Compare them with `runs/auto_pred/<day>_v10.csv` (`score_auto_pred.py` shows shared / same_tp).
