@@ -2093,3 +2093,38 @@ The user confirmed on 11-17 that **v12 is in use on the bot** (`/use v12` sent) 
 3. Where their trade count comes from on 11-02 / 11-03 against the cold days: uncalibrated against Platt-calibrated probabilities, the constant miss payoff against our per-token miss model, level 10, and the margin.
 
 **After it.** Any change this suggests (blend, calibration step, miss payoff, level set) is registered separately with a signal metric and a pnl guard, and tested on 11-13 onward only.
+
+## 4ed. Result of 4ec (R): the released notebooks replayed on 10-30..11-12; they are not better models (2026-11-17, 11:20 UTC)
+
+Eighteen private Kaggle kernel-days (`pod-rep-emo-*`, `pod-rep-vp-*`; viktorparamonov 43 min per day, emoslut 8 min), full output in `runs/kexp/score_krep_1117.txt` (`score_krep.py`). Description only, as registered.
+
+**1. Reproduction.** Replay against the authors' bot rows over the 14 days:
+- emoslut v6: 91 takes, +10.84 against 94 takes, +9.97; 10 of 14 days identical.
+- viktorparamonov v11: 77 takes, +5.67 against 70 takes, +16.98; cold days identical (11-06, 11-09, 11-10, 11-12), warm days differ by 1-3 units (11-02: 5 takes +8.1 against 8 takes +10.5) and 11-04 has 8 takes against 1. The released notebook is the live one or close to it; the remaining gap is the size of seed noise.
+- Ours on the bot (v10/"v11" at the time): 36 takes, +3.37. Our U1 arm with the v10 rule: 40 takes, +2.78.
+
+**2. Signal (per-day AUC, levels 3/4/5/7, gain against U1, 90% day-bootstrap).**
+
+| model | tp 3 | tp 4 | tp 5 | tp 7 | gain vs U1 | days > 0 |
+|---|---|---|---|---|---|---|
+| U1 (v12's features) | 0.669 | 0.687 | 0.721 | 0.736 | | |
+| viktorparamonov (raw) | 0.666 | 0.677 | 0.707 | 0.725 | -0.009 [-0.021, +0.003] | 6/14 |
+| emoslut (3/4/5) | 0.663 | 0.670 | 0.696 | | -0.016 [-0.030, -0.002] | 4/14 |
+| mean of U1 and viktorparamonov (calibrated) | 0.672 | 0.686 | 0.723 | 0.746 | **+0.004 [-0.001, +0.008]** | 10/14 |
+| mean of U1, viktorparamonov, emoslut (3/4/5) | 0.674 | 0.688 | 0.723 | | +0.003 [-0.004, +0.010] | 9/14 |
+
+Our probabilities rank tokens at least as well as both released notebooks. The two-model mean is a near miss.
+
+**3. Decisions (14 days, takes / pnl).** U1 v10 rule 40 / +2.78; viktorparamonov as run 77 / +5.67; emoslut as run 91 / +10.84 (tp 7 only, 11 hits of 91). Differences of 3-8 units over 14 days are inside the noise measured in 4dn.
+- viktorparamonov's Platt step does what our shrink does: on his raw probabilities his own rule would take 392 trades for -80.7 (margin 0.1) or 267 for -26.0 (0.2); calibrated, 77 for +5.7. Without our shrink: 78 takes, +4.2 (margin 0.2), 143 takes, -7.1 (0.1).
+- Our per-token miss model H matters: the v10 rule with his constant miss payoff instead of H gives 59 takes, -7.8 (margin 0.2) and 154, -11.4 (0.1).
+- Mean of U1 and his calibrated P, with H: 35 / -0.37 (0.2), 73 / +4.27 (0.1).
+
+**4. 11-02.** He took 5 (+8.1), emoslut 6 (+0.7), we took 0. Our top 10 by EV hit 3x 7 times, his 6. His calibrated EV crossed 0.1 on 5 tokens; ours crossed 0.2 on none and 0.1 on 5 (3 shared with his). On this day the difference was the margin, not the ranking.
+
+**5. Top of the ranking by P alone (pooled, exploratory).** Top 5 per day by P3: U1 hit 3x 28.6%, his calibrated P 30.0%, the two-model mean 32.9%; payoff at tp 3 -15.0 / -6.0 / -3.0. Blend minus U1, top 5 at tp 3: +12.0, day-bootstrap [+5.4, +19.4]; at top 10 the difference vanishes (-1.9, [-18.2, +16.2]). One sample of 14 days, selected after looking.
+
+**Reading.**
+- The leaders do not have a better model. On the same tokens our probabilities rank as well or better; their 14-day totals are 3-8 units above ours, within noise.
+- The two-model mean is the only lead (signal +0.004, 10/14 days, best top-5 hit rate). It is a near miss on used days, so by the rules it can only be adopted after a test on new days.
+- Running his pipeline inside our notebook costs about 43 minutes per day on Kaggle; by the 4-to-1 Kaggle-to-bot ratio (11-15 note) about 11 minutes on the bot, plus v12's 4. It fits the one-hour limit with room, but it is a large code import.
