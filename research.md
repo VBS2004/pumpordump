@@ -2128,3 +2128,22 @@ Our probabilities rank tokens at least as well as both released notebooks. The t
 - The leaders do not have a better model. On the same tokens our probabilities rank as well or better; their 14-day totals are 3-8 units above ours, within noise.
 - The two-model mean is the only lead (signal +0.004, 10/14 days, best top-5 hit rate). It is a near miss on used days, so by the rules it can only be adopted after a test on new days.
 - Running his pipeline inside our notebook costs about 43 minutes per day on Kaggle; by the 4-to-1 Kaggle-to-bot ratio (11-15 note) about 11 minutes on the bot, plus v12's 4. It fits the one-hour limit with room, but it is a large code import.
+
+## 4ee. Pre-registration: B = mean of v12's and viktorparamonov's probabilities, on 11-13 onward (2026-11-20, 19:55 UTC / 01:25 IST 11-21, before running)
+
+Approved by the user on 11-21 IST ("continue", in reply to the 4ed pathway steps 1-3). The laptop was off 11-17..11-20, so the forward predictions for 11-17..11-19 were not made.
+
+**Arms (per test day, bot-like folds as in 4do: 30-day window, last 2 h cut, tapes only inside the window for our features).**
+- **U1** = our 91 features (v12's), CatBoost seeds 0-2 averaged (as in 4dt/4dz), P_k = mean of LightGBM, ExtraTrees and CatBoost for k in 3/4/5/7. Run as the `U30` arm of `build_kexp.py --u` on Kaggle.
+- **B** = for k in 3/4/5/7, P_k = (P_k(U1) + P_k(vp)) / 2, where P_k(vp) is viktorparamonov v11's Platt-calibrated probability, from the unchanged released notebook replayed for the same day (`build_krep.py vp`).
+- Both arms go through the v10 rule unchanged: shrink 0.7 for k >= 4, non-increasing in k, per-token miss model H from the U1 fit, margin 0.2.
+
+**Test days.** Every fully labelled day from 2026-11-13 on that is available by the decision on 11-25 (expected 11-13..11-23; 11-13..11-18 can be run now). None of these days has been used for anything except bot rows and forward predictions of other versions.
+
+**Rule (fixed now).**
+- Signal: mean per-day AUC gain of B over U1, averaged over levels 3/4/5/7, 90% day-bootstrap (2000 draws, seed 0). Pass if the interval is above 0.
+- Pnl guard: B's pnl under the v10 rule must not be more than 5 units below U1's over the test days.
+- If both hold, v13 = v12 + B is built and uploaded (step 3 of 4ed); otherwise v12 stays. Fewer than 6 test days by 11-25: no adoption.
+- Reported, not deciding: B and U1 at margin 0.1; top-5-per-day hit rate at 3x.
+
+**Engineering in parallel (no decision content):** a v13 notebook with viktorparamonov's pipeline embedded, timed on Kaggle, so that it can be uploaded on 11-25/26 if B passes.
