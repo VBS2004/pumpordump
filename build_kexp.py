@@ -3,7 +3,7 @@ Usage: .venv/bin/python build_kexp.py <suffix> <day> [day ...]      (suffix 'smo
 The kernel folder goes to runs/kexp/<suffix>/ (not committed). solution.py is embedded so the kernel is one file."""
 import json, os, sys
 
-UARM = sys.argv[1] == '--u'                                # --u: arms with the 12 U1 wallet features (solution_v12.py embedded), 4du
+UARM = sys.argv[1] == '--u'  # env ONLY30=1: the 30-day arm only (4ee)                              # --u: arms with the 12 U1 wallet features (solution_v12.py embedded), 4du
 suffix, days = sys.argv[1 + UARM], sys.argv[2 + UARM:]
 out = f'runs/kexp/{"u" if UARM else ""}{suffix}'
 os.makedirs(out, exist_ok=True)
@@ -28,7 +28,7 @@ print('versions', {m.__name__: m.__version__ for m in (pd, np, lgb, sklearn, cat
 
 LEVELS, NT = S.LEVELS, 4
 OUTC = ['w_rep_mean', 'w_smart_share', 'w_cold_share']
-WINS = {'W30': 30} if SMOKE else {'W30': 30, 'W45': 45, 'W60': 60, 'WALL': 999}
+WINS = {'W30': 30} if SMOKE or __ONLY30__ else {'W30': 30, 'W45': 45, 'W60': 60, 'WALL': 999}
 if UARM:
     WINS = {'U' + a[1:]: w for a, w in WINS.items()}
 rd = lambda f: pd.read_csv(f'{S.DATA}/{f}').rename(columns={'finalx': 'final_x'})[['mint', 'mt', 'max_x', 'final_x']]
@@ -117,7 +117,7 @@ os.remove('solution.py')
 print('done', f'{time.time() - T0:.0f}s')
 '''
 
-code = (KERNEL.replace('__SMOKE__', str(suffix == 'smoke')).replace('__DAYS__', repr(days)).replace('__UARM__', str(UARM))
+code = (KERNEL.replace('__SMOKE__', str(suffix == 'smoke')).replace('__DAYS__', repr(days)).replace('__UARM__', str(UARM)).replace('__ONLY30__', str(bool(os.environ.get('ONLY30'))))
         .replace('__SRC__', repr(open('solution_v12.py' if UARM else 'solution.py').read())))
 open(f'{out}/kexp_window.py', 'w').write(code)
 kid = f'pod-exp-window{"u" if UARM else ""}-{suffix}'
