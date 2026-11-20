@@ -4,9 +4,10 @@ Output folder runs/kexp/rep_<nb>_<suffix>/ (not committed). The notebook's code 
 import glob, json, os, sys
 
 nb, suffix, days = sys.argv[1], sys.argv[2], sys.argv[3:]
-assert nb in ('vp', 'emo') and days
+assert nb in ('vp', 'vpw', 'emo') and days                # vpw: vp with only the last 31 days of tapes mounted (run-time check, 4eg)
 P0 = 'public_nbs/new_1115/'
-path = {'vp': P0 + 'parrotexplorator_pump-or-dump-solution-by-viktorparamonov-v11/pump-or-dump-solution-by-viktorparamonov-v11.ipynb',
+path = {'vpw': P0 + 'parrotexplorator_pump-or-dump-solution-by-viktorparamonov-v11/pump-or-dump-solution-by-viktorparamonov-v11.ipynb',
+        'vp': P0 + 'parrotexplorator_pump-or-dump-solution-by-viktorparamonov-v11/pump-or-dump-solution-by-viktorparamonov-v11.ipynb',
         'emo': (glob.glob(P0 + 'parrotexplorator_pump-or-dump-solution-by-emoslut-league-v6/*.ipynb') + [None])[0]}[nb]
 assert path and len(glob.glob(os.path.dirname(path) + '/*.ipynb')) == 1
 cells = [''.join(c['source']) for c in json.load(open(path))['cells'] if c['cell_type'] == 'code']
@@ -61,7 +62,7 @@ def make_fold(day, fold):
     pd.DataFrame({'mint': test.mint.values, 'tp': 0.0}).to_csv(f'{fold}/sample_submission.csv', index=False)
     for f in ('pfamm_migrations.csv', 'pumpfun_token_creation.csv'):
         os.symlink(f'{SRC}/{f}', f'{fold}/{f}')
-    lo = '' if NB == 'vp' else (pd.Timestamp(day) - pd.Timedelta(days=45)).strftime('%Y-%m-%d')
+    lo = '' if NB == 'vp' else (pd.Timestamp(day) - pd.Timedelta(days=31 if NB == 'vpw' else 45)).strftime('%Y-%m-%d')
     use = [d for d in tapes if lo <= d <= day]
     assert day in tapes and set(train.day) <= set(tapes), ('missing tapes', sorted(({day} | set(train.day)) - set(tapes)))
     for d in use:
@@ -85,7 +86,7 @@ for day in DAYS:
     os.makedirs(run)
     os.chdir(run)
     ns = {'__name__': '__main__'}
-    if NB == 'vp':
+    if NB in ('vp', 'vpw'):
         os.environ['PUMP_DATA_DIR'] = fold
         for i, src in enumerate(CELLS[:-1]):
             exec(compile(src, f'cell{i}', 'exec'), ns)
@@ -141,7 +142,7 @@ for day in DAYS:
     tpm = sub.drop_duplicates('mint').set_index('mint').tp
     assert o.mint.isin(tpm.index).all()
     o.insert(o.columns.get_loc('ev'), 'tp', o.mint.map(tpm).values.astype(float))
-    if NB == 'vp':
+    if NB in ('vp', 'vpw'):
         assert np.allclose(o.tp.values, np.asarray(ns['tp'], float))
     o.to_parquet(f'{WORK}/{NB}_{day}.parquet')
     tp = o.tp.values
