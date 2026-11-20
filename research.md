@@ -2163,3 +2163,20 @@ Approved by the user on 11-21 IST ("continue", in reply to the 4ed pathway steps
 - The organisers give 4 cores, 31 GB, one hour, the same as a Kaggle CPU kernel, so Kaggle time is the safe estimate of bot time. 52 minutes leaves no margin, and the reputation step grows with every new tape day. **v13 is not uploadable as it stands.**
 - Check started (`build_krep.py vpw`, kernels `pod-rep-vpw-a/b`): the same replay with only the last 31 days of tapes mounted, on 11-13..11-17. It measures the time saved and how far his probabilities move. Only his "fresh wallet" fingerprint flag uses tapes outside the window (first-seen time of a wallet). If the probabilities barely move, v13 would mount his code on the window's tapes only (patching his `day_files`), and the 4ee test would be scored with the vpw probabilities, the arm that would then be shipped.
 - Score for the 4ee test stays as registered; which vp variant enters it is decided from the timing check before any test day is scored for the decision.
+
+## 4eh. Window-limited tapes save no time; 4ee keeps viktorparamonov's code as released (2026-11-20, 22:45 UTC / 11-21 04:15 IST)
+
+- `pod-rep-vpw-a/b` (31 tape days mounted) against `pod-rep-vp-fa/fb/fc` (all tapes), same test days 11-13..11-17:
+
+| day | vpw s | vp s | P3 corr | P5 corr | takes vpw / vp |
+|---|---|---|---|---|---|
+| 11-13 | 2,159 | 1,742 | 0.976 | 0.976 | 2 / 2 |
+| 11-14 | 2,074 | 2,308 | 0.966 | 0.980 | 3 / 4 |
+| 11-15 | 2,076 | 2,399 | 0.955 | 0.944 | 0 / 0 |
+| 11-16 | 1,995 | 1,634 | 0.973 | 0.981 | 1 / 0 |
+| 11-17 | 2,046 | 2,278 | 0.969 | 0.962 | 0 / 2 |
+
+- The reputation step drops only from 510-560 s to about 445 s. The rest (transaction table about 600 s, 14 calibration folds about 1,000 s) does not depend on the tapes, and Kaggle's machine speed varies by ±20%, which is more than the window saves. The probabilities also move (correlation 0.95-0.98).
+- Decision (made before any 4ee day was scored): **the 4ee test uses the full-tape vp probabilities**, his code as released. vpw is dropped.
+- The run-time risk is handled by changing how v13 runs, without touching any probability. v13 will run v12 first and write its submission. It then runs his code under a hard deadline (an alarm at a fixed total elapsed time). Only if his code finishes in time does v13 blend and overwrite the submission. If the alarm fires, the day is plain v12. This needs v12's probabilities and H kept from the first pass, so the second decision does not refit anything.
+- **Interim 4ee score, 5 of the 6 days needed (11-13..11-17), reported only**: B against U1, per-day AUC gain **−0.0051, 90% [−0.0145, +0.0042]**, positive on 1 of 5 days. Mean AUC by level, U1 / B: k3 0.637 / 0.647, k4 0.621 / 0.623, k5 0.658 / 0.627, k7 0.642 / 0.640. The blend helps at 3x and hurts at 5x. Pnl at margin 0.2: both −1.00 (1 take each). His pipeline as run: 8 takes, +1.40 (pnl only, not a criterion). The rule needs at least 6 days, so the decision waits for 11-18 (and later days, through 11-25). The v13 deadline restructure is built only if B passes.

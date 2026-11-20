@@ -1,13 +1,15 @@
 # Current state (handoff)
 
-Last updated: 2026-11-17 (07:10 UTC / 12:40 IST). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4eb, in order; newest at the end).
+Last updated: 2026-11-20 (22:50 UTC / 11-21 04:20 IST). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4eh, in order; newest at the end).
 
 ## 0. Where things stand (short)
 
 - **Ranked on the bot: v12** (user confirmed on 11-17 that `/use v12` was sent; trial 0 takes on 11-14, as predicted; look-ahead check passed). It counts from the first test day that starts after its upload (11-16 or 11-17). The bot's reply of 11-16 named "v11" as the version ranked before it; which file that was is still unanswered (4ea). The freeze is 30 Nov 23:59 UTC.
 - **League (4eb, 11-17):** 11-02..11-15 (14 days) us +1.14 on 15 takes, 26th of 148 (1st +15.83, 10th +6.74); 10-16..11-15 (31 days) +2.07, 12th of 92. A daily place on a zero-take day is a tie among about 100 entrants.
 - **Where the gap is (4eb):** the 14-day top 10 made +12.8 on 11-02 and 11-03 together and -2.8 on the other twelve days. We took 0 on 11-02. In the backtest v12's features ranked 11-02 well (7 of the top 10 by EV hit 3x) but the best EV was 0.13, under the 0.2 margin. A fixed lower margin gives it back on cold days (+1.93 on 102 takes at 0.1 against +2.77 on 40 at 0.2).
-- **In progress (4ec, registered 11-17):** R = replay of the released viktorparamonov v11 and emoslut v6 notebooks on Kaggle for 10-30..11-12 (`build_krep.py`, kernels `pod-rep-vp-*`, `pod-rep-emo-*`), exploration only. Anything it suggests is tested on 11-13 onward, which is not replayed.
+- **R (4ec/4ed) done:** the leaders' 14-day edge came from two warm days (11-02/11-03), not better ranking. Our ranking is as good as or better than their released notebooks. The only lead is a blend with viktorparamonov's probabilities.
+- **In progress, 4ee (registered 11-20):** B = mean of the U1 (v12-like) and viktorparamonov calibrated P for k 3/4/5/7, then the v10 rule, against U1, on 11-13 onward. Pass if the gain interval is above 0 and pnl ≥ U1 − 5, with at least 6 days; decide by 11-25. **Interim on 5 days: −0.0051 [−0.0145, +0.0042]** (4eh), so a pass is unlikely. Kernels per new day: `ONLY30=1 build_kexp.py --u f1 <day>` (U30) and `build_krep.py vp <suffix> <day>`. Outputs go to `runs/kexp/b_out/` and are scored with `score_b.py`.
+- **v13** (`solution_v13.py/.ipynb`, v12 + blend) is built but not uploadable: 3,114 s on Kaggle against the one-hour limit. Window-limited tapes save no time (4eh). If B passes, restructure first: v12 submission first, then his code under an alarm deadline.
 - **Review of 11-15 (research.md 4dn), the main facts:**
   - A 14-day window is won with +20 to +40, usually on 100-250 trades; 10th place needs about +9. We make about 20 trades in 14 days at +0.11 per trade, the same per-trade edge as the high-volume leaders.
   - v10 earns only in a hot market (backtest about +47 per 14 days in the hot period, optimistic) and about zero in the cold market since mid-October, at any margin.
@@ -125,7 +127,7 @@ Kept runnable: `versions/solution_v6.py` ... `solution_v9.py` (+ `.ipynb`); `sol
 
 ## 9. Next steps
 
-0. **R (4ec):** fetch the `pod-rep-*` kernel outputs, score them against the bot rows and the U1 arm, write the result, then register the follow-up test on 11-13 onward.
+0. **4ee:** after each refresh run U30 and vp kernels for the newly labelled day (11-18 first), add them to `runs/kexp/b_out/`, run `score_b.py`. Final verdict by 11-25. If B passes, do the v13 deadline restructure, time it on Kaggle, and send it to the user. Otherwise v12 stays.
 
 1. **Daily, from the timer.** Check `runs/auto_<date>.log`, then run `score_auto_pred.py`. Log the bot rows from `ranking_history.csv` in `research.md`.
 2. **Copy `/takes` files** from `~/Downloads/Telegram Desktop/` to `data/bot_takes/`. Compare them with `runs/auto_pred/<day>_v10.csv` (`score_auto_pred.py` shows shared / same_tp).
