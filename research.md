@@ -2147,3 +2147,11 @@ Approved by the user on 11-21 IST ("continue", in reply to the 4ed pathway steps
 - Reported, not deciding: B and U1 at margin 0.1; top-5-per-day hit rate at 3x.
 
 **Engineering in parallel (no decision content):** a v13 notebook with viktorparamonov's pipeline embedded, timed on Kaggle, so that it can be uploaded on 11-25/26 if B passes.
+
+## 4ef. Status 11-20 (20:30 UTC / 02:00 IST 11-21): kernels for 4ee running; v13 built; league (2026-11-20)
+
+- Laptop was off 11-17..11-20; the 11-20 refresh was pulled by the timer at wake-up (window 10-20..11-19, test day 11-19). Disk 1.7 GB free.
+- **Bot rows (`ranking_history`):** 11-13 0 takes (64th), 11-14 -2.00 on 2 (146th), 11-15 0, 11-16 0, 11-17 -1.00 on 1 (170th of 205), 11-18 0. Standings page 11-19: 0.00, 134th (a tie at 0). v12 counts from 11-16 or 11-17 (upload around 21:00 UTC 11-15).
+- League 11-05..11-18 (14 days, 160 entrants present every day): us -6.97 on 10 takes, 83rd; 1st +20.93, 10th +1.37. Daily best scores 11-16 +12.37, 11-18 +16.01; 7-25 entrants positive per day.
+- **4ee kernels pushed 19:58 UTC:** `pod-exp-windowu-f1` (U30 arm, 11-13..11-17), `pod-rep-vp-fa/fb/fc` (viktorparamonov, same days). Kaggle's labels at this refresh are complete to 11-17 (11-18 stops at 22:00), so 11-18 joins after the next refresh.
+- **v13 (`solution_v13.py` / `.ipynb`, sha256 `17338571748c3eeb...`)**: v12 + viktorparamonov v11's code embedded verbatim and run in its own namespace first; on the test day P_k = (ours + his calibrated) / 2 before the shrink; falls back to v12's P if his code fails or covers < 95% of the test tokens. Unit-checked on synthetic inputs (Sonnet agent; reviewed). Timing and a real-data run: private kernel `pod-v13-check` on today's data (test day 11-19). Not adopted: waits for the 4ee result.
