@@ -111,7 +111,7 @@ Kept runnable: `versions/solution_v6.py` ... `solution_v9.py` (+ `.ipynb`); `sol
 ## 8. Data and environment
 
 - Root `/home/vbs2004/Downloads/pumpordump`. Env `.venv` (uv, Python 3.12; pandas 3.0.6, numpy 2.5.3, lightgbm 4.7.0, scikit-learn 1.9.1, catboost 1.2.10). `.venv_pd2` deleted (10-26).
-- **`data/`:** tapes from 09-26 on. 08-31..09-25 were deleted by the user on 11-11; v11's 45-day window needs only 09-27+. Also `train_archive.csv` (08-21..09-14).
+- **`data/`:** tapes from 10-05 on (09-26..10-04 deleted 11-21 with the user's leave; free space 6.5 GB after cleanup). 08-31..09-25 were deleted by the user on 11-11; v11's 45-day window needs only 09-27+. Also `train_archive.csv` (08-21..09-14).
 - **`data_archive/`:** one `train_window_*.csv` per refresh pulled.
 - **Disk:** about 4.7 GB free on 11-11. Each day adds about 0.2 GB. `daily_auto.sh` skips the pull below 2 GB. Ask the user before deleting anything (the auto-mode classifier blocks `rm`; the user runs it with `!`).
 - **Daily timer:** `systemctl --user list-timers pumpordump-daily.timer`.
