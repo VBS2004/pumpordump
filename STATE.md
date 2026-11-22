@@ -1,6 +1,6 @@
 # Current state (handoff)
 
-Last updated: 2026-11-22 (17:35 UTC / 23:05 IST). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4ei, in order; newest at the end).
+Last updated: 2026-11-22 (17:35 UTC / 23:05 IST). Read this first after a context reset, then `ROUTINE.md` for the daily steps. `research.md` is the full lab notebook (sections 4 to 4el, in order; newest at the end).
 
 ## 0. Where things stand (short)
 
@@ -126,7 +126,7 @@ Kept runnable: `versions/solution_v6.py` ... `solution_v9.py` (+ `.ipynb`); `sol
 
 ## 9. Next steps
 
-0. **Nothing is pending for adoption.** v12 is final unless a new, pre-registered idea passes before 11-25. Keep the daily routine running so the forward test and standings stay logged.
+0. **Nothing is pending for adoption.** 4ej-4el (11-22): day gate, take budget, level restriction, tempering and constant H all rejected (see research.md 4ek/4el); the blend failed in 4ei. v12 is final for the freeze unless a new pre-registered idea passes by 11-25. Keep the daily routine running.
 
 1. **Daily, from the timer.** Check `runs/auto_<date>.log`, then run `score_auto_pred.py`. Log the bot rows from `ranking_history.csv` in `research.md`.
 2. **Copy `/takes` files** from `~/Downloads/Telegram Desktop/` to `data/bot_takes/`. Compare them with `runs/auto_pred/<day>_v10.csv` (`score_auto_pred.py` shows shared / same_tp).
