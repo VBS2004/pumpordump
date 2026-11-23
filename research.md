@@ -2236,3 +2236,19 @@ Why: every test so far scores mean pnl or AUC. The league is a rank tournament o
 - **Report per candidate:** pnl and takes on the 34 older days (total, hot days, other days; hot = the 11 days labelled in C2), the day-bootstrap difference against v12 (2000 draws, `default_rng(0)`), and the same for 10-30..11-19.
 - **Rank metric (descriptive; windows overlap; model is v10 on the old days):** for every 14-day window with all 14 days covered by predictions and by `data/ranking_history.csv` (from 09-25), the candidate's 14-day sum and the rank it would have had among entrants present on all 14 days; the share of windows in the top 10 and in the top 25, and the median rank.
 - **Offered to the user only if** the candidate's lower bound against v12 on the 34 older days is not below −10 and its share of top-10 windows exceeds v12's. It is then presented as a risk choice with these numbers, never as edge. If M1 and A lose on the hot days too, say so and drop them. Verdict by 11-25; a notebook, if any, is sent by 11-27.
+
+## 4eo. Result of 4en: none of the frozen candidates is offered; v12 stays (2026-11-24)
+
+Full tables in `runs/dec/R/report.md` (not committed). Sanity: v12 on the 34 older days 352 takes +92.71 (matches C2); the 21-day table gives v12 +1.77 on 41 takes (the +2.77 on 40 in 4en is the 10-30..11-12 subset).
+
+| | older 34 days pnl | hot / other days | diff vs v12 [90%] | 10-30..11-19 pnl |
+|---|---|---|---|---|
+| v12 | +92.7 | +91.0 / +1.8 | | +1.8 |
+| M1 (margin 0.1) | +86.6 | +79.5 / +7.1 | −6.1 [−33.9, +22.6] | −0.1 |
+| A | +87.5 | +79.5 / +8.0 | −5.2 [−32.1, +22.9] | +8.2 |
+| B | +69.5 | +44.1 / +25.3 | −23.3 [−76.9, +22.3] | +13.6 |
+
+- M1 and A are identical on the hot days and lose 11.5 to v12 there; B loses 46.8 on the hot days (the cap cuts the winners) and gains 23.6 on the others.
+- Rank metric (14-day windows; 14 older windows, only 1-28 entrants in the first six, plus 8 recent windows): median rank pooled 9.5 (v12), 9.5 (M1), 8.0 (A), 6.5 (B); top-10 share pooled 0.50 / 0.50 / 0.59 / 0.59. Sd of the 14-day sum on the older windows: v12 6.9, M1 12.5, A 12.6, B 9.1. The recent windows are in-sample for A and B (frozen on 10-30..11-12); v12's median rank there is 62.5.
+- **Registered offer rule (lower bound against v12 on the older days not below −10): all three fail (−33.9, −32.1, −76.9). None is offered; v12 stays.** The top-10 gain of A and B is small (0.50 to 0.59 pooled) against intervals that include losing 30 or more.
+- Note: our live bot rows against the local table: daily pnl correlation 0.48; live +0.37 on 39 takes against table v12 +1.77 on 41 over 10-30..11-19 (the CatBoost-seed noise of 4dn).
